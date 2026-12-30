@@ -36,7 +36,7 @@ Portrait 3:4, 600×800 px. The page puts text over the bottom edge and a badge i
 
 ### Page background
 
-A fixed picture behind the play site pages. Keep it very dark, and keep the middle empty, because text sits on it. The Lab has no background picture.
+A fixed picture behind the pages of the play site and of the Lab in the dark theme. Keep it very dark, and keep the middle empty, because text sits on it.
 
 | Done | File                | Size                           | Used for          |
 | ---- | ------------------- | ------------------------------ | ----------------- |

@@ -16,6 +16,7 @@ import { cn } from '@/shared/utils/cn';
 import { formatCredits } from '@/shared/utils/format';
 import { isCheckInReady, useCasinoStore } from '@/stores/casino';
 import { useSettingsStore } from '@/stores/settings';
+import { PageBackground } from './PageBackground';
 import { PageOutlet } from './PageOutlet';
 
 const NAV_ITEMS = [
@@ -25,8 +26,6 @@ const NAV_ITEMS = [
   { to: '/promotions', label: 'casino:promotions', Icon: Gift },
   { to: '/bets', label: 'casino:myBets', Icon: ReceiptText },
 ] as const;
-
-const ARTWORK_URL = `${import.meta.env.BASE_URL}images/artwork`;
 
 /** Layout of the play site. It is always dark, whatever theme the lab uses. */
 export function CasinoLayout() {
@@ -39,15 +38,7 @@ export function CasinoLayout() {
 
   return (
     <div className="dark flex min-h-dvh flex-col bg-ms-bg text-ms-text">
-      {/* Decorative. It stays still below the header while the page scrolls. */}
-      <picture aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-24 bottom-0">
-        <source media="(orientation: landscape)" srcSet={`${ARTWORK_URL}/bg-casino-desktop.webp`} />
-        <img
-          src={`${ARTWORK_URL}/bg-casino-mobile.webp`}
-          alt=""
-          className="size-full object-cover object-top"
-        />
-      </picture>
+      <PageBackground className="top-24" />
 
       <a
         href="#main-content"

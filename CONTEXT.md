@@ -830,7 +830,7 @@ The owner supplied 39 pictures. Do not create, generate, download, or copy any o
 - Use one component: `<Placeholder assetId ratio label showLabel />`. It shows the picture and gives the label to screen readers. `showLabel` also draws the label over the lower part of the picture. An asset without a picture is a solid color with a centered label.
 - Keep the registry in `shared/constants/placeholders.ts` as `assetId`, color, label color, and ratio. The color shows while the picture loads. `artworkUrl(assetId)` returns `images/artwork/<assetId>.webp`, or `undefined` for `lottery-ball`, which has no picture. The `symbol-blank` picture is dull and empty, so that it does not look like a prize.
 - In PixiJS, draw each slot symbol as its picture on a dark tile with a gold border. If a picture does not load, show the symbol name as text. Lottery digits are text on a tile.
-- `CasinoLayout` shows a fixed background picture below the header: `bg-casino-desktop` on landscape screens and `bg-casino-mobile` on portrait screens. The lab keeps a plain background.
+- `PageBackground` shows a fixed picture behind the pages of both sites: `bg-casino-desktop` on landscape screens and `bg-casino-mobile` on portrait screens. The lab shows it dimmed and in the dark theme only, because light-theme text is not readable on it.
 - The service worker caches the pictures for offline use. Keep the full-size originals out of `public/`, because Vite publishes everything in it.
 - The wordmark is plain text: "MindsLot888".
 - The PWA icon is one SVG file with a solid `#D4AF37` square. Declare it with `sizes: "any"`.

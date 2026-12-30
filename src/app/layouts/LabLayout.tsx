@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useSettingsStore } from '@/stores/settings';
 import { cn } from '@/shared/utils/cn';
+import { PageBackground } from './PageBackground';
 import { PageOutlet } from './PageOutlet';
 import { PwaUpdateBanner } from '@/app/providers/PwaUpdateBanner';
 
@@ -82,6 +83,10 @@ export function LabLayout() {
 
   return (
     <div className="flex min-h-dvh w-full bg-ms-bg text-ms-text">
+      {/* The picture is dark, so the light theme keeps a plain background. It is dimmed, because
+          headings and long text sit directly on it. */}
+      {theme === 'dark' && <PageBackground className="top-22 opacity-45 lg:top-9 lg:left-60" />}
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-ms-surface focus:px-4 focus:py-2 focus:text-ms-gold"
@@ -193,7 +198,7 @@ export function LabLayout() {
         {/* Main page content */}
         <main
           id="main-content"
-          className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-24 lg:px-8 lg:pb-10"
+          className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-24 lg:px-8 lg:pb-10"
         >
           <PageOutlet />
         </main>
