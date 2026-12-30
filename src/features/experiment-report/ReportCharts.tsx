@@ -142,6 +142,7 @@ export function RunsReportSection({
                 label: {
                   formatter: lang === 'th' ? 'ยอดเริ่มต้น' : 'Start',
                   color: palette.info,
+                  position: 'insideEndTop',
                 },
                 data: [{ yAxis: initialCredits }],
               },

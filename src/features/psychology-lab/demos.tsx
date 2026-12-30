@@ -166,6 +166,17 @@ function NearMissDemo() {
   );
 }
 
+function getAxisStyles(theme: 'dark' | 'light') {
+  const muted = theme === 'dark' ? '#C9B896' : '#6B5636';
+  const grid = theme === 'dark' ? '#49351C' : '#D4AF37';
+  return {
+    nameTextStyle: { color: muted },
+    axisLabel: { color: muted },
+    axisLine: { lineStyle: { color: grid } },
+    splitLine: { lineStyle: { color: grid, opacity: 0.4 } },
+  };
+}
+
 function GamblersFallacyDemo() {
   const lang = useSettingsStore((s) => s.language);
   const [guess, setGuess] = useState<'higher' | 'same' | 'lower' | null>(null);
@@ -308,10 +319,14 @@ function LossChasingDemo() {
     const flatColor = theme === 'dark' ? '#8FB8DE' : '#2A5D8F';
     const doublingColor = theme === 'dark' ? '#F08A8A' : '#A3262F';
 
+    const axisStyles = getAxisStyles(theme);
+
     return {
       tooltip: { trigger: 'axis' },
       grid: { top: 24, left: 56, right: 20, bottom: 48 },
       xAxis: {
+        ...axisStyles,
+        splitLine: { show: false },
         type: 'category',
         name: lang === 'th' ? 'รอบ' : 'Trial',
         nameLocation: 'middle',
@@ -319,6 +334,7 @@ function LossChasingDemo() {
         data: xLabels,
       },
       yAxis: {
+        ...axisStyles,
         type: 'value',
         name: lang === 'th' ? 'เครดิตจำลอง' : 'Credits',
       },
@@ -722,10 +738,14 @@ function VariableRewardsDemo() {
     const fixedColor = theme === 'dark' ? '#8FB8DE' : '#2A5D8F';
     const irregularColor = theme === 'dark' ? '#D4AF37' : '#7A5A12';
 
+    const axisStyles = getAxisStyles(theme);
+
     return {
       tooltip: { trigger: 'axis' },
       grid: { top: 24, left: 48, right: 16, bottom: 48 },
       xAxis: {
+        ...axisStyles,
+        splitLine: { show: false },
         type: 'category',
         name: lang === 'th' ? 'รอบ' : 'Trial',
         nameLocation: 'middle',
@@ -733,6 +753,7 @@ function VariableRewardsDemo() {
         data: labels,
       },
       yAxis: {
+        ...axisStyles,
         type: 'value',
         name: lang === 'th' ? 'ยอดคืน (เครดิต)' : 'Payout (credits)',
       },

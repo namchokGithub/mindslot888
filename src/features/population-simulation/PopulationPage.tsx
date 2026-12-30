@@ -344,6 +344,7 @@ export default function PopulationPage() {
                 lineStyle: { color: palette.gold, type: 'dashed', width: 1.5 },
                 label: {
                   color: palette.gold,
+                  position: 'insideEndTop',
                   formatter:
                     lang === 'th'
                       ? `ยอดเริ่มต้น (${formatNumber(initialCredits, lang, 0)})`

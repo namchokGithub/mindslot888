@@ -101,6 +101,7 @@ export function ResultsRevealPanel({
             label: {
               formatter: lang === 'th' ? 'ยอดเริ่มต้น' : 'Start',
               color: refColor,
+              position: 'insideEndTop',
             },
             data: [{ yAxis: initialCredits }],
           },
