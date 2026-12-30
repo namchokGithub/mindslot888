@@ -940,7 +940,7 @@ Use `vite-plugin-pwa` with `registerType: 'prompt'`. Set `workbox.globPatterns` 
 - GitHub Pages answers an unknown path with status 404, even when `404.html` loads the app. Link previews in chat apps may then fail. After `vite build`, run `scripts/create-route-pages.ts` to write `dist/<route>/index.html` for every known route, including each `gameId`, `modelId`, `topicId`, and article `slug`.
 - Each route page is a copy of `dist/index.html` with its own Thai `<title>`, `description`, `og:title`, `og:description`, `og:type`, and `og:url`. Read the text from the same source as the page titles. Build `og:url` from the `SITE_URL` environment variable, with the default `https://namchokgithub.github.io/mindslot888`. Do not add `og:image` until artwork exists.
 - Also copy `dist/index.html` to `dist/404.html`. It handles `/lab/history/:id` and unknown paths.
-- Create `.github/workflows/ci.yml` to run install, lint, type check, tests, and build on pull requests and on `main`.
+- Create `.github/workflows/ci.yml` to run install, lint, type check, tests, and build on pull requests into `release`. A push to `main` runs no workflow.
 - Create `.github/workflows/deploy.yml` with the official Pages actions, triggered by a push to the `release` branch. It runs lint, type check, tests, and build before it deploys. A manual run (`workflow_dispatch`) also works only from `release`. The repository owner decides when to update `release`, must enable Pages in the repository settings, and must allow `release` in the `github-pages` environment.
 - Cloudflare as a CDN needs a custom domain. Leave it for later and mention it in `README.md`.
 
