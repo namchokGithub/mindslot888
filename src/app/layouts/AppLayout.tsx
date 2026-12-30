@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LazyMotion, domAnimation, useAnimationControls } from 'motion/react';
 import * as m from 'motion/react-m';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
   Home,
@@ -101,6 +101,8 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-dvh w-full bg-ms-bg text-ms-text">
+      {/* New pages open at the top. Back and Forward return to the earlier position. */}
+      <ScrollRestoration />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-ms-surface focus:px-4 focus:py-2 focus:text-ms-gold"
