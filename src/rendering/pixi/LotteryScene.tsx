@@ -77,6 +77,8 @@ export function LotteryScene({
         height,
         // The host element supplies the themed background
         backgroundAlpha: 0,
+        // The page shows the scene at up to twice its logical size
+        resolution: Math.min(window.devicePixelRatio || 1, 2) * 2,
         antialias: true,
         autoStart: false,
       })
@@ -183,7 +185,7 @@ export function LotteryScene({
   return (
     <div
       aria-hidden="true"
-      className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-ms-border bg-ms-surface p-2"
+      className="mx-auto w-full max-w-[640px] overflow-hidden rounded-xl border border-ms-border bg-ms-surface p-2"
     >
       <div ref={hostRef} className="aspect-[320/132] w-full" />
     </div>

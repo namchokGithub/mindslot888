@@ -61,9 +61,9 @@ const HERO_SLIDES: readonly HeroSlide[] = [
     titleEn: inEnglish('home:tryItWithoutRealMoney'),
     subtitleTh: inThai('home:runSingleOrLargeBatchSlotAnd'),
     subtitleEn: inEnglish('home:runSingleOrLargeBatchSlotAnd'),
-    ctaTh: inThai('home:openSlotLab'),
-    ctaEn: inEnglish('home:openSlotLab'),
-    to: '/lab/slot',
+    ctaTh: inThai('home:playSlot'),
+    ctaEn: inEnglish('home:playSlot'),
+    to: '/play/slot',
     placeholderLabelTh: inThai('home:tryWithoutRealMoney'),
     placeholderLabelEn: inEnglish('home:tryWithoutRealMoney'),
   },
@@ -274,13 +274,13 @@ export default function HomePage() {
 
   const categories = [
     {
-      to: '/lab/slot',
+      to: '/play/slot',
       labelTh: inThai('home:slot'),
       labelEn: inEnglish('home:slot'),
       icon: <FlaskConical className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
-      to: '/lab/lottery',
+      to: '/play/lottery',
       labelTh: inThai('home:lottery'),
       labelEn: inEnglish('home:lottery'),
       icon: <Ticket className="size-5 text-ms-gold" aria-hidden="true" />,
@@ -541,7 +541,7 @@ export default function HomePage() {
           {AVAILABLE_GAMES.map((game) => (
             <Link
               key={game.id}
-              to={game.labPath}
+              to={game.playPath}
               className="group flex flex-col overflow-hidden rounded-xl border border-ms-border bg-ms-surface p-2.5 transition-colors hover:border-ms-gold-highlight"
             >
               <Placeholder

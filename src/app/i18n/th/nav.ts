@@ -1,7 +1,10 @@
 export const nav = {
   home: 'หน้าแรก',
   lab: 'ทดลอง',
-  labLobby: 'ห้องทดลองเกม',
+  labLobby: 'รวมเกมจำลอง',
+  play: 'เล่น',
+  playSlot: 'เล่นสล็อต',
+  playLottery: 'เล่นหวย',
   slotLab: 'ทดลองสล็อต',
   lotteryLab: 'ทดลองหวย',
   behindSlot: 'เบื้องหลังสล็อต',

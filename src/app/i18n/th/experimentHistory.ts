@@ -45,7 +45,7 @@ export const experimentHistory = {
   noSavedExperimentsYet: 'ยังไม่มีประวัติการทดลองที่บันทึกไว้',
   tryChangingTheKindOrModelFilter: 'ลองเปลี่ยนประเภทหรือโมเดลเกม หรือล้างตัวกรองเพื่อดูรายการทั้งหมด',
   runAnExperimentInTheSimulationLab:
-    'เริ่มทดลองในห้องทดลองจำลอง แล้วบันทึกผลหรือรันแบบหลายรอบเพื่อดูรายงานและเปรียบเทียบที่นี่',
+    'เล่นเกมแล้วกดบันทึกผล หรือจำลองหลายรอบในห้องทดลองเพื่อดูรายงานและเปรียบเทียบที่นี่',
   clearFilters: 'ล้างตัวกรอง',
   openSlotSimulationLab: 'ไปที่ห้องทดลองสล็อต',
   newExperimentTitle: 'ชื่อการทดลองใหม่',

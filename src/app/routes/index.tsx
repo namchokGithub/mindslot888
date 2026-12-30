@@ -1,9 +1,10 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { Navigate, createBrowserRouter, type RouteObject } from 'react-router';
 import { AppLayout } from '@/app/layouts/AppLayout';
 
 const HomePage = lazy(() => import('@/features/home/HomePage'));
 const LobbyPage = lazy(() => import('@/features/home/LobbyPage'));
+const PlayPage = lazy(() => import('@/features/play/PlayPage'));
 const SimulationLabPage = lazy(() => import('@/features/simulation-lab/SimulationLabPage'));
 const BehindTheGamePage = lazy(() => import('@/features/behind-the-game/BehindTheGamePage'));
 const FairnessLabPage = lazy(() => import('@/features/fairness-lab/FairnessLabPage'));
@@ -21,9 +22,7 @@ const NotFoundPage = lazy(() => import('./NotFoundPage'));
 
 function RouteLoading() {
   return (
-    <div className="flex min-h-[200px] items-center justify-center text-sm text-ms-muted">
-      ...
-    </div>
+    <div className="flex min-h-[200px] items-center justify-center text-sm text-ms-muted">...</div>
   );
 }
 
@@ -38,6 +37,8 @@ export const appRoutes: RouteObject[] = [
     children: [
       { index: true, element: withSuspense(<HomePage />) },
       { path: 'lab', element: withSuspense(<LobbyPage />) },
+      { path: 'play', element: <Navigate to="/play/slot" replace /> },
+      { path: 'play/:modelId', element: withSuspense(<PlayPage />) },
       { path: 'lab/:modelId', element: withSuspense(<SimulationLabPage />) },
       { path: 'behind/:modelId', element: withSuspense(<BehindTheGamePage />) },
       { path: 'fairness', element: withSuspense(<FairnessLabPage />) },

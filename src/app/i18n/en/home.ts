@@ -4,7 +4,7 @@ export const home: TranslationResources['home'] = {
   tryItWithoutRealMoney: 'Try it without real money',
   runSingleOrLargeBatchSlotAnd:
     'Run single or large-batch slot and lottery experiments with virtual credits to observe outcomes firsthand.',
-  openSlotLab: 'Open Slot Lab',
+  playSlot: 'Play the Slot',
   tryWithoutRealMoney: 'Try without real money',
   seeTheOddsBehindTheGame: 'See the odds behind the game',
   inspectReelWeightsPayTablesTheoreticalRtp:
@@ -91,7 +91,8 @@ export const home: TranslationResources['home'] = {
   availableSimulations: 'Available Simulations',
   returnToPlayerRtp: 'Return to player (RTP)',
   houseEdge2: 'House edge',
-  experiment: 'Experiment',
+  play: 'Play',
+  openLab: 'Open Lab',
   behindTheGame: 'Behind the Game',
   hypotheticalScenarioNotBasedOnAReal2:
     'Hypothetical scenario. Not based on a real website. All models use virtual credits only to illustrate probability and theoretical returns.',

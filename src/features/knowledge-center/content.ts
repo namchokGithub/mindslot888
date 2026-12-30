@@ -395,11 +395,11 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
     showHelpBox: false,
     relatedLabs: [
       {
-        to: '/lab/slot',
-        labelTh: 'ห้องทดลองสล็อต',
-        labelEn: 'Slot Simulation Lab',
-        descriptionTh: 'ทดลองเล่นระยะสั้นและเทียบกับการจำลองแบบชุดด้วยเมล็ดสุ่มเดียวกัน',
-        descriptionEn: 'Run short sessions and compare them with larger batches',
+        to: '/play/slot',
+        labelTh: 'เล่นสล็อตจำลอง',
+        labelEn: 'Play the Slot',
+        descriptionTh: 'เล่นช่วงสั้น ๆ แล้วจำลองต่อในห้องทดลองด้วย seed เดียวกัน',
+        descriptionEn: 'Play a short session, then continue in the lab with the same seed',
       },
       {
         to: '/population',

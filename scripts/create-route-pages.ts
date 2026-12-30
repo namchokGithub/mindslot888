@@ -28,15 +28,25 @@ const ROUTES: RouteMeta[] = [
     title: titles.lobby,
     description: 'เลือกเกมจำลองสล็อตหรือหวยเพื่อทดลองกลไกความน่าจะเป็นและดูเบื้องหลังคณิตศาสตร์',
   },
+  ...['play', 'play/slot'].map((route) => ({
+    route,
+    title: titles.playSlot,
+    description: 'เล่นสล็อตจำลองทีละรอบด้วยเครดิตจำลอง พร้อมดูผลสุทธิ RTP และความได้เปรียบของเจ้ามือ',
+  })),
+  {
+    route: 'play/lottery',
+    title: titles.playLottery,
+    description: 'เล่นหวยจำลองทีละงวดด้วยเครดิตจำลอง เลือกประเภทและเลขเอง พร้อมดูผลสุทธิและ RTP',
+  },
   {
     route: 'lab/slot',
     title: titles.slotLab,
-    description: 'ทดลองหมุนสล็อตทีละรอบและจำลองเป็นชุดด้วยเครดิตจำลอง พร้อมดูผลสุทธิและ RTP',
+    description: 'จำลองสล็อตครั้งละหลายรอบด้วยเครดิตจำลอง พร้อมกราฟ ผลสุทธิ และ RTP',
   },
   {
     route: 'lab/lottery',
     title: titles.lotteryLab,
-    description: 'ทดลองแทงเลขจำลอง 2 ตัว 3 ตัวตรง 3 ตัวโต๊ด และเลขวิ่ง เพื่อเห็นอัตราต่อรองจริง',
+    description: 'จำลองแทงหวยครั้งละหลายงวด ทั้ง 2 ตัว 3 ตัวตรง 3 ตัวโต๊ด และเลขวิ่ง พร้อมกราฟและผลสุทธิ',
   },
   {
     route: 'behind/slot',

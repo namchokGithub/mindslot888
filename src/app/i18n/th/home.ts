@@ -2,7 +2,7 @@ export const home = {
   tryItWithoutRealMoney: 'ลองทดลองโดยไม่ใช้เงินจริง',
   runSingleOrLargeBatchSlotAnd:
     'ทดลองเล่นสล็อตและหวยด้วยเครดิตจำลองทีละครั้งหรือนับแสนรอบ เพื่อสังเกตผลลัพธ์จริงด้วยตัวคุณเอง',
-  openSlotLab: 'เปิดห้องทดลองสล็อต',
+  playSlot: 'เล่นสล็อตจำลอง',
   tryWithoutRealMoney: 'ทดลองโดยไม่ใช้เงินจริง',
   seeTheOddsBehindTheGame: 'ดูอัตราต่อรองเบื้องหลังเกม',
   inspectReelWeightsPayTablesTheoreticalRtp:
@@ -89,7 +89,8 @@ export const home = {
   availableSimulations: 'แบบจำลองที่พร้อมทดลอง',
   returnToPlayerRtp: 'อัตราผลตอบแทนตามทฤษฎี (RTP)',
   houseEdge2: 'ความได้เปรียบของเจ้ามือ',
-  experiment: 'ทดลองเล่น',
+  play: 'เล่นเกม',
+  openLab: 'จำลองใน Lab',
   behindTheGame: 'เบื้องหลังเกม',
   hypotheticalScenarioNotBasedOnAReal2:
     'สถานการณ์สมมติ ไม่ได้อ้างอิงเว็บไซต์จริง — ทุกแบบจำลองใช้เครดิตจำลองเท่านั้นเพื่ออธิบายความน่าจะเป็นและผลตอบแทนตามทฤษฎี',

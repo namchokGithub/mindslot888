@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Eye, FlaskConical } from 'lucide-react';
+import { Eye, FlaskConical, Gamepad2 } from 'lucide-react';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { getMessages } from '@/app/i18n/messages';
 import { Placeholder } from '@/shared/components/Placeholder';
@@ -130,11 +130,18 @@ export default function LobbyPage() {
 
                   <div className="flex flex-wrap gap-2">
                     <Link
-                      to={game.labPath}
+                      to={game.playPath}
                       className="btn-primary-gold inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
                     >
-                      <FlaskConical className="size-4" aria-hidden="true" />
-                      <span>{msg('home:experiment')}</span>
+                      <Gamepad2 className="size-4" aria-hidden="true" />
+                      <span>{msg('home:play')}</span>
+                    </Link>
+                    <Link
+                      to={game.labPath}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-ms-border-control bg-ms-bg px-4 py-2 text-sm font-semibold text-ms-text hover:border-ms-gold-highlight"
+                    >
+                      <FlaskConical className="size-4 text-ms-gold" aria-hidden="true" />
+                      <span>{msg('home:openLab')}</span>
                     </Link>
                     <Link
                       to={game.behindPath}

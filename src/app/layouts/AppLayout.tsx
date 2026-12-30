@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Home,
   FlaskConical,
+  Gamepad2,
   Scale,
   History,
   Menu,
@@ -32,6 +33,9 @@ interface NavItem {
     | 'home'
     | 'lab'
     | 'labLobby'
+    | 'play'
+    | 'playSlot'
+    | 'playLottery'
     | 'slotLab'
     | 'lotteryLab'
     | 'behindSlot'
@@ -51,6 +55,8 @@ interface NavItem {
 const SIDEBAR_ITEMS: NavItem[] = [
   { to: '/', labelKey: 'home', icon: <Home className="size-4" />, end: true },
   { to: '/lab', labelKey: 'labLobby', icon: <FlaskConical className="size-4" />, end: true },
+  { to: '/play/slot', labelKey: 'playSlot', icon: <Gamepad2 className="size-4" /> },
+  { to: '/play/lottery', labelKey: 'playLottery', icon: <Gamepad2 className="size-4" /> },
   { to: '/lab/slot', labelKey: 'slotLab', icon: <FlaskConical className="size-4" /> },
   { to: '/lab/lottery', labelKey: 'lotteryLab', icon: <FlaskConical className="size-4" /> },
   { to: '/behind/slot', labelKey: 'behindSlot', icon: <Eye className="size-4" /> },
@@ -67,8 +73,8 @@ const SIDEBAR_ITEMS: NavItem[] = [
 
 const BOTTOM_NAV_ITEMS: NavItem[] = [
   { to: '/', labelKey: 'home', icon: <Home className="size-5" />, end: true },
+  { to: '/play', labelKey: 'play', icon: <Gamepad2 className="size-5" /> },
   { to: '/lab', labelKey: 'lab', icon: <FlaskConical className="size-5" /> },
-  { to: '/fairness', labelKey: 'fairness', icon: <Scale className="size-5" /> },
   { to: '/history', labelKey: 'history', icon: <History className="size-5" /> },
 ];
 

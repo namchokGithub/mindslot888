@@ -14,7 +14,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Project:** MindsLot888
 - **Description:** A free, local-first educational web app that shows how online gambling works through experiments with virtual credits. It is not a gambling platform and never handles real money.
 - **Status:** Implemented across all three build phases (foundation and pure engine, simulation and analysis labs, psychology/knowledge/history/settings, PWA offline support, CSP, and GitHub Pages build/deploy). Not deployed yet. `CONTEXT.md` section 17 lists the open items.
-- **Core Features:** Simulation Lab (Slot and Lottery), Behind the Game, Fairness Lab, long-term and population simulation, financial and time impact, Psychology Lab, Knowledge Center, reports and sharing, and local data management.
+- **Core Features:** Play pages and Simulation Lab (Slot and Lottery), Behind the Game, Fairness Lab, long-term and population simulation, financial and time impact, Psychology Lab, Knowledge Center, reports and sharing, and local data management.
 - **Requirements:** `CONTEXT.md` is the build specification. `docs/documents/` holds the source documents. If they disagree, follow `CONTEXT.md`.
 - **Plan:** `CONTEXT.md` section 16 (three build phases) and section 17 (final acceptance). `BUILD_PROMPTS.md` holds the prompt for each phase.
 

@@ -76,7 +76,7 @@ These rules override every other instruction in this file.
 - Use the same animation length and intensity for wins and losses.
 - Do not build autoplay for single trials. One tap runs one trial.
 - Do not pulse, shake, or glow the trial button to invite another tap.
-- After every 20 single trials in one session, show an inline note with the net result and a button that opens the batch simulation. The note must not block the page.
+- After every 20 single trials in one session, show an inline note with the net result and a link that continues in the Simulation Lab. The note must not block the page.
 - Keep the **Educational simulation** notice visible on every page.
 - Do not present near misses as "almost won" outside the Psychology Lab lesson about them.
 
@@ -173,7 +173,7 @@ flowchart TD
 ```text
 src/
   app/            routes/, layouts/, providers/, i18n/ (setup, th/, en/)
-  features/       home/, simulation-lab/, behind-the-game/, fairness-lab/,
+  features/       home/, play/, simulation-lab/, behind-the-game/, fairness-lab/,
                   long-term-simulation/, population-simulation/, financial-impact/,
                   psychology-lab/, knowledge-center/, experiment-history/,
                   experiment-report/, settings/
@@ -602,7 +602,8 @@ All routes sit below `/mindslot888/`. Every page is lazy-loaded, has a page titl
 | --- | --- |
 | `/` | Home |
 | `/lab` | Game lobby |
-| `/lab/:modelId` | Simulation Lab for `slot` or `lottery` |
+| `/play/:modelId` | Play one round at a time, for `slot` or `lottery`. `/play` redirects to `/play/slot` |
+| `/lab/:modelId` | Simulation Lab for `slot` or `lottery`, batch runs only |
 | `/behind/:modelId` | Behind the Game |
 | `/fairness` | Fairness Lab |
 | `/long-term` | Long-term simulation |
@@ -629,17 +630,28 @@ Show these blocks in order:
 
 ### 11.2 Game lobby
 
-Show game cards with a cover placeholder, name, a one-line mechanic, and default RTP and house edge. Add a category filter (All, Slot, Lottery, Coming later). Each available card has two actions: **Experiment** and **Behind the Game**.
+Show game cards with a cover placeholder, name, a one-line mechanic, and default RTP and house edge. Add a category filter (All, Slot, Lottery, Coming later). Each available card has three actions: **Play**, **Open Lab**, and **Behind the Game**.
 
 ### 11.3 Simulation Lab
 
 - **Setup panel.** Scenario, initial balance, wager, seed with a randomize button, bet type and pick for the lottery, trials, and stop conditions. Defaults: 1,000 credits, a wager of 10, and 1,000 trials. `stopWhenDepleted` is true by default. Show the assumptions and the exact RTP of the selected scenario. **Save setup** stores the configuration under a name, and a **Saved setups** menu loads or deletes one.
-- **Single trial tab.** A PixiJS scene, the virtual balance, a **Run 1 trial** button, a **Skip animation** control, and a list of the last 50 results. A trial session keeps one generator, so trial `n` equals trial `n` of a batch with the same seed. Changing the setup or pressing **Reset** starts a new session. Save the session as one `single` record when the user presses **Save**. In the saved configuration, `trials` is the number of trials that ran, not the form value. Build both timelines from that number when saving, so that a re-run gives the same summary.
-- **Batch tab.** Preset sizes of 100, 1,000, 10,000, 100,000, and 1,000,000. Show progress, pause, resume, and cancel. Save the result automatically.
+- **Batch run.** Preset sizes of 100, 1,000, 10,000, 100,000, and 1,000,000. Show progress, pause, resume, and cancel. Save the result automatically.
 - **Results.** Trials, total wagered, total paid, net, observed and theoretical RTP, the four trial types in `RunSummary`, maximum drawdown, and the stop reason. Show the balance chart.
 - **Reveal.** Under the results, show a Behind the Game panel that compares the expected net (`-totalWagered * houseEdge`) with the actual net, and links to the full page.
 
 On desktop, put the simulation and the analysis side by side.
+
+### Play page
+
+`/play/:modelId` is separate from the lab. It shares the engine, the odds, and the scenes with it.
+
+- A large PixiJS scene, the virtual balance, a **Play 1 round** button, a **Skip animation** control, the latest net result, and a list of the last 50 results.
+- The player sets only the wager, and the bet type and pick for the lottery. The game always starts with 1,000 credits, uses the standard scenario, and stops after 1,000 rounds or when the balance cannot cover the next wager.
+- Always show the exact RTP and house edge beside the scene, with links to Behind the Game and to the lab.
+- **New game**, or any change to the setup, resets the balance and takes a new random seed. The same seed would repeat results that the player has already seen.
+- **Continue in the lab** opens `/lab/:modelId#c=...` with the same setup and seed. A trial session keeps one generator, so round `n` equals trial `n` of that batch.
+- **Save** stores the session as one `single` record. In the saved configuration, `trials` is the number of rounds that ran. Build both timelines from that number when saving, so that a re-run gives the same summary.
+- The rules in section 2 apply in full: no autoplay, no celebration, net results only, and a note after every 20 rounds.
 
 ### 11.4 Behind the Game
 

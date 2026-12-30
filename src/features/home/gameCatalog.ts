@@ -19,6 +19,7 @@ export interface AvailableGameInfo {
   mechanicEn: string;
   assumptionTh: string;
   assumptionEn: string;
+  playPath: string;
   labPath: string;
   behindPath: string;
   metrics: TheoreticalMetrics;
@@ -59,6 +60,7 @@ export const AVAILABLE_GAMES: readonly AvailableGameInfo[] = [
     mechanicEn: 'Three independent weighted reels paid against a fixed pay table.',
     assumptionTh: 'ค่าเริ่มต้น: สล็อตมาตรฐาน (สมมติ)',
     assumptionEn: 'Default: Standard Slot (hypothetical)',
+    playPath: '/play/slot',
     labPath: '/lab/slot',
     behindPath: '/behind/slot',
     metrics: SLOT_STANDARD_METRICS,
@@ -75,6 +77,7 @@ export const AVAILABLE_GAMES: readonly AvailableGameInfo[] = [
     mechanicEn: 'Uniform 000–999 draw supporting 2-digit, straight, any-order, and run bets.',
     assumptionTh: 'ค่าเริ่มต้น: หวยมาตรฐาน เลขท้าย 2 ตัว "37" (สมมติ)',
     assumptionEn: 'Default: Standard Lottery, last 2 digits "37" (hypothetical)',
+    playPath: '/play/lottery',
     labPath: '/lab/lottery',
     behindPath: '/behind/lottery',
     metrics: LOTTERY_STANDARD_METRICS,

@@ -1,37 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { Dices, X } from 'lucide-react';
+import { Dices, Play, X } from 'lucide-react';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { getMessages } from '@/app/i18n/messages';
-import type {
-  ExperimentConfig,
-  GameSelection,
-  RunSummary,
-  SavedConfigRecord,
-  StopReason,
-  TrialResult,
-  TrialSession,
-} from '@/engine';
+import type { ExperimentConfig, GameSelection, RunSummary, SavedConfigRecord } from '@/engine';
 import { experimentService } from '@/services/experiment';
 import { decodeExperimentShareFragment } from '@/services/share-link';
 import { generateDefaultSeed, simulationService } from '@/services/simulation';
 import { experimentConfigSchema } from '@/shared/schemas/domain';
-import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
-import {
-  creditsToMinor,
-  formatCredits,
-  formatNetOutcome,
-  minorToCredits,
-} from '@/shared/utils/format';
+import { creditsToMinor, minorToCredits } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
 import { useSimulationStore } from '@/stores/simulation';
 import { BatchPanel } from './BatchPanel';
 import { ResultsRevealPanel } from './ResultsRevealPanel';
 import { SetupPanel, type SetupFormState } from './SetupPanel';
-import { SingleTrialPanel } from './SingleTrialPanel';
 
 type ValidModelId = 'slot' | 'lottery';
-type LabTab = 'single' | 'batch';
 
 function createDefaultGame(modelId: ValidModelId): GameSelection {
   if (modelId === 'slot') {
@@ -172,7 +156,6 @@ interface WorkspaceProps {
 function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
   const lang = useSettingsStore((s) => s.language);
   const msg = getMessages(lang);
-  const reducedMotion = useReducedMotion();
   const simRun = useSimulationStore((s) => s.run);
   const isBatchBusy = simRun.status === 'running' || simRun.status === 'paused';
 
@@ -196,44 +179,10 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
   const [showShareInvalidBanner, setShowShareInvalidBanner] = useState(
     initialShare.kind === 'invalid',
   );
-  const [activeTab, setActiveTab] = useState<LabTab>('single');
 
   // Saved configs from IndexedDB via experimentService
   const [savedConfigs, setSavedConfigs] = useState<SavedConfigRecord[]>([]);
   const [storageUnavailable, setStorageUnavailable] = useState(false);
-
-  // Single-trial session state
-  const sessionRef = useRef<TrialSession | null>(null);
-  const [singleState, setSingleState] = useState<{
-    balance: number;
-    trialsRun: number;
-    net: number;
-    stopReason: StopReason | null;
-    recentTrials: TrialResult[];
-    sceneTrial: TrialResult | null;
-    summary: RunSummary | null;
-    spinKey: number;
-    liveAnnouncement: string;
-  }>(() => {
-    const startBal =
-      initialShare.kind === 'loaded' ? initialShare.config.initialBalance : creditsToMinor(1000);
-    return {
-      balance: startBal,
-      trialsRun: 0,
-      net: 0,
-      stopReason: null,
-      recentTrials: [],
-      sceneTrial: null,
-      summary: null,
-      spinKey: 0,
-      liveAnnouncement: '',
-    };
-  });
-  const [skipAnimation, setSkipAnimation] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
-  // Holds the finished trial until the animation ends, so the text does not reveal it early
-  const revealTrialRef = useRef<(() => void) | null>(null);
-  const [singleSaveFeedback, setSingleSaveFeedback] = useState<string | null>(null);
 
   // Batch result state scoped to this workspace
   const [batchResult, setBatchResult] = useState<{
@@ -258,33 +207,8 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
 
   usePageTitle(msg(modelId === 'slot' ? 'titles:slotLab' : 'titles:lotteryLab'));
 
-  function resetSingleSessionState(nextInitialBalanceMinor: number) {
-    sessionRef.current = null;
-    revealTrialRef.current = null;
-    setIsAnimating(false);
-    setSingleSaveFeedback(null);
-    setSingleState({
-      balance: nextInitialBalanceMinor,
-      trialsRun: 0,
-      net: 0,
-      stopReason: null,
-      recentTrials: [],
-      sceneTrial: null,
-      summary: null,
-      spinKey: 0,
-      liveAnnouncement: '',
-    });
-  }
-
-  function handleFormChange(next: SetupFormState) {
-    setForm(next);
-    const nextBal = Number(next.initialBalanceCredits);
-    const balMinor = Number.isFinite(nextBal) && nextBal >= 1 ? creditsToMinor(nextBal) : 0;
-    resetSingleSessionState(balMinor);
-  }
-
   function handleRandomizeSeed() {
-    handleFormChange({ ...form, seed: generateDefaultSeed() });
+    setForm({ ...form, seed: generateDefaultSeed() });
   }
 
   async function handleSaveSetup(name: string): Promise<boolean> {
@@ -306,9 +230,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
   }
 
   function handleLoadSetup(record: SavedConfigRecord) {
-    const nextForm = configToFormState(record.config);
-    setForm(nextForm);
-    resetSingleSessionState(record.config.initialBalance);
+    setForm(configToFormState(record.config));
   }
 
   async function handleDeleteSetup(id: string): Promise<void> {
@@ -316,91 +238,6 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
     setStorageUnavailable(res.storageUnavailable);
     const list = await experimentService.listSavedConfigs();
     setSavedConfigs(list.records);
-  }
-
-  function handleRunOneTrial() {
-    if (!parsed.config) return;
-    if (!sessionRef.current) {
-      sessionRef.current = simulationService.createSingleTrialSession(parsed.config);
-    }
-    const session = sessionRef.current;
-    const trial = session.nextTrial();
-    if (!trial) {
-      setSingleState((prev) => ({
-        ...prev,
-        stopReason: session.getStopReason(),
-        summary: session.getTrialsRun() > 0 ? session.getSummary() : prev.summary,
-      }));
-      return;
-    }
-
-    const summary = session.getSummary();
-    const formatted = formatNetOutcome(trial.payout, trial.wager, lang);
-    const detailText =
-      trial.detail.modelId === 'slot'
-        ? trial.detail.reels.join(' ')
-        : `${msg('simulationLab:draw')} ${trial.detail.draw}`;
-    const announcement = msg('simulationLab:trialBalance', {
-      index: trial.index,
-      detailText,
-      primaryLabel: formatted.primaryLabel,
-      value: formatted.secondaryLabel ? ` (${formatted.secondaryLabel})` : '',
-      balanceAfter: formatCredits(trial.balanceAfter, lang),
-    });
-
-    const revealTrial = () =>
-      setSingleState((prev) => ({
-        ...prev,
-        balance: session.getBalance(),
-        trialsRun: session.getTrialsRun(),
-        net: summary.net,
-        stopReason: session.getStopReason(),
-        recentTrials: [trial, ...prev.recentTrials].slice(0, 50),
-        summary,
-        liveAnnouncement: announcement,
-      }));
-
-    setSingleSaveFeedback(null);
-    setSingleState((prev) => ({ ...prev, sceneTrial: trial, spinKey: prev.spinKey + 1 }));
-    if (skipAnimation || reducedMotion) {
-      revealTrial();
-    } else {
-      revealTrialRef.current = revealTrial;
-      setIsAnimating(true);
-    }
-  }
-
-  function handleAnimationEnd() {
-    const revealTrial = revealTrialRef.current;
-    revealTrialRef.current = null;
-    revealTrial?.();
-    setIsAnimating(false);
-  }
-
-  function handleResetSingle() {
-    const balMinor = parsed.config ? parsed.config.initialBalance : creditsToMinor(1000);
-    resetSingleSessionState(balMinor);
-  }
-
-  async function handleSaveSingleSession() {
-    if (!parsed.config || !sessionRef.current || singleState.trialsRun === 0) return;
-    const title = msg('simulationLab:singleTrials', {
-      value: modelId === 'slot' ? msg('simulationLab:slot') : msg('simulationLab:lottery'),
-      trialsRun: singleState.trialsRun,
-    });
-    const res = await simulationService.saveSingleTrialSession(
-      parsed.config,
-      sessionRef.current,
-      title,
-    );
-    setStorageUnavailable(res.storageUnavailable);
-    if (res.saved) {
-      setSingleSaveFeedback(
-        msg('simulationLab:savedTrialsToLocalHistory', { trialsRun: singleState.trialsRun }),
-      );
-    } else {
-      setSingleSaveFeedback(msg('simulationLab:couldNotSaveToBrowserStorage'));
-    }
   }
 
   async function handleStartBatch() {
@@ -420,13 +257,6 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
     }
   }
 
-  const activeSummary =
-    activeTab === 'batch' ? (batchResult?.summary ?? null) : singleState.summary;
-  const activeConfig =
-    activeTab === 'batch' ? (batchResult?.config ?? parsed.config) : parsed.config;
-  const modeLabel =
-    activeTab === 'batch' ? msg('simulationLab:batch') : msg('simulationLab:singleTrial');
-
   return (
     <div className="space-y-4">
       <header className="space-y-1">
@@ -438,6 +268,13 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
         <p className="text-sm text-ms-muted">
           {msg('simulationLab:experimentWithVirtualCreditsCompareShort')}
         </p>
+        <Link
+          to={`/play/${modelId}`}
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ms-gold underline-offset-4 hover:underline"
+        >
+          <Play className="size-4" aria-hidden="true" />
+          <span>{msg('simulationLab:playRoundByRound')}</span>
+        </Link>
       </header>
 
       {showShareBanner && (
@@ -477,82 +314,13 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left column: Setup + Simulation controls */}
         <div className="min-w-0 space-y-4 lg:col-span-5">
-          {/* Tabs */}
-          <div
-            role="tablist"
-            aria-label={msg('simulationLab:simulationMode')}
-            className="grid grid-cols-2 gap-2 rounded-xl border border-ms-border bg-ms-surface p-1.5"
-          >
-            <button
-              type="button"
-              role="tab"
-              id="tab-single"
-              aria-selected={activeTab === 'single'}
-              aria-controls="panel-single"
-              onClick={() => setActiveTab('single')}
-              className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-colors ${
-                activeTab === 'single'
-                  ? 'border border-ms-gold-highlight bg-ms-accent text-[#FFF4DC]'
-                  : 'text-ms-muted hover:text-ms-text'
-              }`}
-            >
-              {msg('simulationLab:singleTrial2')}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="tab-batch"
-              aria-selected={activeTab === 'batch'}
-              aria-controls="panel-batch"
-              onClick={() => setActiveTab('batch')}
-              className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-colors ${
-                activeTab === 'batch'
-                  ? 'border border-ms-gold-highlight bg-ms-accent text-[#FFF4DC]'
-                  : 'text-ms-muted hover:text-ms-text'
-              }`}
-            >
-              {msg('simulationLab:batchSimulation2')}
-            </button>
-          </div>
-
-          {activeTab === 'single' ? (
-            <div role="tabpanel" id="panel-single" aria-labelledby="tab-single">
-              <SingleTrialPanel
-                modelId={modelId}
-                config={parsed.config}
-                balance={singleState.balance}
-                trialsRun={singleState.trialsRun}
-                net={singleState.net}
-                stopReason={singleState.stopReason}
-                recentTrials={singleState.recentTrials}
-                sceneTrial={singleState.sceneTrial}
-                spinKey={singleState.spinKey}
-                skipAnimation={skipAnimation}
-                isAnimating={isAnimating}
-                liveAnnouncement={singleState.liveAnnouncement}
-                saveFeedback={singleSaveFeedback}
-                onRunOneTrial={handleRunOneTrial}
-                onAnimationEnd={handleAnimationEnd}
-                onToggleSkipAnimation={(skip) => {
-                  setSkipAnimation(skip);
-                  if (skip) setIsAnimating(false);
-                }}
-                onReset={handleResetSingle}
-                onSaveSession={() => void handleSaveSingleSession()}
-                onSwitchToBatch={() => setActiveTab('batch')}
-              />
-            </div>
-          ) : (
-            <div role="tabpanel" id="panel-batch" aria-labelledby="tab-batch">
-              <BatchPanel
-                trialsValue={parsed.config?.trials ?? null}
-                canStart={Boolean(parsed.config)}
-                lastSavedRecordId={batchResult?.recordId ?? null}
-                onSelectPreset={(trials) => handleFormChange({ ...form, trials: String(trials) })}
-                onStartBatch={() => void handleStartBatch()}
-              />
-            </div>
-          )}
+          <BatchPanel
+            trialsValue={parsed.config?.trials ?? null}
+            canStart={Boolean(parsed.config)}
+            lastSavedRecordId={batchResult?.recordId ?? null}
+            onSelectPreset={(trials) => setForm({ ...form, trials: String(trials) })}
+            onStartBatch={() => void handleStartBatch()}
+          />
 
           <SetupPanel
             modelId={modelId}
@@ -561,7 +329,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
             disabled={isBatchBusy}
             savedConfigs={savedConfigs}
             storageUnavailable={storageUnavailable}
-            onFormChange={handleFormChange}
+            onFormChange={setForm}
             onRandomizeSeed={handleRandomizeSeed}
             onSaveSetup={handleSaveSetup}
             onLoadSetup={handleLoadSetup}
@@ -573,9 +341,9 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
         <div className="min-w-0 lg:col-span-7">
           <ResultsRevealPanel
             modelId={modelId}
-            summary={activeSummary}
-            config={activeConfig}
-            modeLabel={modeLabel}
+            summary={batchResult?.summary ?? null}
+            config={batchResult?.config ?? parsed.config}
+            modeLabel={msg('simulationLab:batch')}
           />
         </div>
       </div>

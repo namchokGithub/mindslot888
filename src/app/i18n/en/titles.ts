@@ -3,6 +3,8 @@ import type { TranslationResources } from '../th';
 export const titles: TranslationResources['titles'] = {
   home: 'Learn How Online Gambling Works',
   lobby: 'Game Lobby',
+  playSlot: 'Play the Slot',
+  playLottery: 'Play the Lottery',
   slotLab: 'Slot Simulation Lab',
   lotteryLab: 'Lottery Simulation Lab',
   behindSlot: 'Behind the Game: Slot',

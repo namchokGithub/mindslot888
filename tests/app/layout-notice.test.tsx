@@ -9,6 +9,9 @@ import { useSettingsStore } from '@/stores/settings';
 const ROUTES_TO_CHECK = [
   '/',
   '/lab',
+  '/play',
+  '/play/slot',
+  '/play/lottery',
   '/lab/slot',
   '/lab/lottery',
   '/behind/slot',

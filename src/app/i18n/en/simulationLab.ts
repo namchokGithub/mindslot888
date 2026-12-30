@@ -16,7 +16,7 @@ export const simulationLab: TranslationResources['simulationLab'] = {
     'Started at {{initialBalance}} and ended at {{finalBalance}} after {{trials}} trials.',
   resultsAnalysis: 'Results & Analysis',
   runASingleTrialOrPressStart:
-    'Run a single trial or press "Start simulation" to view net results, the balance chart, and the mathematical expectation comparison.',
+    'Press Start simulation to see the net result, the balance chart, and a comparison with the mathematical expectation.',
   experimentSummary: 'Experiment summary ({{modeLabel}})',
   virtualBalanceOverTrials: 'Virtual balance over trials',
   behindTheGameActualVsExpected: 'Behind the Game: Actual vs Expected',
@@ -71,15 +71,8 @@ export const simulationLab: TranslationResources['simulationLab'] = {
   enterAValidLotteryPickForThe:
     'Enter a valid lottery pick for the selected bet type (3 digits any order requires 3 distinct digits).',
   invalidSetupValues: 'Invalid setup values.',
-  draw: 'Draw',
-  trialBalance:
-    'Trial {{index}}: {{detailText}}, {{primaryLabel}}{{value}}, balance {{balanceAfter}}',
-  singleTrials: '{{value}} single trials ({{trialsRun}})',
-  savedTrialsToLocalHistory: 'Saved {{trialsRun}} trials to local history.',
-  couldNotSaveToBrowserStorage: 'Could not save to browser storage.',
   trials2: '{{scenarioId}} ({{trials}} trials)',
   batch: 'Batch',
-  singleTrial: 'Single trial',
   slotSimulationLab: 'Slot Simulation Lab',
   lotterySimulationLab: 'Lottery Simulation Lab',
   experimentWithVirtualCreditsCompareShort:
@@ -89,37 +82,10 @@ export const simulationLab: TranslationResources['simulationLab'] = {
   dismissBanner: 'Dismiss banner',
   theSharedConfigurationLinkIsInvalidOr:
     'The shared configuration link is invalid or does not match this game. Default settings were loaded.',
-  simulationMode: 'Simulation mode',
-  singleTrial2: 'Single trial',
-  batchSimulation2: 'Batch simulation',
   simulationModelNotFound: 'Simulation model not found',
   theSimulationLabCurrentlySupportsSlotAnd:
     'The Simulation Lab currently supports Slot and Lottery models. Choose a model below.',
   openSlotLab: 'Open Slot Lab',
   openLotteryLab: 'Open Lottery Lab',
-  completedAllTrials: 'Completed all trials',
-  balanceDepleted: 'Balance depleted',
-  reachedProfitTarget: 'Reached profit target',
-  reachedLossLimit: 'Reached loss limit',
-  loadingSimulationView: 'Loading simulation view...',
-  latestTrialReadout: 'Latest trial readout',
-  showingThisTrial: 'Showing this trial...',
-  yourPick: 'Your pick',
-  wagerPayout: 'Wager {{wager}} · Payout {{payout}}',
-  pressRun1TrialToRunOne: 'Press "Run 1 trial" to run one trial at a time (no autoplay).',
-  run1Trial: 'Run 1 trial',
-  reset: 'Reset',
-  save: 'Save',
-  skipAnimation: 'Skip animation',
-  sessionStopped: 'Session stopped: ',
-  youHaveCompletedSingleTrialsInThis:
-    'You have completed {{trialsRun}} single trials in this session.',
-  currentNetResult: 'Current net result: ',
-  tryBatchSimulationToSeeWhatHappens:
-    ' — Try Batch simulation to see what happens over many more trials.',
-  switchToBatch: 'Switch to Batch',
-  recentResultsLast50Trials: 'Recent results (last 50 trials)',
-  trials3: '{{trialsRun}} trials',
-  noTrialsRecordedYet: 'No trials recorded yet.',
-  bal: 'Bal ',
+  playRoundByRound: 'Play one round at a time instead',
 };

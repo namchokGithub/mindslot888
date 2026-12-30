@@ -1,13 +1,11 @@
 import { Suspense, lazy } from 'react';
-import { Play, RotateCcw, Save } from 'lucide-react';
+import { Link } from 'react-router';
+import { FlaskConical, Play, RotateCcw, Save } from 'lucide-react';
 import type { ExperimentConfig, MinorUnits, SlotSymbol, StopReason, TrialResult } from '@/engine';
 import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 import { formatCredits, formatNetOutcome, formatNumber } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
 import { getMessages } from '@/app/i18n/messages';
-
-const inThai = getMessages('th');
-const inEnglish = getMessages('en');
 
 const LazySlotScene = lazy(() =>
   import('@/rendering/pixi/SlotScene').then((m) => ({ default: m.SlotScene })),
@@ -18,26 +16,14 @@ const LazyLotteryScene = lazy(() =>
 
 const DEFAULT_REELS: [SlotSymbol, SlotSymbol, SlotSymbol] = ['SEVEN', 'CROWN', 'CHERRY'];
 
-const STOP_REASON_TEXT: Record<StopReason, { th: string; en: string }> = {
-  trialsCompleted: {
-    th: inThai('simulationLab:completedAllTrials'),
-    en: inEnglish('simulationLab:completedAllTrials'),
-  },
-  depleted: {
-    th: inThai('simulationLab:balanceDepleted'),
-    en: inEnglish('simulationLab:balanceDepleted'),
-  },
-  profitTarget: {
-    th: inThai('simulationLab:reachedProfitTarget'),
-    en: inEnglish('simulationLab:reachedProfitTarget'),
-  },
-  lossLimit: {
-    th: inThai('simulationLab:reachedLossLimit'),
-    en: inEnglish('simulationLab:reachedLossLimit'),
-  },
-};
+const STOP_REASON_KEY = {
+  trialsCompleted: 'play:completedAllRounds',
+  depleted: 'play:balanceDepleted',
+  profitTarget: 'play:reachedProfitTarget',
+  lossLimit: 'play:reachedLossLimit',
+} as const satisfies Record<StopReason, string>;
 
-export interface SingleTrialPanelProps {
+export interface GamePanelProps {
   modelId: 'slot' | 'lottery';
   config: ExperimentConfig | null;
   balance: MinorUnits;
@@ -51,15 +37,16 @@ export interface SingleTrialPanelProps {
   isAnimating: boolean;
   liveAnnouncement: string;
   saveFeedback: string | null;
+  savedRecordId: string | null;
+  labPath: string | null;
   onRunOneTrial: () => void;
   onAnimationEnd: () => void;
   onToggleSkipAnimation: (skip: boolean) => void;
   onReset: () => void;
   onSaveSession: () => void;
-  onSwitchToBatch: () => void;
 }
 
-export function SingleTrialPanel({
+export function GamePanel({
   modelId,
   config,
   balance,
@@ -73,13 +60,14 @@ export function SingleTrialPanel({
   isAnimating,
   liveAnnouncement,
   saveFeedback,
+  savedRecordId,
+  labPath,
   onRunOneTrial,
   onAnimationEnd,
   onToggleSkipAnimation,
   onReset,
   onSaveSession,
-  onSwitchToBatch,
-}: SingleTrialPanelProps) {
+}: GamePanelProps) {
   const lang = useSettingsStore((s) => s.language);
   const msg = getMessages(lang);
   const reducedMotion = useReducedMotion();
@@ -99,15 +87,15 @@ export function SingleTrialPanel({
 
   return (
     <section
-      aria-labelledby="single-trial-heading"
+      aria-labelledby="game-panel-heading"
       className="space-y-4 rounded-xl border border-ms-border bg-ms-surface p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="single-trial-heading" className="font-heading text-base font-semibold text-ms-gold">
-          {msg('simulationLab:singleTrial2')}
+        <h2 id="game-panel-heading" className="font-heading text-base font-semibold text-ms-gold">
+          {msg('play:roundByRound')}
         </h2>
         <div className="text-right tabular-nums">
-          <div className="text-[11px] text-ms-muted">{msg('simulationLab:virtualBalance')}</div>
+          <div className="text-[11px] text-ms-muted">{msg('play:virtualBalance')}</div>
           <div className="text-base font-semibold text-ms-text">{formatCredits(balance, lang)}</div>
         </div>
       </div>
@@ -117,12 +105,12 @@ export function SingleTrialPanel({
         {liveAnnouncement}
       </div>
 
-      {/* PixiJS scene + visible text readout side by side */}
-      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-2">
+      {/* PixiJS scene with the visible text readout below */}
+      <div className="space-y-3">
         <Suspense
           fallback={
-            <div className="mx-auto flex min-h-[150px] w-full max-w-[340px] items-center justify-center rounded-xl border border-ms-border bg-ms-bg text-xs text-ms-muted">
-              {msg('simulationLab:loadingSimulationView')}
+            <div className="mx-auto flex aspect-[320/132] w-full max-w-[640px] items-center justify-center rounded-xl border border-ms-border bg-ms-bg text-xs text-ms-muted">
+              {msg('play:loadingSimulationView')}
             </div>
           }
         >
@@ -146,23 +134,21 @@ export function SingleTrialPanel({
         </Suspense>
 
         <div className="space-y-2 rounded-xl border border-ms-border bg-ms-bg p-3 text-sm">
-          <div className="text-xs font-medium text-ms-muted">
-            {msg('simulationLab:latestTrialReadout')}
-          </div>
+          <div className="text-xs font-medium text-ms-muted">{msg('play:latestRound')}</div>
 
           {isAnimating ? (
-            <p className="text-xs text-ms-muted">{msg('simulationLab:showingThisTrial')}</p>
+            <p className="text-xs text-ms-muted">{msg('play:showingThisRound')}</p>
           ) : latestTrial ? (
             <>
               <div className="font-heading text-base font-semibold tabular-nums text-ms-text">
                 {latestTrial.detail.modelId === 'slot'
                   ? latestTrial.detail.reels.join(' · ')
-                  : `${msg('simulationLab:draw')}: ${latestTrial.detail.draw}`}
+                  : `${msg('play:draw')}: ${latestTrial.detail.draw}`}
               </div>
 
               {config?.game.modelId === 'lottery' && (
                 <div className="text-xs text-ms-muted tabular-nums">
-                  {msg('simulationLab:yourPick')}: {config.game.bet.pick}
+                  {msg('play:yourPick')}: {config.game.bet.pick}
                 </div>
               )}
 
@@ -183,7 +169,7 @@ export function SingleTrialPanel({
                     <div className="text-xs text-ms-loss">{latestFormatted.secondaryLabel}</div>
                   )}
                   <div className="text-xs text-ms-muted">
-                    {msg('simulationLab:wagerPayout', {
+                    {msg('play:wagerPayout', {
                       wager: formatCredits(latestTrial.wager, lang, { showUnit: false }),
                       payout: formatCredits(latestTrial.payout, lang, { showUnit: false }),
                     })}
@@ -192,7 +178,7 @@ export function SingleTrialPanel({
               )}
             </>
           ) : (
-            <p className="text-xs text-ms-muted">{msg('simulationLab:pressRun1TrialToRunOne')}</p>
+            <p className="text-xs text-ms-muted">{msg('play:pressPlayToStart')}</p>
           )}
         </div>
       </div>
@@ -206,7 +192,7 @@ export function SingleTrialPanel({
           className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Play className="size-4" aria-hidden="true" />
-          <span>{msg('simulationLab:run1Trial')}</span>
+          <span>{msg('play:playOneRound')}</span>
         </button>
 
         <button
@@ -215,7 +201,7 @@ export function SingleTrialPanel({
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm font-medium text-ms-text hover:border-ms-gold"
         >
           <RotateCcw className="size-4" aria-hidden="true" />
-          <span>{msg('simulationLab:reset')}</span>
+          <span>{msg('play:reset')}</span>
         </button>
 
         <button
@@ -225,7 +211,7 @@ export function SingleTrialPanel({
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm font-medium text-ms-text hover:border-ms-gold disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Save className="size-4" aria-hidden="true" />
-          <span>{msg('simulationLab:save')}</span>
+          <span>{msg('play:save')}</span>
         </button>
 
         <label className="ml-auto flex min-h-[44px] cursor-pointer items-center gap-2 text-xs text-ms-muted">
@@ -235,60 +221,72 @@ export function SingleTrialPanel({
             onChange={(e) => onToggleSkipAnimation(e.target.checked)}
             className="size-4 accent-[#D4AF37]"
           />
-          <span>{msg('simulationLab:skipAnimation')}</span>
+          <span>{msg('play:skipAnimation')}</span>
         </label>
       </div>
 
       {stopReason && (
         <div className="rounded-lg border border-ms-border bg-ms-bg px-3 py-2 text-xs text-ms-muted">
-          {msg('simulationLab:sessionStopped')}
-          <strong className="text-ms-text">{STOP_REASON_TEXT[stopReason][lang]}</strong>
+          {msg('play:sessionStopped')}
+          <strong className="text-ms-text">{msg(STOP_REASON_KEY[stopReason])}</strong>
         </div>
       )}
 
-      {saveFeedback && <p className="text-xs text-ms-info">{saveFeedback}</p>}
+      {saveFeedback && (
+        <p role="status" className="flex flex-wrap items-center gap-x-3 text-xs text-ms-info">
+          <span>{saveFeedback}</span>
+          {savedRecordId && (
+            <Link
+              to={`/history/${savedRecordId}`}
+              className="inline-flex min-h-[44px] items-center font-medium text-ms-gold underline-offset-4 hover:underline"
+            >
+              {msg('play:openSavedReport')}
+            </Link>
+          )}
+        </p>
+      )}
 
       {/* Non-blocking inline note after every 20 single trials */}
       {showTwentyTrialNote && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ms-info/60 bg-ms-bg p-3 text-xs">
           <div className="space-y-0.5 tabular-nums">
             <p className="font-semibold text-ms-text">
-              {msg('simulationLab:youHaveCompletedSingleTrialsInThis', {
+              {msg('play:youHavePlayedRounds', {
                 trialsRun: formatNumber(trialsRun, lang, 0),
               })}
             </p>
             <p className="text-ms-muted">
-              {msg('simulationLab:currentNetResult')}
+              {msg('play:currentNetResult')}
               <strong
                 className={net < 0 ? 'text-ms-loss' : net > 0 ? 'text-ms-gain' : 'text-ms-text'}
               >
                 {formatCredits(net, lang, { signed: true })}
               </strong>
-              {msg('simulationLab:tryBatchSimulationToSeeWhatHappens')}
+              {msg('play:tryTheLab')}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onSwitchToBatch}
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-ms-gold bg-ms-surface px-3 text-xs font-semibold text-ms-gold hover:bg-ms-accent hover:text-[#FFF4DC]"
-          >
-            {msg('simulationLab:switchToBatch')}
-          </button>
+          {labPath && (
+            <Link
+              to={labPath}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg border border-ms-gold bg-ms-surface px-3 text-xs font-semibold text-ms-gold hover:bg-ms-accent hover:text-[#FFF4DC]"
+            >
+              <FlaskConical className="size-4" aria-hidden="true" />
+              <span>{msg('play:continueInLab')}</span>
+            </Link>
+          )}
         </div>
       )}
 
       {/* Last 50 results list */}
       <div className="space-y-2 border-t border-ms-border pt-3">
         <div className="flex items-center justify-between text-xs text-ms-muted tabular-nums">
-          <span>{msg('simulationLab:recentResultsLast50Trials')}</span>
-          <span>
-            {msg('simulationLab:trials3', { trialsRun: formatNumber(trialsRun, lang, 0) })}
-          </span>
+          <span>{msg('play:recentRounds')}</span>
+          <span>{msg('play:roundCount', { trialsRun: formatNumber(trialsRun, lang, 0) })}</span>
         </div>
 
         {recentTrials.length === 0 ? (
           <p className="rounded-lg border border-ms-border bg-ms-bg px-3 py-4 text-center text-xs text-ms-muted">
-            {msg('simulationLab:noTrialsRecordedYet')}
+            {msg('play:noRoundsYet')}
           </p>
         ) : (
           <div className="max-h-[260px] overflow-auto rounded-lg border border-ms-border bg-ms-bg">
@@ -320,7 +318,7 @@ export function SingleTrialPanel({
                     <div className="text-right">
                       <div className={`font-semibold ${toneClass}`}>{outcome.primaryLabel}</div>
                       <div className="text-[11px] text-ms-muted">
-                        {msg('simulationLab:bal')}
+                        {msg('play:bal')}
                         {formatCredits(trial.balanceAfter, lang, { showUnit: false })}
                       </div>
                     </div>

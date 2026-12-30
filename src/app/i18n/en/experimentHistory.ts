@@ -48,7 +48,7 @@ export const experimentHistory: TranslationResources['experimentHistory'] = {
   tryChangingTheKindOrModelFilter:
     'Try changing the kind or model filter, or clear filters to view all saved experiments.',
   runAnExperimentInTheSimulationLab:
-    'Run an experiment in the Simulation Lab and save or complete a batch run to view reports here.',
+    'Save a game or run a batch in the Simulation Lab to view reports here.',
   clearFilters: 'Clear filters',
   openSlotSimulationLab: 'Open Slot Simulation Lab',
   newExperimentTitle: 'New experiment title',
