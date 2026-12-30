@@ -13,41 +13,39 @@ Shared instructions for AI coding agents working in this repository, regardless 
 
 - **Project:** MindsLot888
 - **Description:** A free, local-first educational web app that shows how online gambling works through experiments with virtual credits. It is not a gambling platform and never handles real money.
-- **Status:** Planning. The repository contains documentation only. No application code, dependencies, or scripts exist yet.
-- **Core Features (planned):** Simulation Lab (Slot and Lottery), Behind the Game, Fairness Lab, long-term and population simulation, financial and time impact, Psychology Lab, Knowledge Center, reports and sharing, and local data management.
+- **Status:** Implemented across all three build phases (foundation and pure engine, simulation and analysis labs, psychology/knowledge/history/settings, PWA offline support, CSP, and GitHub Pages build/deploy).
+- **Core Features:** Simulation Lab (Slot and Lottery), Behind the Game, Fairness Lab, long-term and population simulation, financial and time impact, Psychology Lab, Knowledge Center, reports and sharing, and local data management.
 - **Requirements:** `CONTEXT.md` is the build specification. `docs/documents/` holds the source documents. If they disagree, follow `CONTEXT.md`.
 - **Plan:** `CONTEXT.md` section 16 (three build phases) and section 17 (final acceptance). `BUILD_PROMPTS.md` holds the prompt for each phase.
 
 ## Tech Stack
 
-Planned, not installed yet. `CONTEXT.md` section 4 lists the exact versions and known traps.
+Installed and configured per `CONTEXT.md` section 4.
 
-- **Language:** TypeScript 6.0 in strict mode. Do not upgrade to 7 while `typescript-eslint` requires a version below 6.1.
+- **Language:** TypeScript 6.0 (`~6.0.3`) in strict mode. Do not upgrade to 7 while `typescript-eslint` requires a version below 6.1.
 - **Framework & Runtime:** React 19 single-page application, React Router 8
 - **UI & Styling:** Tailwind CSS 4, shadcn/ui on Radix, Lucide, Motion
-- **Simulation Rendering & Charts:** PixiJS 8, GSAP, Apache ECharts
+- **Simulation Rendering & Charts:** PixiJS 8, GSAP, Apache ECharts (`echarts/core`)
 - **Simulation Engine:** Pure TypeScript with `seedrandom`, `simple-statistics`, and `decimal.js`, run in a Web Worker through Comlink
-- **State Management & Validation:** Zustand, Zod
+- **State Management & Validation:** Zustand, Zod 4 (`jitless: true`)
 - **Database & Storage:** IndexedDB through Dexie, and `localStorage` for preferences. No backend.
 - **Internationalization:** i18next with Thai (default) and English
-- **Testing:** Vitest, React Testing Library, `fake-indexeddb`
-- **Build Tools:** Vite 8, `vite-plugin-pwa`
+- **Testing:** Vitest 5, React Testing Library, `fake-indexeddb`
+- **Build Tools:** Vite 8, `vite-plugin-pwa`, `scripts/create-route-pages.ts`
 - **Package Manager:** pnpm
 - **Deployment:** GitHub Pages at `/mindslot888/`, with GitHub Actions
 
 ## Commands
 
-Planned. These commands work only after build phase 1 creates `package.json`.
-
 ```text
 pnpm install      # Install dependencies
 pnpm dev          # Run locally
-pnpm build        # Type-check and build
+pnpm build        # Type-check, build, and generate static route pages
 pnpm preview      # Serve the production build
-pnpm typecheck    # Check types
+pnpm typecheck    # Check app and pure engine types
 pnpm test         # Run tests
 pnpm bench        # Run engine benchmarks
-pnpm lint         # Lint
+pnpm lint         # Lint and enforce folder boundaries
 pnpm format       # Format code
 ```
 
@@ -59,35 +57,30 @@ The repository owner triggers deployment by hand in GitHub Actions.
 
 ## Project Structure
 
-Current:
-
 ```text
 mindslot888/
-  CONTEXT.md         # Full build specification
-  BUILD_PROMPTS.md   # One prompt per build phase
-  AGENTS.md          # Shared rules for AI coding agents
-  README.md          # Short project description
-  docs/documents/    # Source documents (vision, scope, design, architecture)
+  CONTEXT.md          # Full build specification
+  BUILD_PROMPTS.md    # One prompt per build phase
+  AGENTS.md           # Shared rules for AI coding agents
+  README.md           # Project overview and commands
+  docs/documents/     # Source documents (vision, scope, design, architecture)
+  public/             # Solid-color SVG PWA icon
+  scripts/            # Static route page generator for GitHub Pages
+  src/
+    app/              # Routes, layouts, providers, translations
+    features/         # One folder per feature area
+    engine/           # Pure simulation engine, no browser or UI imports
+    rendering/        # PixiJS scenes and GSAP animations
+    services/         # Coordinates engine, worker, and storage
+    workers/          # Simulation worker and client
+    stores/           # Zustand stores
+    storage/          # Dexie database, repositories, migrations
+    shared/           # Shared components, hooks, schemas, constants, utils
+    styles/           # Global styles and design tokens
+  tests/              # Integration, UI, statistical, and benchmark tests
 ```
 
 `docs/documents/image-concept/` holds layout references from real sites. Git ignores it. Do not copy its branding or artwork.
-
-Planned:
-
-```text
-src/
-  app/          # Routes, layouts, providers, translations
-  features/     # One folder per feature area
-  engine/       # Pure simulation engine, no browser or UI imports
-  rendering/    # PixiJS scenes and animations
-  services/     # Coordinates engine, worker, and storage
-  workers/      # Simulation worker and client
-  stores/       # Zustand stores
-  storage/      # Dexie database, repositories, migrations
-  shared/       # Shared components, hooks, schemas, constants
-  styles/       # Global styles and design tokens
-tests/          # Integration and statistical tests
-```
 
 ## Architecture Rules
 

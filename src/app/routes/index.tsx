@@ -1,7 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AppLayout } from '@/app/layouts/AppLayout';
-import type { TemporaryRoutePageProps } from './TemporaryRoutePage';
 
 const HomePage = lazy(() => import('@/features/home/HomePage'));
 const LobbyPage = lazy(() => import('@/features/home/LobbyPage'));
@@ -11,7 +10,13 @@ const FairnessLabPage = lazy(() => import('@/features/fairness-lab/FairnessLabPa
 const LongTermPage = lazy(() => import('@/features/long-term-simulation/LongTermPage'));
 const PopulationPage = lazy(() => import('@/features/population-simulation/PopulationPage'));
 const ImpactPage = lazy(() => import('@/features/financial-impact/ImpactPage'));
-const TemporaryRoutePage = lazy(() => import('./TemporaryRoutePage'));
+const PsychologyIndexPage = lazy(() => import('@/features/psychology-lab/PsychologyIndexPage'));
+const PsychologyTopicPage = lazy(() => import('@/features/psychology-lab/PsychologyTopicPage'));
+const KnowledgeIndexPage = lazy(() => import('@/features/knowledge-center/KnowledgeIndexPage'));
+const KnowledgeArticlePage = lazy(() => import('@/features/knowledge-center/KnowledgeArticlePage'));
+const HistoryPage = lazy(() => import('@/features/experiment-history/HistoryPage'));
+const ReportPage = lazy(() => import('@/features/experiment-report/ReportPage'));
+const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'));
 const NotFoundPage = lazy(() => import('./NotFoundPage'));
 
 function RouteLoading() {
@@ -24,10 +29,6 @@ function RouteLoading() {
 
 function withSuspense(node: ReactNode) {
   return <Suspense fallback={<RouteLoading />}>{node}</Suspense>;
-}
-
-function tempPage(titleKey: TemporaryRoutePageProps['titleKey']) {
-  return withSuspense(<TemporaryRoutePage titleKey={titleKey} />);
 }
 
 export const appRoutes: RouteObject[] = [
@@ -43,13 +44,13 @@ export const appRoutes: RouteObject[] = [
       { path: 'long-term', element: withSuspense(<LongTermPage />) },
       { path: 'population', element: withSuspense(<PopulationPage />) },
       { path: 'impact', element: withSuspense(<ImpactPage />) },
-      { path: 'psychology', element: tempPage('psychology') },
-      { path: 'psychology/:topicId', element: tempPage('psychology') },
-      { path: 'knowledge', element: tempPage('knowledge') },
-      { path: 'knowledge/:slug', element: tempPage('knowledge') },
-      { path: 'history', element: tempPage('history') },
-      { path: 'history/:id', element: tempPage('report') },
-      { path: 'settings', element: tempPage('settings') },
+      { path: 'psychology', element: withSuspense(<PsychologyIndexPage />) },
+      { path: 'psychology/:topicId', element: withSuspense(<PsychologyTopicPage />) },
+      { path: 'knowledge', element: withSuspense(<KnowledgeIndexPage />) },
+      { path: 'knowledge/:slug', element: withSuspense(<KnowledgeArticlePage />) },
+      { path: 'history', element: withSuspense(<HistoryPage />) },
+      { path: 'history/:id', element: withSuspense(<ReportPage />) },
+      { path: 'settings', element: withSuspense(<SettingsPage />) },
       { path: '*', element: withSuspense(<NotFoundPage />) },
     ],
   },

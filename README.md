@@ -1,2 +1,43 @@
-# mindslot888
-An interactive educational simulator exposing online gambling mechanics, house advantage, and manipulated odds through local-first experiments.
+# MindsLot888
+
+MindsLot888 is a free, local-first educational web application that explains how online gambling works through reproducible experiments with virtual credits. It is not a gambling platform and never handles real money, accounts, deposits, or tracking.
+
+## Features
+
+- **Simulation Lab (`/lab/slot`, `/lab/lottery`)**: Single-trial experiments with PixiJS scenes and batch simulations up to 1,000,000 trials in a Web Worker.
+- **Behind the Game (`/behind/slot`, `/behind/lottery`)**: Interactive RNG repeatability demo, exact outcome probabilities, pay tables, expected value, house edge, and volatility comparisons.
+- **Fairness Lab (`/fairness`)**: Hypothetical fair and unfair scenarios tested with chi-squared goodness-of-fit, RTP z-tests, and payout audits.
+- **Long-Term & Population Simulation (`/long-term`, `/population`)**: RTP convergence on a logarithmic axis, bankroll depletion, and multi-player distributions up to 10,000 virtual players.
+- **Financial & Time Impact (`/impact`)**: Turnover, expected net loss, time comparisons, and alternative-use estimates.
+- **Psychology Lab (`/psychology`)**: Nine interactive demonstrations of gambling psychology concepts.
+- **Knowledge Center (`/knowledge`)**: Glossary, concept articles, common misconceptions, verified references, and support resources (Thailand Mental Health Hotline 1323).
+- **Local History, Reports, Sharing & Settings (`/history`, `/settings`)**: Saved locally in IndexedDB with URL-fragment configuration sharing and offline PWA support.
+
+## Requirements
+
+- Node.js 26.7+
+- pnpm 11+
+
+## Commands
+
+```bash
+pnpm install      # Install dependencies
+pnpm dev          # Run local dev server
+pnpm build        # Type-check, build production bundle, and generate route pages
+pnpm preview      # Preview production build locally
+pnpm typecheck    # Run TypeScript checks (app and pure engine)
+pnpm test         # Run Vitest unit and integration tests
+pnpm bench        # Run engine benchmarks
+pnpm lint         # Run ESLint with folder boundary checks
+pnpm format       # Format code with Prettier
+```
+
+## Deployment
+
+- The app builds for GitHub Pages at `/mindslot888/` (override with `BASE_PATH` and `SITE_URL` environment variables).
+- Deployment is triggered manually via `.github/workflows/deploy.yml` (`workflow_dispatch`) after enabling GitHub Pages in repository settings.
+- Using Cloudflare as a CDN requires a custom domain and is left for later.
+
+## License
+
+See [LICENSE](LICENSE).

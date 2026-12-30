@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useSettingsStore } from '@/stores/settings';
 import { cn } from '@/shared/utils/cn';
+import { PwaUpdateBanner } from '@/app/providers/PwaUpdateBanner';
 
 interface NavItem {
   to: string;
@@ -177,6 +178,8 @@ export function AppLayout() {
         >
           {t('common:educationalNotice')}
         </div>
+
+        <PwaUpdateBanner />
 
         {/* Main page content */}
         <main

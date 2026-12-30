@@ -8,4 +8,5 @@ export * from './mathematics/index';
 export * from './balance/index';
 export * from './statistics/index';
 export * from './simulation/index';
+export * from './simulation/psychology';
 export * from './fairness/index';
