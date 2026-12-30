@@ -29,6 +29,7 @@ import {
 } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
 import { useSimulationStore } from '@/stores/simulation';
+import { Checkbox } from '@/shared/components/ui/checkbox';
 
 const PLAYER_PRESETS = [100, 1_000, 10_000] as const;
 type PlayerCountOption = (typeof PLAYER_PRESETS)[number];
@@ -541,13 +542,11 @@ export default function PopulationPage() {
               htmlFor="pop-stop-depleted"
               className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border border-ms-border bg-ms-bg px-3 py-2 text-sm text-ms-text"
             >
-              <input
+              <Checkbox
                 id="pop-stop-depleted"
-                type="checkbox"
                 disabled={isBusy}
                 checked={stopWhenDepleted}
-                onChange={(e) => setStopWhenDepleted(e.target.checked)}
-                className="size-4 accent-[#D4AF37]"
+                onChange={setStopWhenDepleted}
               />
               <span>{msg('population:stopWhenBalanceCannotCoverTheNext')}</span>
             </label>

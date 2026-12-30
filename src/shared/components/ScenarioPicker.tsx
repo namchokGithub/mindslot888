@@ -3,8 +3,6 @@ import {
   createModelForSelection,
   type GameSelection,
   type LotteryBet,
-  type LotteryScenarioId,
-  type SlotScenarioId,
 } from '@/engine';
 import {
   LOTTERY_BET_LABELS,
@@ -17,6 +15,7 @@ import {
 import { formatPercent } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
 import { getMessages } from '@/app/i18n/messages';
+import { SelectField } from '@/shared/components/ui/select-field';
 
 export interface ScenarioPickerProps {
   value: GameSelection;
@@ -93,21 +92,17 @@ export function ScenarioPicker({
           <label htmlFor="scenario-select" className="mb-1 block text-xs font-medium text-ms-muted">
             {msg('shared:scenario')}
           </label>
-          <select
+          <SelectField
             id="scenario-select"
             disabled={disabled}
             value={value.scenarioId}
-            onChange={(e) =>
-              onChange({ modelId: 'slot', scenarioId: e.target.value as SlotScenarioId })
-            }
-            className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
-          >
-            {SLOT_SCENARIO_LIST.map((id) => (
-              <option key={id} value={id}>
-                {lang === 'th' ? SLOT_SCENARIO_LABELS[id].nameTh : SLOT_SCENARIO_LABELS[id].nameEn}
-              </option>
-            ))}
-          </select>
+            onChange={(scenarioId) => onChange({ modelId: 'slot', scenarioId })}
+            options={SLOT_SCENARIO_LIST.map((id) => ({
+              value: id,
+              label:
+                lang === 'th' ? SLOT_SCENARIO_LABELS[id].nameTh : SLOT_SCENARIO_LABELS[id].nameEn,
+            }))}
+          />
           <p className="mt-1 text-xs text-ms-muted">
             {lang === 'th'
               ? SLOT_SCENARIO_LABELS[value.scenarioId].descriptionTh
@@ -123,26 +118,19 @@ export function ScenarioPicker({
             >
               {msg('shared:payoutScenario')}
             </label>
-            <select
+            <SelectField
               id="lottery-scenario-select"
               disabled={disabled}
               value={value.scenarioId}
-              onChange={(e) =>
-                onChange({
-                  ...value,
-                  scenarioId: e.target.value as LotteryScenarioId,
-                })
-              }
-              className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
-            >
-              {LOTTERY_SCENARIO_LIST.map((id) => (
-                <option key={id} value={id}>
-                  {lang === 'th'
+              onChange={(scenarioId) => onChange({ ...value, scenarioId })}
+              options={LOTTERY_SCENARIO_LIST.map((id) => ({
+                value: id,
+                label:
+                  lang === 'th'
                     ? LOTTERY_SCENARIO_LABELS[id].nameTh
-                    : LOTTERY_SCENARIO_LABELS[id].nameEn}
-                </option>
-              ))}
-            </select>
+                    : LOTTERY_SCENARIO_LABELS[id].nameEn,
+              }))}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -153,21 +141,17 @@ export function ScenarioPicker({
               >
                 {msg('shared:betType')}
               </label>
-              <select
+              <SelectField
                 id="lottery-bet-type"
                 disabled={disabled}
                 value={value.bet.type}
-                onChange={(e) => handleLotteryBetType(e.target.value as LotteryBet['type'])}
-                className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
-              >
-                {LOTTERY_BET_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {lang === 'th'
-                      ? LOTTERY_BET_LABELS[type].nameTh
-                      : LOTTERY_BET_LABELS[type].nameEn}
-                  </option>
-                ))}
-              </select>
+                onChange={handleLotteryBetType}
+                options={LOTTERY_BET_TYPES.map((id) => ({
+                  value: id,
+                  label:
+                    lang === 'th' ? LOTTERY_BET_LABELS[id].nameTh : LOTTERY_BET_LABELS[id].nameEn,
+                }))}
+              />
             </div>
 
             <div>

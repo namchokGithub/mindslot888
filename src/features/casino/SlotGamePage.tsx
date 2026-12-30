@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useEffectEvent, useState } from 'react';
-import { Minus, Plus, RefreshCw, Square, Zap } from 'lucide-react';
+import { ChevronDown, Minus, Plus, RefreshCw, Square, Zap } from 'lucide-react';
 import {
   SLOT_OUTCOMES,
   SLOT_PAY_TABLES,
@@ -199,11 +199,17 @@ export function SlotGamePage({ game }: { game: SlotGame }) {
         </div>
       </section>
 
-      <details className="rounded-xl border border-ms-border bg-ms-surface p-4">
-        <summary className="min-h-[28px] cursor-pointer font-semibold text-[#F5D98A]">
-          {msg('casino:payTable')} · RTP {formatPercent(game.rtp, lang)}
+      <details className="group rounded-xl border border-ms-border bg-ms-surface px-4 py-2">
+        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 font-semibold text-[#F5D98A] [&::-webkit-details-marker]:hidden">
+          <span>
+            {msg('casino:payTable')} · RTP {formatPercent(game.rtp, lang)}
+          </span>
+          <ChevronDown
+            className="size-5 shrink-0 transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
         </summary>
-        <ul className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+        <ul className="mt-2 mb-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           {payRows.map((row) => (
             <li
               key={row.outcome}

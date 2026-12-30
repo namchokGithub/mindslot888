@@ -11,6 +11,7 @@ import { ScenarioPicker } from '@/shared/components/ScenarioPicker';
 import { formatDateTime, formatPercent } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
 import { getMessages } from '@/app/i18n/messages';
+import { Checkbox } from '@/shared/components/ui/checkbox';
 
 export interface SetupFormState {
   game: GameSelection;
@@ -215,12 +216,10 @@ export function SetupPanel({
         </legend>
 
         <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-ms-text">
-          <input
-            type="checkbox"
+          <Checkbox
             disabled={disabled}
             checked={form.stopWhenDepleted}
-            onChange={(e) => onFormChange({ ...form, stopWhenDepleted: e.target.checked })}
-            className="size-4 accent-[#D4AF37]"
+            onChange={(checked) => onFormChange({ ...form, stopWhenDepleted: checked })}
           />
           <span>{msg('simulationLab:stopWhenBalanceCannotCoverNextWager')}</span>
         </label>

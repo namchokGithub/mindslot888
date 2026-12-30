@@ -38,6 +38,8 @@ import {
   buildOutcomeDistributionChart,
   buildRtpConvergenceChart,
 } from './chartOptions';
+import { Checkbox } from '@/shared/components/ui/checkbox';
+import { SelectField } from '@/shared/components/ui/select-field';
 
 const inThai = getMessages('th');
 const inEnglish = getMessages('en');
@@ -770,12 +772,10 @@ export default function LongTermPage() {
                           key={id}
                           className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border border-ms-border bg-ms-bg px-3 py-2 text-sm text-ms-text"
                         >
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             disabled={isBusy || disableUncheck}
                             checked={checked}
                             onChange={() => toggleSlotScenario(id)}
-                            className="size-4 accent-[#D4AF37]"
                           />
                           <span>
                             <span className="block font-medium">
@@ -806,12 +806,10 @@ export default function LongTermPage() {
                             key={id}
                             className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border border-ms-border bg-ms-bg px-3 py-2 text-sm text-ms-text"
                           >
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               disabled={isBusy || (checked && selectedLotteryIds.length <= 2)}
                               checked={checked}
                               onChange={() => toggleLotteryScenario(id)}
-                              className="size-4 accent-[#D4AF37]"
                             />
                             <span>
                               <span className="block font-medium">
@@ -838,27 +836,24 @@ export default function LongTermPage() {
                         >
                           {msg('longTerm:betType')}
                         </label>
-                        <select
+                        <SelectField
                           id="compare-lottery-bet-type"
                           disabled={isBusy}
                           value={compareLotteryBet.type}
-                          onChange={(e) => {
-                            const nextType = e.target.value as LotteryBet['type'];
+                          onChange={(type) =>
                             setCompareLotteryBet({
-                              type: nextType,
-                              pick: LOTTERY_BET_LABELS[nextType].defaultPick,
-                            });
-                          }}
-                          className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
-                        >
-                          {LOTTERY_BET_TYPES.map((type) => (
-                            <option key={type} value={type}>
-                              {lang === 'th'
-                                ? LOTTERY_BET_LABELS[type].nameTh
-                                : LOTTERY_BET_LABELS[type].nameEn}
-                            </option>
-                          ))}
-                        </select>
+                              type,
+                              pick: LOTTERY_BET_LABELS[type].defaultPick,
+                            })
+                          }
+                          options={LOTTERY_BET_TYPES.map((id) => ({
+                            value: id,
+                            label:
+                              lang === 'th'
+                                ? LOTTERY_BET_LABELS[id].nameTh
+                                : LOTTERY_BET_LABELS[id].nameEn,
+                          }))}
+                        />
                       </div>
 
                       <div>

@@ -41,6 +41,7 @@ import {
   computeSlotFinancialImpact,
   extractExperimentImpact,
 } from './calculations';
+import { SelectField } from '@/shared/components/ui/select-field';
 
 type SourceMode = 'estimate' | 'experiment';
 type EstimateChartMetric = 'loss' | 'turnover';
@@ -662,21 +663,18 @@ export default function ImpactPage() {
                     >
                       {msg('financialImpact:savedExperiment')}
                     </label>
-                    <select
+                    <SelectField
                       id="impact-experiment-select"
                       value={selectedExpId}
-                      onChange={(e) => {
-                        setSelectedExpId(e.target.value);
+                      onChange={(id) => {
+                        setSelectedExpId(id);
                         setSelectedRunIdx(0);
                       }}
-                      className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
-                    >
-                      {experiments.map((rec) => (
-                        <option key={rec.id} value={rec.id}>
-                          {rec.title} ({formatDateTime(rec.createdAt, lang)})
-                        </option>
-                      ))}
-                    </select>
+                      options={experiments.map((rec) => ({
+                        value: rec.id,
+                        label: `${rec.title} (${formatDateTime(rec.createdAt, lang)})`,
+                      }))}
+                    />
                   </div>
 
                   {selectedExperiment &&
@@ -691,18 +689,15 @@ export default function ImpactPage() {
                         >
                           {msg('financialImpact:runInComparison')}
                         </label>
-                        <select
+                        <SelectField
                           id="impact-run-select"
-                          value={selectedRunIdx}
-                          onChange={(e) => setSelectedRunIdx(Number(e.target.value))}
-                          className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
-                        >
-                          {selectedExperiment.runs.map((run, idx) => (
-                            <option key={`${run.label}-${idx}`} value={idx}>
-                              {run.label}
-                            </option>
-                          ))}
-                        </select>
+                          value={String(selectedRunIdx)}
+                          onChange={(index) => setSelectedRunIdx(Number(index))}
+                          options={selectedExperiment.runs.map((run, index) => ({
+                            value: String(index),
+                            label: run.label,
+                          }))}
+                        />
                       </div>
                     )}
                 </div>
