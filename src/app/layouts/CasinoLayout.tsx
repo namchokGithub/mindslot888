@@ -26,6 +26,8 @@ const NAV_ITEMS = [
   { to: '/bets', label: 'casino:myBets', Icon: ReceiptText },
 ] as const;
 
+const ARTWORK_URL = `${import.meta.env.BASE_URL}images/artwork`;
+
 /** Layout of the play site. It is always dark, whatever theme the lab uses. */
 export function CasinoLayout() {
   const { t } = useTranslation('common');
@@ -37,6 +39,16 @@ export function CasinoLayout() {
 
   return (
     <div className="dark flex min-h-dvh flex-col bg-ms-bg text-ms-text">
+      {/* Decorative. It stays still below the header while the page scrolls. */}
+      <picture aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-24 bottom-0">
+        <source media="(orientation: landscape)" srcSet={`${ARTWORK_URL}/bg-casino-desktop.webp`} />
+        <img
+          src={`${ARTWORK_URL}/bg-casino-mobile.webp`}
+          alt=""
+          className="size-full object-cover object-top"
+        />
+      </picture>
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-lg focus:bg-ms-surface focus:px-4 focus:py-2 focus:text-ms-gold"
@@ -107,11 +119,14 @@ export function CasinoLayout() {
 
       <PwaUpdateBanner />
 
-      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-3 pt-4 pb-6 lg:px-8">
+      <main
+        id="main-content"
+        className="relative mx-auto w-full max-w-7xl flex-1 px-3 pt-4 pb-6 lg:px-8"
+      >
         <PageOutlet />
       </main>
 
-      <footer className="mt-6 border-t border-ms-border bg-ms-surface px-4 pt-6 pb-28 text-center text-sm text-ms-muted lg:pb-6">
+      <footer className="relative mt-6 border-t border-ms-border bg-ms-surface px-4 pt-6 pb-28 text-center text-sm text-ms-muted lg:pb-6">
         <p>{msg('casino:footerNote')}</p>
         <Link
           to="/lab"

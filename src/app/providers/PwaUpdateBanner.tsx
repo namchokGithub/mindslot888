@@ -45,7 +45,7 @@ export function PwaUpdateBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-ms-border bg-ms-surface px-4 py-2 text-xs text-ms-text"
+      className="relative flex flex-wrap items-center justify-between gap-2 border-b border-ms-border bg-ms-surface px-4 py-2 text-xs text-ms-text"
     >
       <span>{msg('shared:anUpdateIsAvailable')}</span>
       <button

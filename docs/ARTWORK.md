@@ -1,10 +1,10 @@
 # Artwork list
 
-The pictures that the site uses. Set 1 (15 pictures) completes the play site. All three sets are 36 pictures.
+The pictures that the site uses. Set 1 (17 pictures) completes the play site. All three sets are 38 pictures.
 
 [ARTWORK_PROMPTS.md](ARTWORK_PROMPTS.md) has an image generator prompt for each picture.
 
-All 36 pictures are connected. The site uses `public/images/artwork/<name>.webp`. The full-size originals are in `artwork-originals/`, which Git ignores, so keep your own backup of them.
+All 38 pictures are connected. The site uses `public/images/artwork/<name>.webp`. The full-size originals are in `artwork-originals/`, which Git ignores, so keep your own backup of them.
 
 To replace a picture, prepare it at its final size and keep the same file name (symbols use 384×384 px):
 
@@ -19,7 +19,7 @@ cwebp -q 80 -metadata none -resize 600 800 original.jpeg -o public/images/artwor
 - **Rights:** Use original pictures or pictures with a license that allows this use. Do not use logos, names, or artwork from real games or brands.
 - **Not allowed:** People as decoration, sexualized imagery, banknotes, or real money.
 
-## Set 1: Play site (15 pictures)
+## Set 1: Play site (17 pictures)
 
 ### Game covers
 
@@ -33,6 +33,15 @@ Portrait 3:4, 600×800 px. The page puts text over the bottom edge and a badge i
 | [x]  | `cover-night-bells`  | Night Bells (ระฆังราตรี)   | Golden bells in a night sky, blue |
 | [x]  | `cover-quick-draw`   | Quick Draw (หวยด่วน)      | Number balls, green               |
 | [x]  | `cover-vip-draw`     | VIP Draw (หวยด่วน VIP)    | Golden balls, rich red            |
+
+### Page background
+
+A fixed picture behind the play site pages. Keep it very dark, and keep the middle empty, because text sits on it. The Lab has no background picture.
+
+| Done | File                | Size                           | Used for          |
+| ---- | ------------------- | ------------------------------ | ----------------- |
+| [x]  | `bg-casino-desktop` | 16:9, 2560×1440 (now 1344×756) | Landscape screens |
+| [x]  | `bg-casino-mobile`  | 9:16, 1440×2560 (now 756×1344) | Portrait screens  |
 
 ### Banners
 

@@ -60,6 +60,22 @@ A clear glass lottery drum full of glossy numbered balls in motion, with three b
 Three luxurious polished gold lottery balls that show the single digits 1, 6, and 9, resting on folded crimson velvet, with a small diamond-studded crown behind them, over a rich ruby red background. Vertical 3:4 composition. One large subject in the upper middle, seen slightly from below. Keep the top left corner simple, and let the bottom third fade into a dark, plain area. Premium online casino game art, glossy stylized 3D render, polished gold with crisp highlights, rich saturated color, warm gold rim light, soft glow behind the subject, a few out-of-focus light specks, dark vignette edges, high detail. No words, no letters, no logo, no watermark, no people, no banknotes, no currency signs, no border or frame.
 ```
 
+## Set 1: Page background
+
+Desktop is 16:9, 2560×1440 px. Mobile is 9:16, 1440×2560 px.
+
+### `bg-casino-desktop`
+
+```text
+Background for a luxury casino website. A grand Art Deco hall at night, seen straight from the front, perfectly symmetrical. Tall polished black marble columns with thin antique gold inlay lines stand at the far left and far right edges, with deep burgundy velvet curtains hanging beside them. Soft warm gold light glows from small wall lamps near the top corners. The middle 70% of the picture is very dark, smooth, and empty, almost plain near-black (#0C0A08) with a faint burgundy tint (#380E20). The bottom third fades to solid near-black (#0C0A08). Glossy stylized 3D render, polished gold (#D4AF37) with subtle highlights, slightly out of focus, low contrast, dark, quiet, and elegant, so that text and cards stay easy to read on top. No people, no slot machines, no tables, no coins, no words, no letters, no logo, no watermark, no bright spots in the middle, no border or frame.
+```
+
+### `bg-casino-mobile`
+
+```text
+Background for a luxury casino mobile website. A flat wall of polished black marble with very fine, sparse antique gold veins, seen straight from the front. A soft burgundy glow (#380E20) and faint folds of dark velvet appear at the very top, and the picture fades smoothly to near-black (#0C0A08) from the middle to the bottom. A thin Art Deco gold line pattern is barely visible near the top corners. Very dark, low contrast, smooth, and elegant, so that text and cards stay easy to read on top. Glossy stylized 3D render, polished gold (#D4AF37) used sparingly. No people, no objects, no coins, no words, no letters, no logo, no watermark, no bright spots, no border or frame.
+```
+
 ## Set 1: Banners
 
 Landscape 3:1, final size 1920×640 px. Attach `public/images/mindslot888.png` as a reference picture for the mascot.
