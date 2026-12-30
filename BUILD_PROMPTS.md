@@ -1,5 +1,7 @@
 # MindsLot888 build prompts
 
+**Status:** All three phases are finished. The open items are in `CONTEXT.md` section 17. Keep this file as a record.
+
 Three prompts build the system that `CONTEXT.md` describes. Run them in order.
 
 1. Start a new session at the repository root and paste the prompt for the phase.

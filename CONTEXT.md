@@ -836,6 +836,7 @@ Label each symbol with its name, so that a player can read the result without re
 ### Motion
 
 - Slot reels scroll and stop from left to right within 1.2 seconds in total. Lottery digits appear one at a time within 1.2 seconds. The timing is the same for every outcome.
+- Show the balance, the result text, and the live announcement only after the animation ends, so that they do not reveal the result early.
 - GSAP controls the Pixi scenes. Motion controls page and panel transitions of at most 200 ms. ECharts controls chart transitions.
 - **Skip animation** shows the final state at once.
 - When motion is reduced, show final states without movement. Follow `prefers-reduced-motion` unless the user overrides it.
@@ -843,7 +844,7 @@ Label each symbol with its name, so that a player can read the result without re
 
 ### Charts
 
-Wrap ECharts in one `Chart` component that handles resizing, theme colors, reduced motion, disposal, and a text summary. Give every chart a title, axis labels with units, and a table alternative. Do not send more than 501 points per line series.
+Wrap ECharts in one `Chart` component that handles resizing, theme colors, reduced motion, disposal, and a text summary. Give every chart a title, axis labels with units, and a table alternative. Do not send more than 501 points per line series. Show a legend above the plot only for charts with 2 to 6 series.
 
 ## 13. Languages and accessibility
 
@@ -937,7 +938,7 @@ Each phase ends with its checks. The next phase starts only after they pass. Dur
 
 | Phase | Build | Check |
 | --- | --- | --- |
-| 1. Foundation and engine | Vite project, TypeScript, theme tokens, shadcn/ui, ESLint boundaries, i18n, routes, layouts, placeholders, and the CI file. The engine in sections 6 to 9. The worker, services, stores, and repositories. Add `node_modules/`, `dist/`, `coverage/`, and `*.local` to `.gitignore`, and keep its existing entry. | `lint`, `typecheck`, `test`, and `build` pass, including the engine, service, and storage tests. The benchmark runs. Every route opens. |
+| 1. Foundation and engine | Vite project, TypeScript, theme tokens, shadcn/ui, ESLint boundaries, i18n, routes, layouts, placeholders, and the CI file. The engine in sections 6 to 9. The worker, services, stores, and repositories. Add `node_modules/`, `.pnpm-store/`, `dist/`, `coverage/`, and `*.local` to `.gitignore`, and keep its existing entry. | `lint`, `typecheck`, `test`, and `build` pass, including the engine, service, and storage tests. The benchmark runs. Every route opens. |
 | 2. Labs and analysis | Home, lobby, Simulation Lab, Behind the Game, Fairness Lab, long-term, population, and impact | The phase 1 commands still pass. In a browser, single and batch experiments work for both games, a long run can be cancelled, and each analysis page shows results that match the engine tests. |
 | 3. Learning, records, and release | Psychology Lab, Knowledge Center, history, reports, sharing, and settings. Offline support, CSP, route pages, the deploy workflow, the accessibility pass, `README.md`, and `AGENTS.md` facts. | Every item in section 17 passes |
 
@@ -945,19 +946,45 @@ Each phase ends with its checks. The next phase starts only after they pass. Dur
 
 Check these items in a real browser against the production build (`pnpm build`, then `pnpm preview`). Report the evidence for each one, and report anything you could not check.
 
-- [ ] `lint`, `typecheck`, `test`, and `build` pass.
-- [ ] Every route works at 320, 390, 768, and 1440 px, in Thai and English, in dark and light themes, with no console errors.
+- [x] `lint`, `typecheck`, `test`, and `build` pass.
+- [x] Every route works at 320, 390, 768, and 1440 px, in Thai and English, in dark and light themes, with no console errors.
 - [ ] A direct visit to a deep link works. Every known route has its own `index.html` in `dist/` with the correct title and description.
-- [ ] The slot run with seed `mindslot-demo` in the UI matches section 8.4.
-- [ ] One million trials finish with a responsive page, and cancel works.
-- [ ] A partial return is shown as a net loss.
-- [ ] All four fairness scenarios show the expected status from section 15 with the seed `mindslot-demo`, and the limitation text. Other seeds give `unusual` for the fair game about 1% to 2% of the time.
-- [ ] The default impact inputs give the values in section 11.8.
-- [ ] Every page opens offline after the first visit.
-- [ ] The network log shows no request to another origin, and there are no CSP violations.
-- [ ] Reduced motion removes movement. Keyboard-only use can complete an experiment.
-- [ ] `src/`, `public/`, and `dist/` contain no image files except the solid-color SVG icon.
-- [ ] A search of the source and the UI finds no real operator name, deposit, bonus, or login element. The fictional teaching example in the advertising lesson is the only exception.
+- [x] The slot run with seed `mindslot-demo` in the UI matches section 8.4.
+- [x] One million trials finish with a responsive page, and cancel works.
+- [x] A partial return is shown as a net loss.
+- [x] All four fairness scenarios show the expected status from section 15 with the seed `mindslot-demo`, and the limitation text. Other seeds give `unusual` for the fair game about 1% to 2% of the time.
+- [x] The default impact inputs give the values in section 11.8.
+- [x] Every page opens offline after the first visit.
+- [x] The network log shows no request to another origin, and there are no CSP violations.
+- [x] Reduced motion removes movement. Keyboard-only use can complete an experiment.
+- [x] `src/`, `public/`, and `dist/` contain no image files except the solid-color SVG icon.
+- [x] A search of the source and the UI finds no real operator name, deposit, bonus, or login element. The fictional teaching example in the advertising lesson is the only exception.
+
+### Status on 2026-12-30
+
+All three phases are built. The checked items passed locally on this date against the production build. The deep-link item stays open: every known route has its own `index.html`, but its title differs from the title that the app sets.
+
+### Open items
+
+Before the first deployment:
+
+- **CI and deploy workflows.** Earlier CI runs failed at "Setup pnpm" because the pnpm version was set twice. The workflows now read it from `packageManager` in `package.json`. Confirm that the next CI run on GitHub passes.
+- **GitHub Pages.** The owner must enable Pages, run the deploy workflow, and check the live site.
+- **Human review.** A person must review the Thai text in the Psychology Lab and on the help pages, and confirm the current hours of hotline 1323.
+- **Real phones.** The layout was checked only in an emulated viewport.
+
+Differences from this specification:
+
+- **Translations (section 13).** Only the `common` and `nav` text is in `src/app/i18n/`. About 30 files hold page text inline, so a missing translation does not fail the build. The unused `temporaryPageTitle` and `temporaryPageBody` keys remain.
+- **Page titles (section 14).** `scripts/create-route-pages.ts` keeps its own titles. They differ from the in-app titles on most routes, and the in-app titles mix two separators.
+- **Page transitions (section 12).** `motion` is installed but not used. `@pixi/react` is also unused, because the scenes use PixiJS directly.
+- **Touch targets (section 13).** The chart table button, the share banner close buttons, and the update button are 36 px high instead of 44 px.
+- **Stale worker results (section 15).** The service test covers stale updates in the store, but not a late result from the worker.
+
+Visual polish:
+
+- The desktop sidebar scrolls away with a long page, so the language and theme buttons sit at the bottom of the page.
+- In the light theme, the Slot and Lottery canvas keeps its dark background.
 
 ## 18. Conflicts resolved in this file
 

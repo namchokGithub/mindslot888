@@ -32,6 +32,10 @@ pnpm lint         # Run ESLint with folder boundary checks
 pnpm format       # Format code with Prettier
 ```
 
+## Status
+
+All three build phases are finished, and the site is not deployed yet. See `CONTEXT.md` section 17 for the acceptance results and the open items.
+
 ## Deployment
 
 - The app builds for GitHub Pages at `/mindslot888/` (override with `BASE_PATH` and `SITE_URL` environment variables).

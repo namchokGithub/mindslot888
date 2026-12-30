@@ -13,7 +13,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 
 - **Project:** MindsLot888
 - **Description:** A free, local-first educational web app that shows how online gambling works through experiments with virtual credits. It is not a gambling platform and never handles real money.
-- **Status:** Implemented across all three build phases (foundation and pure engine, simulation and analysis labs, psychology/knowledge/history/settings, PWA offline support, CSP, and GitHub Pages build/deploy).
+- **Status:** Implemented across all three build phases (foundation and pure engine, simulation and analysis labs, psychology/knowledge/history/settings, PWA offline support, CSP, and GitHub Pages build/deploy). Not deployed yet. `CONTEXT.md` section 17 lists the open items.
 - **Core Features:** Simulation Lab (Slot and Lottery), Behind the Game, Fairness Lab, long-term and population simulation, financial and time impact, Psychology Lab, Knowledge Center, reports and sharing, and local data management.
 - **Requirements:** `CONTEXT.md` is the build specification. `docs/documents/` holds the source documents. If they disagree, follow `CONTEXT.md`.
 - **Plan:** `CONTEXT.md` section 16 (three build phases) and section 17 (final acceptance). `BUILD_PROMPTS.md` holds the prompt for each phase.
@@ -24,12 +24,12 @@ Installed and configured per `CONTEXT.md` section 4.
 
 - **Language:** TypeScript 6.0 (`~6.0.3`) in strict mode. Do not upgrade to 7 while `typescript-eslint` requires a version below 6.1.
 - **Framework & Runtime:** React 19 single-page application, React Router 8
-- **UI & Styling:** Tailwind CSS 4, shadcn/ui on Radix, Lucide, Motion
-- **Simulation Rendering & Charts:** PixiJS 8, GSAP, Apache ECharts (`echarts/core`)
+- **UI & Styling:** Tailwind CSS 4, shadcn/ui on Radix, Lucide. `motion` is installed but not used yet.
+- **Simulation Rendering & Charts:** PixiJS 8 (used directly, `@pixi/react` is installed but unused), GSAP, Apache ECharts (`echarts/core`)
 - **Simulation Engine:** Pure TypeScript with `seedrandom`, `simple-statistics`, and `decimal.js`, run in a Web Worker through Comlink
 - **State Management & Validation:** Zustand, Zod 4 (`jitless: true`)
 - **Database & Storage:** IndexedDB through Dexie, and `localStorage` for preferences. No backend.
-- **Internationalization:** i18next with Thai (default) and English
+- **Internationalization:** i18next with Thai (default) and English for shared and navigation text. Most page text is still inline in components.
 - **Testing:** Vitest 5, React Testing Library, `fake-indexeddb`
 - **Build Tools:** Vite 8, `vite-plugin-pwa`, `scripts/create-route-pages.ts`
 - **Package Manager:** pnpm
@@ -77,7 +77,7 @@ mindslot888/
     storage/          # Dexie database, repositories, migrations
     shared/           # Shared components, hooks, schemas, constants, utils
     styles/           # Global styles and design tokens
-  tests/              # Integration, UI, statistical, and benchmark tests
+  tests/              # Engine, service, storage, UI, and benchmark tests
 ```
 
 `docs/documents/image-concept/` holds layout references from real sites. Git ignores it. Do not copy its branding or artwork.
