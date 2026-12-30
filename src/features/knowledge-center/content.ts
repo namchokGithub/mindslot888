@@ -1,3 +1,4 @@
+import type { PlaceholderAssetId } from '@/shared/constants/placeholders';
 export type BilingualText = {
   readonly th: string;
   readonly en: string;
@@ -45,6 +46,7 @@ export type KnowledgeArticleSlug =
 
 export interface KnowledgeArticle {
   readonly slug: KnowledgeArticleSlug;
+  readonly assetId: PlaceholderAssetId;
   readonly title: BilingualText;
   readonly summary: BilingualText;
   readonly placeholderLabel: BilingualText;
@@ -159,6 +161,7 @@ export const VERIFIED_REFERENCES: readonly VerifiedReference[] = [
 export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
   {
     slug: 'how-rtp-works',
+    assetId: 'article-rtp',
     title: {
       th: 'RTP ทำงานอย่างไร',
       en: 'How RTP works',
@@ -254,6 +257,7 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
   },
   {
     slug: 'why-the-house-wins',
+    assetId: 'article-house-edge',
     title: {
       th: 'ทำไมเจ้ามือจึงได้เปรียบในระยะยาว',
       en: 'Why the house wins',
@@ -335,6 +339,7 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
   },
   {
     slug: 'luck-in-the-short-term',
+    assetId: 'article-short-term-luck',
     title: {
       th: 'โชคในระยะสั้นกับค่าเฉลี่ยระยะยาว',
       en: 'Luck in the short term',
@@ -399,7 +404,8 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
         labelTh: 'ห้องทดลองสล็อต',
         labelEn: 'Slot Simulation Lab',
         descriptionTh: 'จำลอง 100 รอบ แล้วเทียบกับ 1,000,000 รอบด้วย seed เดียวกัน',
-        descriptionEn: 'Simulate 100 trials, then compare them with 1,000,000 trials from the same seed',
+        descriptionEn:
+          'Simulate 100 trials, then compare them with 1,000,000 trials from the same seed',
       },
       {
         to: '/lab/population',
@@ -412,6 +418,7 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
   },
   {
     slug: 'how-to-read-a-pay-table',
+    assetId: 'article-pay-table',
     title: {
       th: 'วิธีอ่านตารางจ่ายรางวัล',
       en: 'How to read a pay table',
@@ -503,6 +510,7 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
   },
   {
     slug: 'what-a-fair-game-means',
+    assetId: 'article-fair-game',
     title: {
       th: 'เกมที่ยุติธรรมหมายถึงอะไร',
       en: 'What a fair game means',
@@ -580,6 +588,7 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
   },
   {
     slug: 'harm-awareness-and-support',
+    assetId: 'article-support',
     title: {
       th: 'การตระหนักรู้ผลกระทบและช่องทางขอความช่วยเหลือ',
       en: 'Harm awareness and support',
@@ -704,31 +713,30 @@ export const GLOSSARY_TERMS: readonly GlossaryTerm[] = [
     code: 'RNG',
     termTh: 'ตัวสร้างเลขสุ่ม (RNG)',
     termEn: 'Random Number Generator (RNG)',
-    definitionTh:
-      'อัลกอริทึมที่สร้างผลลัพธ์สุ่มในแต่ละรอบอย่างเป็นอิสระ โดยรอบก่อนหน้าไม่มีผลต่อรอบถัดไป',
+    definitionTh: 'อัลกอริทึมที่สร้างผลลัพธ์สุ่มในแต่ละรอบอย่างเป็นอิสระ โดยรอบก่อนหน้าไม่มีผลต่อรอบถัดไป',
     definitionEn:
       'An algorithm that produces independent random outcomes for each round, unaffected by previous rounds.',
     exampleTh: 'การหมุนสล็อตแต่ละครั้งสุ่มสัญลักษณ์ใหม่ทั้งหมด แม้รอบก่อนหน้าจะเพิ่งแพ้หรือชนะก็ตาม',
-    exampleEn: 'Every spin draws fresh symbols regardless of whether the previous spin won or lost.',
+    exampleEn:
+      'Every spin draws fresh symbols regardless of whether the previous spin won or lost.',
   },
   {
     id: 'rtp',
     code: 'RTP',
     termTh: 'อัตราผลตอบแทนตามทฤษฎี (RTP)',
     termEn: 'Return to Player (RTP)',
-    definitionTh:
-      'สัดส่วนเฉลี่ยของเครดิตที่เกมจ่ายคืนเทียบกับยอดเดิมพันสะสมทั้งหมดในระยะยาว แสดงเป็นเปอร์เซ็นต์',
+    definitionTh: 'สัดส่วนเฉลี่ยของเครดิตที่เกมจ่ายคืนเทียบกับยอดเดิมพันสะสมทั้งหมดในระยะยาว แสดงเป็นเปอร์เซ็นต์',
     definitionEn:
       'The theoretical long-run percentage of total wagered credits that a game pays back to players.',
     exampleTh: 'RTP 95% หมายความว่าจากยอดเดิมพันสะสม 100,000 เครดิต คาดว่าจะได้คืนเฉลี่ย 95,000 เครดิต',
-    exampleEn: 'A 95% RTP means an expected average return of 95,000 credits per 100,000 credits wagered.',
+    exampleEn:
+      'A 95% RTP means an expected average return of 95,000 credits per 100,000 credits wagered.',
   },
   {
     id: 'house-edge',
     termTh: 'ความได้เปรียบของเจ้ามือ',
     termEn: 'House edge',
-    definitionTh:
-      'ส่วนต่างระหว่าง 100% กับค่า RTP ซึ่งเป็นสัดส่วนกำไรคาดหมายของเจ้ามือต่อทุกหน่วยที่มีการวางเดิมพัน',
+    definitionTh: 'ส่วนต่างระหว่าง 100% กับค่า RTP ซึ่งเป็นสัดส่วนกำไรคาดหมายของเจ้ามือต่อทุกหน่วยที่มีการวางเดิมพัน',
     definitionEn:
       'Equal to 100% minus RTP; the mathematical percentage advantage the house holds on every unit wagered.',
     exampleTh: 'หากเกมมี RTP 95.09% ความได้เปรียบของเจ้ามือคือ 4.91%',
@@ -744,29 +752,30 @@ export const GLOSSARY_TERMS: readonly GlossaryTerm[] = [
     definitionEn:
       'The probability-weighted average net outcome per trial across all possible results.',
     exampleTh: 'หากเดิมพัน 10 เครดิตในเกมที่เจ้ามือได้เปรียบ 5% ค่าคาดหมายต่อรอบคือ -0.50 เครดิต',
-    exampleEn: 'Wagering 10 credits with a 5% house edge gives an expected value of -0.50 credits per round.',
+    exampleEn:
+      'Wagering 10 credits with a 5% house edge gives an expected value of -0.50 credits per round.',
   },
   {
     id: 'probability',
     termTh: 'ความน่าจะเป็น',
     termEn: 'Probability',
-    definitionTh:
-      'โอกาสที่เหตุการณ์หนึ่งจะเกิดขึ้น มีค่าระหว่าง 0 (ไม่เกิดเลย) ถึง 1 (เกิดขึ้นแน่นอน) หรือ 0% ถึง 100%',
+    definitionTh: 'โอกาสที่เหตุการณ์หนึ่งจะเกิดขึ้น มีค่าระหว่าง 0 (ไม่เกิดเลย) ถึง 1 (เกิดขึ้นแน่นอน) หรือ 0% ถึง 100%',
     definitionEn:
       'The mathematical likelihood that an outcome occurs, ranging from 0 (impossible) to 1 (certain), or 0% to 100%.',
     exampleTh: 'การทายเลขท้าย 2 ตัวให้ตรง 1 หมายเลขจาก 00-99 มีความน่าจะเป็น 1 ใน 100 หรือ 1%',
-    exampleEn: 'Matching one exact two-digit number from 00–99 has a probability of 1 in 100, or 1%.',
+    exampleEn:
+      'Matching one exact two-digit number from 00–99 has a probability of 1 in 100, or 1%.',
   },
   {
     id: 'hit-frequency',
     termTh: 'ความถี่ของการได้รับรางวัล',
     termEn: 'Hit frequency',
-    definitionTh:
-      'สัดส่วนของรอบที่มีการจ่ายคืนมากกว่า 0 ซึ่งอาจรวมถึงรอบที่ได้คืนบางส่วนแต่ยังขาดทุนสุทธิด้วย',
+    definitionTh: 'สัดส่วนของรอบที่มีการจ่ายคืนมากกว่า 0 ซึ่งอาจรวมถึงรอบที่ได้คืนบางส่วนแต่ยังขาดทุนสุทธิด้วย',
     definitionEn:
       'The share of rounds that return any payout above zero, which can include partial returns that are still net losses.',
     exampleTh: 'เกมอาจมีอัตราจ่ายคืน 25% ของจำนวนรอบ แต่ครึ่งหนึ่งของรอบเหล่านั้นอาจได้คืนเพียงครึ่งเดียวของเงินเดิมพัน',
-    exampleEn: 'A game may pay something on 25% of spins, yet many of those returns can be smaller than the wager.',
+    exampleEn:
+      'A game may pay something on 25% of spins, yet many of those returns can be smaller than the wager.',
   },
   {
     id: 'volatility',
@@ -777,18 +786,19 @@ export const GLOSSARY_TERMS: readonly GlossaryTerm[] = [
     definitionEn:
       'How widely short-term results swing. High-volatility games pay less often with larger prizes, creating sharper balance swings.',
     exampleTh: 'สองเกมที่มี RTP ใกล้กัน เกมที่ผันผวนสูงกว่าอาจทำให้ยอดเครดิตหมดเร็วกว่าในบางช่วง',
-    exampleEn: 'Between two games with similar RTP, the higher-volatility game tends to produce steeper losing stretches.',
+    exampleEn:
+      'Between two games with similar RTP, the higher-volatility game tends to produce steeper losing stretches.',
   },
   {
     id: 'variance',
     termTh: 'ความแปรปรวน',
     termEn: 'Variance',
-    definitionTh:
-      'ค่าทางสถิติที่วัดการกระจายตัวของผลตอบแทนรอบค่าเฉลี่ย เป็นพื้นฐานเชิงตัวเลขของความผันผวน',
+    definitionTh: 'ค่าทางสถิติที่วัดการกระจายตัวของผลตอบแทนรอบค่าเฉลี่ย เป็นพื้นฐานเชิงตัวเลขของความผันผวน',
     definitionEn:
       'A statistical measure of how far individual outcomes spread out from the expected average; the numeric basis of volatility.',
     exampleTh: 'เมื่อความแปรปรวนสูง ค่าเฉลี่ยที่สังเกตได้ต้องใช้จำนวนรอบมากขึ้นกว่าจะนิ่งใกล้ค่า RTP ทฤษฎี',
-    exampleEn: 'Higher variance means more trials are required before observed RTP settles close to theoretical RTP.',
+    exampleEn:
+      'Higher variance means more trials are required before observed RTP settles close to theoretical RTP.',
   },
   {
     id: 'law-of-large-numbers',
@@ -799,29 +809,30 @@ export const GLOSSARY_TERMS: readonly GlossaryTerm[] = [
     definitionEn:
       'A mathematical theorem stating that as independent trials increase, the observed average converges toward the theoretical expected value.',
     exampleTh: 'ที่ 100 รอบ RTP จริงอาจห่างจากทฤษฎีมาก แต่ที่ 1,000,000 รอบจะเข้าใกล้ค่าทฤษฎีมากยิ่งขึ้น',
-    exampleEn: 'At 100 trials observed RTP can be far off, whereas at 1,000,000 trials it stays much closer to theory.',
+    exampleEn:
+      'At 100 trials observed RTP can be far off, whereas at 1,000,000 trials it stays much closer to theory.',
   },
   {
     id: 'drawdown',
     termTh: 'การลดลงสูงสุดจากจุดยอด (Drawdown)',
     termEn: 'Drawdown',
-    definitionTh:
-      'ระยะห่างที่ยอดเครดิตลดลงมากที่สุดจากจุดสูงสุดที่เคยทำได้ก่อนหน้านั้นในระหว่างการทดลอง',
+    definitionTh: 'ระยะห่างที่ยอดเครดิตลดลงมากที่สุดจากจุดสูงสุดที่เคยทำได้ก่อนหน้านั้นในระหว่างการทดลอง',
     definitionEn:
       'The largest drop in balance from a previous peak to a subsequent low during a run.',
     exampleTh: 'หากยอดเครดิตเคยขึ้นไปสูงสุดที่ 1,200 แล้วตกลงมาที่ 750 การลดลงจากจุดยอดคือ 450 เครดิต',
-    exampleEn: 'If a balance peaks at 1,200 credits and later falls to 750, the drawdown is 450 credits.',
+    exampleEn:
+      'If a balance peaks at 1,200 credits and later falls to 750, the drawdown is 450 credits.',
   },
   {
     id: 'bankroll',
     termTh: 'ยอดเครดิตตั้งต้น / เงินทุนจำลอง (Bankroll)',
     termEn: 'Bankroll',
-    definitionTh:
-      'จำนวนเครดิตทั้งหมดที่มีอยู่สำหรับใช้ในการทดลอง หากยอดนี้ลดลงจนไม่พอวางเดิมพัน การทดลองจะสิ้นสุดลง',
+    definitionTh: 'จำนวนเครดิตทั้งหมดที่มีอยู่สำหรับใช้ในการทดลอง หากยอดนี้ลดลงจนไม่พอวางเดิมพัน การทดลองจะสิ้นสุดลง',
     definitionEn:
       'The total pool of credits available for a session. When it drops below the wager, play stops.',
     exampleTh: 'การเริ่มด้วยยอดเครดิตจำลอง 1,000 เครดิต และวางรอบละ 10 เครดิต เท่ากับมี 100 หน่วยเดิมพันตั้งต้น',
-    exampleEn: 'Starting with 1,000 virtual credits at 10 credits per round equals 100 initial wager units.',
+    exampleEn:
+      'Starting with 1,000 virtual credits at 10 credits per round equals 100 initial wager units.',
   },
   {
     id: 'turnover',
@@ -831,8 +842,10 @@ export const GLOSSARY_TERMS: readonly GlossaryTerm[] = [
       'ผลรวมของเครดิตที่วางเดิมพันทั้งหมดในทุกรอบ ซึ่งมักสูงกว่ายอดเครดิตตั้งต้นมากเพราะเครดิตที่ได้คืนถูกนำกลับมาเล่นซ้ำ',
     definitionEn:
       'The cumulative sum of all wagers placed across every round, often much larger than the starting balance because returned credits are re-wagered.',
-    exampleTh: 'หากเดิมพันรอบละ 10 เครดิต จำนวน 600 รอบ ยอดหมุนเวียนคือ 6,000 เครดิต แม้เริ่มด้วยงบเพียง 1,000 เครดิตก็ตาม',
-    exampleEn: 'Wagering 10 credits for 600 rounds creates 6,000 credits of turnover even if you started with only 1,000.',
+    exampleTh:
+      'หากเดิมพันรอบละ 10 เครดิต จำนวน 600 รอบ ยอดหมุนเวียนคือ 6,000 เครดิต แม้เริ่มด้วยงบเพียง 1,000 เครดิตก็ตาม',
+    exampleEn:
+      'Wagering 10 credits for 600 rounds creates 6,000 credits of turnover even if you started with only 1,000.',
   },
 ];
 

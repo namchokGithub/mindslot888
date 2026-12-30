@@ -112,7 +112,7 @@ Use plain language. Do not blame, shame, frighten, or lecture. Offer help resour
 | Hosting | GitHub Pages at `/mindslot888/` |
 | Languages | Thai (default) and English |
 | Themes | Dark (default) and a derived light theme |
-| Artwork | Solid-color placeholders only |
+| Artwork | The owner's 36 pictures in `public/images/artwork/`, listed in `docs/ARTWORK.md` |
 | Export and import | Not in this build. No CSV, JSON, or image export, and no data import. Share links stay. |
 | Currency | Virtual "credits" (Thai: เครดิตจำลอง). Never show a baht sign on credits. The Impact page may show baht, because its inputs are the user's own real-life estimates. |
 
@@ -823,13 +823,14 @@ This table describes the lab. Section 11.1 describes the play site.
 
 The bottom navigation has five items: Lab home (หน้าแรก Lab), Lab (ทดลอง), Fairness (ความยุติธรรม), History (ประวัติ), and More (เพิ่มเติม). **More** opens a sheet with all other pages. The sidebar lists every page. Respect safe-area insets, and support a 320 px width without horizontal page scrolling.
 
-### Solid-color placeholders
+### Artwork
 
-Do not create, generate, download, or copy any image. All artwork is a flat, single-color rectangle with a text label.
+The owner supplied 36 pictures. Do not create, generate, download, or copy any other image. `docs/ARTWORK.md` lists the files, sizes, and the command that prepares them.
 
-- Build one component: `<Placeholder assetId ratio label />`. It renders a `div` with one background color from a registry, and a centered text label. It has no gradient, pattern, icon, or picture.
-- Keep the registry in `shared/constants/placeholders.ts` as `assetId`, color, label color, and ratio. A later task can add an image URL to an entry without editing any page.
-- In PixiJS, draw each symbol as a filled `Graphics` rectangle with a `Text` label. Do not load textures.
+- Use one component: `<Placeholder assetId ratio label showLabel />`. It shows the picture and gives the label to screen readers. `showLabel` also draws the label over the lower part of the picture. An asset without a picture is a solid color with a centered label.
+- Keep the registry in `shared/constants/placeholders.ts` as `assetId`, color, label color, and ratio. The color shows while the picture loads. `artworkUrl(assetId)` returns `images/artwork/<assetId>.webp`, or `undefined` for `symbol-blank` and `lottery-ball`, which have no picture.
+- In PixiJS, draw each slot symbol as its picture on a dark tile with a gold border. If a picture does not load, show the symbol name as text. Lottery digits are text on a tile.
+- The service worker caches the pictures for offline use. Keep the full-size originals out of `public/`, because Vite publishes everything in it.
 - The wordmark is plain text: "MindsLot888".
 - The PWA icon is one SVG file with a solid `#D4AF37` square. Declare it with `sizes: "any"`.
 - Interface icons from Lucide are allowed, because they are controls and not artwork.
@@ -839,10 +840,10 @@ Do not create, generate, download, or copy any image. All artwork is a flat, sin
 | `hero-try` | `#380E20` | `#FFF4DC` | 16:9 mobile, 3:1 desktop |
 | `hero-odds` | `#3E2A5C` | `#FFF4DC` | 16:9 mobile, 3:1 desktop |
 | `hero-cost` | `#1F4E5F` | `#FFF4DC` | 16:9 mobile, 3:1 desktop |
-| `banner-welcome` | `#5A1230` | `#FFF4DC` | 4:3 mobile, 3:1 desktop |
-| `banner-check-in` | `#3E2A5C` | `#FFF4DC` | 4:3 mobile, 3:1 desktop |
-| `banner-cashback` | `#1F4E5F` | `#FFF4DC` | 4:3 mobile, 3:1 desktop |
-| `cover-golden-reels` | `#B8862B` | `#0C0A08` | 3:4 |
+| `banner-welcome` | `#2A0A18` | `#FFF4DC` | 4:3 mobile, 3:1 desktop |
+| `banner-check-in` | `#2A0A18` | `#FFF4DC` | 4:3 mobile, 3:1 desktop |
+| `banner-cashback` | `#2A0A18` | `#FFF4DC` | 4:3 mobile, 3:1 desktop |
+| `cover-golden-reels` | `#380E20` | `#FFF4DC` | 3:4 |
 | `cover-crown-vault` | `#5B2A86` | `#FFF4DC` | 3:4 |
 | `cover-cherry-lane` | `#A13D5B` | `#FFF4DC` | 3:4 |
 | `cover-night-bells` | `#23406B` | `#FFF4DC` | 3:4 |
@@ -851,18 +852,18 @@ Do not create, generate, download, or copy any image. All artwork is a flat, sin
 | `cover-slot` | `#8C1C2B` | `#FFF4DC` | 3:4 |
 | `cover-lottery` | `#2F5D8C` | `#FFF4DC` | 3:4 |
 | `cover-coming-later` | `#49351C` | `#FFF4DC` | 3:4 |
-| `symbol-seven` | `#8C1C2B` | `#FFF4DC` | 1:1 |
-| `symbol-crown` | `#D4AF37` | `#0C0A08` | 1:1 |
-| `symbol-bell` | `#B8862B` | `#0C0A08` | 1:1 |
-| `symbol-gem` | `#2F5D8C` | `#FFF4DC` | 1:1 |
-| `symbol-clover` | `#2F6B4A` | `#FFF4DC` | 1:1 |
-| `symbol-cherry` | `#A13D5B` | `#FFF4DC` | 1:1 |
+| `symbol-seven` | `#1A1510` | `#FFF4DC` | 1:1 |
+| `symbol-crown` | `#1A1510` | `#FFF4DC` | 1:1 |
+| `symbol-bell` | `#1A1510` | `#FFF4DC` | 1:1 |
+| `symbol-gem` | `#1A1510` | `#FFF4DC` | 1:1 |
+| `symbol-clover` | `#1A1510` | `#FFF4DC` | 1:1 |
+| `symbol-cherry` | `#1A1510` | `#FFF4DC` | 1:1 |
 | `symbol-blank` | `#1A1510` | `#FFF4DC` | 1:1 |
 | `lottery-ball` | `#F5D98A` | `#0C0A08` | 1:1 |
-| `psychology-topic` | `#380E20` | `#FFF4DC` | 16:9 |
-| `article` | `#1F4E5F` | `#FFF4DC` | 16:9 |
+| `psychology-*` (9 topics) | `#380E20` | `#FFF4DC` | 16:9 |
+| `article-*` (6 articles) | `#1F4E5F` | `#FFF4DC` | 16:9 |
 
-Label each symbol with its name, so that a player can read the result without relying on color.
+Each symbol has its own shape and an accessible name, so that a player can read the result without relying on color.
 
 ### Motion
 
@@ -938,7 +939,7 @@ Use `vite-plugin-pwa` with `registerType: 'prompt'`. Set `workbox.globPatterns` 
 
 - Set Vite's `base` to `/mindslot888/`, with an override through the `BASE_PATH` environment variable. Give React Router the same basename from `import.meta.env.BASE_URL`.
 - GitHub Pages answers an unknown path with status 404, even when `404.html` loads the app. Link previews in chat apps may then fail. After `vite build`, run `scripts/create-route-pages.ts` to write `dist/<route>/index.html` for every known route, including each `gameId`, `modelId`, `topicId`, and article `slug`.
-- Each route page is a copy of `dist/index.html` with its own Thai `<title>`, `description`, `og:title`, `og:description`, `og:type`, and `og:url`. Read the text from the same source as the page titles. Build `og:url` from the `SITE_URL` environment variable, with the default `https://namchokgithub.github.io/mindslot888`. Do not add `og:image` until artwork exists.
+- Each route page is a copy of `dist/index.html` with its own Thai `<title>`, `description`, `og:title`, `og:description`, `og:type`, and `og:url`. Read the text from the same source as the page titles. Build `og:url` from the `SITE_URL` environment variable, with the default `https://namchokgithub.github.io/mindslot888`. There is no `og:image` yet.
 - Also copy `dist/index.html` to `dist/404.html`. It handles `/lab/history/:id` and unknown paths.
 - Create `.github/workflows/ci.yml` to run install, lint, type check, tests, and build on pull requests into `release`. A push to `main` runs no workflow.
 - Create `.github/workflows/deploy.yml` with the official Pages actions, triggered by a push to the `release` branch. It runs lint, type check, tests, and build before it deploys. A manual run (`workflow_dispatch`) also works only from `release`. The repository owner decides when to update `release`, must enable Pages in the repository settings, and must allow `release` in the `github-pages` environment.

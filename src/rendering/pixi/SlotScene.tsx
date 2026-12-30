@@ -1,9 +1,13 @@
 import 'pixi.js/unsafe-eval';
 import { useEffect, useRef } from 'react';
-import { Application, Container, Graphics, Text } from 'pixi.js';
+import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import gsap from 'gsap';
 import type { SlotSymbol } from '@/engine';
-import { PLACEHOLDER_REGISTRY, type PlaceholderAssetId } from '@/shared/constants/placeholders';
+import {
+  PLACEHOLDER_REGISTRY,
+  artworkUrl,
+  type PlaceholderAssetId,
+} from '@/shared/constants/placeholders';
 
 export interface SlotSceneProps {
   reels: [SlotSymbol, SlotSymbol, SlotSymbol];
@@ -29,6 +33,7 @@ const SCENE_WIDTH = 320;
 const SCENE_HEIGHT = 132;
 const TILE_WIDTH = 88;
 const TILE_HEIGHT = 96;
+const SYMBOL_SIZE = 76;
 const REEL_GAP = 14;
 const TILE_STEP = TILE_HEIGHT + 12;
 
@@ -44,6 +49,12 @@ interface Reel {
   symbol: SlotSymbol;
 }
 
+/** Loads the symbol pictures. A symbol without a picture shows its name. */
+async function loadSymbolPictures(): Promise<void> {
+  const urls = Object.values(SYMBOL_ASSET_MAP).flatMap((assetId) => artworkUrl(assetId) ?? []);
+  await Promise.allSettled(urls.map((url) => Assets.load<Texture>(url)));
+}
+
 function createSymbolTile(symbol: SlotSymbol, width: number, height: number): Container {
   const container = new Container();
   const entry = PLACEHOLDER_REGISTRY[SYMBOL_ASSET_MAP[symbol]];
@@ -52,6 +63,17 @@ function createSymbolTile(symbol: SlotSymbol, width: number, height: number): Co
   bg.fill(entry.color);
   bg.stroke({ width: 2, color: '#D4AF37' });
   container.addChild(bg);
+
+  const url = artworkUrl(entry.assetId);
+  if (url && Assets.cache.has(url)) {
+    const picture = new Sprite(Assets.get<Texture>(url));
+    picture.anchor.set(0.5);
+    picture.setSize(SYMBOL_SIZE);
+    picture.x = width / 2;
+    picture.y = height / 2;
+    container.addChild(picture);
+    return container;
+  }
 
   const label = new Text({
     text: symbol,
@@ -122,6 +144,7 @@ export function SlotScene({
         antialias: true,
         autoStart: false,
       })
+      .then(loadSymbolPictures)
       .then(() => {
         if (disposed) {
           app.destroy(true);

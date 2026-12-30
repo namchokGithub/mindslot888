@@ -64,7 +64,7 @@ mindslot888/
   AGENTS.md           # Shared rules for AI coding agents
   README.md           # Project overview and commands
   docs/documents/     # Source documents (vision, scope, design, architecture)
-  public/             # Solid-color SVG PWA icon
+  public/             # PWA icon, and the artwork in images/artwork/
   scripts/            # Static route page generator for GitHub Pages
   src/
     app/              # Routes, layouts, providers, translations
@@ -108,7 +108,7 @@ mindslot888/
 - The same configuration, seed, and engine version must give the same result. Increase the engine or model version when a result changes.
 - Store virtual money as integer minor units.
 - Features reach IndexedDB only through services.
-- Use solid-color placeholders for artwork until the owner provides original artwork.
+- Use only the artwork that the owner provides (`docs/ARTWORK.md`). Do not generate or download other pictures.
 
 ## Working Conventions
 

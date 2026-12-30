@@ -62,7 +62,7 @@ export default function KnowledgeArticlePage() {
       {/* Article header */}
       <header className="space-y-4">
         <Placeholder
-          assetId="article"
+          assetId={article.assetId}
           label={lang === 'th' ? article.placeholderLabel.th : article.placeholderLabel.en}
         />
 

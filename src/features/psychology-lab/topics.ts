@@ -1,3 +1,5 @@
+import type { PlaceholderAssetId } from '@/shared/constants/placeholders';
+
 export type PsychologyTopicId =
   | 'near-miss'
   | 'gamblers-fallacy'
@@ -21,6 +23,7 @@ export interface VerifiedReference {
 
 export interface PsychologyTopic {
   topicId: PsychologyTopicId;
+  assetId: PlaceholderAssetId;
   order: number;
   title: BilingualText;
   summary: BilingualText;
@@ -33,6 +36,7 @@ export interface PsychologyTopic {
 export const PSYCHOLOGY_TOPICS: readonly PsychologyTopic[] = [
   {
     topicId: 'near-miss',
+    assetId: 'psychology-near-miss',
     order: 1,
     title: {
       th: 'การเกือบถูกรางวัล (Near Miss)',
@@ -64,6 +68,7 @@ export const PSYCHOLOGY_TOPICS: readonly PsychologyTopic[] = [
   },
   {
     topicId: 'gamblers-fallacy',
+    assetId: 'psychology-gamblers-fallacy',
     order: 2,
     title: {
       th: 'ความเชื่อผิดเรื่องรอบถัดไป (Gambler’s Fallacy)',
@@ -95,6 +100,7 @@ export const PSYCHOLOGY_TOPICS: readonly PsychologyTopic[] = [
   },
   {
     topicId: 'loss-chasing',
+    assetId: 'psychology-loss-chasing',
     order: 3,
     title: {
       th: 'การไล่ตามทุนคืน (Loss Chasing)',
@@ -120,6 +126,7 @@ export const PSYCHOLOGY_TOPICS: readonly PsychologyTopic[] = [
   },
   {
     topicId: 'illusion-of-control',
+    assetId: 'psychology-illusion-of-control',
     order: 4,
     title: {
       th: 'ภาพลวงตาของการควบคุม (Illusion of Control)',
@@ -151,6 +158,7 @@ export const PSYCHOLOGY_TOPICS: readonly PsychologyTopic[] = [
   },
   {
     topicId: 'sunk-cost',
+    assetId: 'psychology-sunk-cost',
     order: 5,
     title: {
       th: 'ต้นทุนจม (Sunk Cost)',
@@ -182,6 +190,7 @@ export const PSYCHOLOGY_TOPICS: readonly PsychologyTopic[] = [
   },
   {
     topicId: 'variable-rewards',
+    assetId: 'psychology-variable-rewards',
     order: 6,
     title: {
       th: 'รางวัลที่ไม่สม่ำเสมอ (Variable Rewards)',
@@ -207,6 +216,7 @@ export const PSYCHOLOGY_TOPICS: readonly PsychologyTopic[] = [
   },
   {
     topicId: 'confirmation-bias',
+    assetId: 'psychology-confirmation-bias',
     order: 7,
     title: {
       th: 'อคติการจดจำ (Confirmation Bias)',
@@ -232,6 +242,7 @@ export const PSYCHOLOGY_TOPICS: readonly PsychologyTopic[] = [
   },
   {
     topicId: 'losses-disguised-as-wins',
+    assetId: 'psychology-losses-as-wins',
     order: 8,
     title: {
       th: 'การแพ้ที่ถูกนำเสนอเหมือนชนะ (Losses Disguised as Wins)',
@@ -263,6 +274,7 @@ export const PSYCHOLOGY_TOPICS: readonly PsychologyTopic[] = [
   },
   {
     topicId: 'advertising',
+    assetId: 'psychology-advertising',
     order: 9,
     title: {
       th: 'โฆษณาและเงื่อนไขเทิร์นโอเวอร์ (Advertising & Turnover)',

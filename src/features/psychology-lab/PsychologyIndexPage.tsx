@@ -39,7 +39,7 @@ export default function PsychologyIndexPage() {
           >
             <div className="p-3 pb-0">
               <Placeholder
-                assetId="psychology-topic"
+                assetId={topic.assetId}
                 label={`${topic.order}. ${topic.title[lang]}`}
                 className="text-xs sm:text-sm"
               />

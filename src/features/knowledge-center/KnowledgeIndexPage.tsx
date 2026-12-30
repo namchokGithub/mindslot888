@@ -114,7 +114,7 @@ export default function KnowledgeIndexPage() {
             >
               <div className="p-3 pb-0">
                 <Placeholder
-                  assetId="article"
+                  assetId={article.assetId}
                   label={lang === 'th' ? article.placeholderLabel.th : article.placeholderLabel.en}
                 />
               </div>

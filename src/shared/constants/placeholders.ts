@@ -22,8 +22,21 @@ export type PlaceholderAssetId =
   | 'symbol-cherry'
   | 'symbol-blank'
   | 'lottery-ball'
-  | 'psychology-topic'
-  | 'article';
+  | 'psychology-near-miss'
+  | 'psychology-gamblers-fallacy'
+  | 'psychology-loss-chasing'
+  | 'psychology-illusion-of-control'
+  | 'psychology-sunk-cost'
+  | 'psychology-variable-rewards'
+  | 'psychology-confirmation-bias'
+  | 'psychology-losses-as-wins'
+  | 'psychology-advertising'
+  | 'article-rtp'
+  | 'article-house-edge'
+  | 'article-short-term-luck'
+  | 'article-pay-table'
+  | 'article-fair-game'
+  | 'article-support';
 
 export interface PlaceholderEntry {
   assetId: PlaceholderAssetId;
@@ -31,6 +44,10 @@ export interface PlaceholderEntry {
   labelColor: string;
   ratio: string;
   desktopRatio?: string;
+}
+
+function wideEntry(assetId: PlaceholderAssetId, color: string): PlaceholderEntry {
+  return { assetId, color, labelColor: '#FFF4DC', ratio: '16 / 9' };
 }
 
 export const PLACEHOLDER_REGISTRY: Record<PlaceholderAssetId, PlaceholderEntry> = {
@@ -57,8 +74,8 @@ export const PLACEHOLDER_REGISTRY: Record<PlaceholderAssetId, PlaceholderEntry> 
   },
   'cover-golden-reels': {
     assetId: 'cover-golden-reels',
-    color: '#B8862B',
-    labelColor: '#0C0A08',
+    color: '#380E20',
+    labelColor: '#FFF4DC',
     ratio: '3 / 4',
   },
   'cover-crown-vault': {
@@ -93,19 +110,19 @@ export const PLACEHOLDER_REGISTRY: Record<PlaceholderAssetId, PlaceholderEntry> 
   },
   'banner-welcome': {
     assetId: 'banner-welcome',
-    color: '#5A1230',
+    color: '#2A0A18',
     labelColor: '#FFF4DC',
     ratio: '3 / 1',
   },
   'banner-check-in': {
     assetId: 'banner-check-in',
-    color: '#3E2A5C',
+    color: '#2A0A18',
     labelColor: '#FFF4DC',
     ratio: '3 / 1',
   },
   'banner-cashback': {
     assetId: 'banner-cashback',
-    color: '#1F4E5F',
+    color: '#2A0A18',
     labelColor: '#FFF4DC',
     ratio: '3 / 1',
   },
@@ -129,37 +146,37 @@ export const PLACEHOLDER_REGISTRY: Record<PlaceholderAssetId, PlaceholderEntry> 
   },
   'symbol-seven': {
     assetId: 'symbol-seven',
-    color: '#8C1C2B',
+    color: '#1A1510',
     labelColor: '#FFF4DC',
     ratio: '1 / 1',
   },
   'symbol-crown': {
     assetId: 'symbol-crown',
-    color: '#D4AF37',
-    labelColor: '#0C0A08',
+    color: '#1A1510',
+    labelColor: '#FFF4DC',
     ratio: '1 / 1',
   },
   'symbol-bell': {
     assetId: 'symbol-bell',
-    color: '#B8862B',
-    labelColor: '#0C0A08',
+    color: '#1A1510',
+    labelColor: '#FFF4DC',
     ratio: '1 / 1',
   },
   'symbol-gem': {
     assetId: 'symbol-gem',
-    color: '#2F5D8C',
+    color: '#1A1510',
     labelColor: '#FFF4DC',
     ratio: '1 / 1',
   },
   'symbol-clover': {
     assetId: 'symbol-clover',
-    color: '#2F6B4A',
+    color: '#1A1510',
     labelColor: '#FFF4DC',
     ratio: '1 / 1',
   },
   'symbol-cherry': {
     assetId: 'symbol-cherry',
-    color: '#A13D5B',
+    color: '#1A1510',
     labelColor: '#FFF4DC',
     ratio: '1 / 1',
   },
@@ -175,16 +192,28 @@ export const PLACEHOLDER_REGISTRY: Record<PlaceholderAssetId, PlaceholderEntry> 
     labelColor: '#0C0A08',
     ratio: '1 / 1',
   },
-  'psychology-topic': {
-    assetId: 'psychology-topic',
-    color: '#380E20',
-    labelColor: '#FFF4DC',
-    ratio: '16 / 9',
-  },
-  article: {
-    assetId: 'article',
-    color: '#1F4E5F',
-    labelColor: '#FFF4DC',
-    ratio: '16 / 9',
-  },
+  'psychology-near-miss': wideEntry('psychology-near-miss', '#380E20'),
+  'psychology-gamblers-fallacy': wideEntry('psychology-gamblers-fallacy', '#380E20'),
+  'psychology-loss-chasing': wideEntry('psychology-loss-chasing', '#380E20'),
+  'psychology-illusion-of-control': wideEntry('psychology-illusion-of-control', '#380E20'),
+  'psychology-sunk-cost': wideEntry('psychology-sunk-cost', '#380E20'),
+  'psychology-variable-rewards': wideEntry('psychology-variable-rewards', '#380E20'),
+  'psychology-confirmation-bias': wideEntry('psychology-confirmation-bias', '#380E20'),
+  'psychology-losses-as-wins': wideEntry('psychology-losses-as-wins', '#380E20'),
+  'psychology-advertising': wideEntry('psychology-advertising', '#380E20'),
+  'article-rtp': wideEntry('article-rtp', '#1F4E5F'),
+  'article-house-edge': wideEntry('article-house-edge', '#1F4E5F'),
+  'article-short-term-luck': wideEntry('article-short-term-luck', '#1F4E5F'),
+  'article-pay-table': wideEntry('article-pay-table', '#1F4E5F'),
+  'article-fair-game': wideEntry('article-fair-game', '#1F4E5F'),
+  'article-support': wideEntry('article-support', '#1F4E5F'),
 };
+
+/** These stay a solid color, because the code draws them with text. */
+const WITHOUT_PICTURE: readonly PlaceholderAssetId[] = ['symbol-blank', 'lottery-ball'];
+
+/** URL of the picture, or `undefined` when the asset is a solid color. */
+export function artworkUrl(assetId: PlaceholderAssetId): string | undefined {
+  if (WITHOUT_PICTURE.includes(assetId)) return undefined;
+  return `${import.meta.env.BASE_URL}images/artwork/${assetId}.webp`;
+}

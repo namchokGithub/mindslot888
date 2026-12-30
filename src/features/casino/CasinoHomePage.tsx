@@ -5,7 +5,11 @@ import { Dialog } from 'radix-ui';
 import { getMessages } from '@/app/i18n/messages';
 import { Placeholder } from '@/shared/components/Placeholder';
 import { COMING_LATER_GAMES } from '@/shared/constants/scenarios';
-import { PLACEHOLDER_REGISTRY, type PlaceholderAssetId } from '@/shared/constants/placeholders';
+import {
+  PLACEHOLDER_REGISTRY,
+  artworkUrl,
+  type PlaceholderAssetId,
+} from '@/shared/constants/placeholders';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 import { isCheckInReady, useCasinoStore } from '@/stores/casino';
@@ -70,17 +74,23 @@ function Banner() {
     >
       <div
         aria-hidden="true"
-        className="aspect-[4/3] sm:aspect-[3/1]"
+        className="relative aspect-[4/3] sm:aspect-[3/1]"
         style={{ backgroundColor: PLACEHOLDER_REGISTRY[banner.assetId].color }}
-      />
+      >
+        <img
+          src={artworkUrl(banner.assetId)}
+          alt=""
+          className="absolute right-0 bottom-0 h-[68%] w-auto max-w-none mask-t-from-75% sm:inset-0 sm:size-full sm:object-cover sm:mask-none"
+        />
+      </div>
       <div
         key={banner.id}
-        className="casino-slide-in absolute inset-0 flex flex-col items-start justify-center gap-2 px-6 pb-10 text-ms-text sm:gap-3 sm:px-12"
+        className="casino-slide-in absolute inset-0 flex flex-col items-start justify-start gap-2 px-6 pt-5 text-ms-text sm:justify-center sm:gap-3 sm:px-12 sm:pt-0 sm:pb-10"
       >
-        <h2 className="max-w-xl font-heading text-3xl leading-tight font-bold text-ms-gold-highlight sm:text-5xl">
+        <h2 className="max-w-xl font-heading text-2xl leading-tight font-bold text-ms-gold-highlight sm:text-5xl">
           {msg(banner.title)}
         </h2>
-        <p className="max-w-md text-sm sm:text-lg">{msg(banner.body)}</p>
+        <p className="max-w-[55%] text-sm sm:max-w-md sm:text-lg">{msg(banner.body)}</p>
         <Link
           to={banner.to}
           className="btn-primary-gold inline-flex min-h-[44px] items-center rounded-full px-6 font-semibold"
@@ -251,6 +261,8 @@ export default function CasinoHomePage({ category = 'all' }: { category?: GameCa
                 <Placeholder
                   assetId="cover-coming-later"
                   label={lang === 'th' ? game.nameTh : game.nameEn}
+                  showLabel
+                  className="pb-3"
                 />
               </li>
             ))}
