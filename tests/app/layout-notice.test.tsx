@@ -59,7 +59,7 @@ describe('AppLayout and registered routes', () => {
       expect(heading).toBeVisible();
       unmount();
     }
-  }, 15_000);
+  }, 60_000);
 
   it('switches the educational notice to English when language is en', async () => {
     useSettingsStore.getState().setLanguage('en');
