@@ -49,7 +49,7 @@ pnpm lint         # Lint and enforce folder boundaries
 pnpm format       # Format code
 ```
 
-The repository owner triggers deployment by hand in GitHub Actions.
+A push to the `release` branch deploys the site. Only the repository owner updates that branch.
 
 - Use existing project scripts, tooling, package manager, and lockfile conventions.
 - Respect project-specific testing and command restrictions.

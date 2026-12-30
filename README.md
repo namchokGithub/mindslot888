@@ -42,7 +42,7 @@ All three build phases are finished, and the site is not deployed yet. See `CONT
 ## Deployment
 
 - The app builds for GitHub Pages at `/mindslot888/` (override with `BASE_PATH` and `SITE_URL` environment variables).
-- Deployment is triggered manually via `.github/workflows/deploy.yml` (`workflow_dispatch`) after enabling GitHub Pages in repository settings.
+- A push to the `release` branch deploys the site through `.github/workflows/deploy.yml`. First, set GitHub Actions as the Pages source, and allow `release` in the `github-pages` environment.
 - Using Cloudflare as a CDN requires a custom domain and is left for later.
 
 ## License

@@ -1,6 +1,8 @@
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [release]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # A manual run can start from any branch, so check it here too
+    if: github.ref == 'refs/heads/release'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,6 +34,12 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
 
       - name: Build production bundle
         run: pnpm build
