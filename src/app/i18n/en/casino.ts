@@ -39,6 +39,7 @@ export const casino: TranslationResources['casino'] = {
   comeBackTomorrow: 'Claimed. Come back tomorrow',
   received: 'You received {{credits}}',
   outOfCredits: 'Almost out of credits. Get free credits and keep playing.',
+  isTheHouseCheating: 'Is the house cheating?',
   getFreeCredits: 'Get {{credits}} free',
   goodLuck: 'Good luck!',
   won: 'You won {{credits}}',

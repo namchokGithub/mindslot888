@@ -36,7 +36,7 @@ This file is the full specification for MindsLot888, a free web app that teaches
 
 **Direction.** Anti-gambling interactive lab. The core loop is **Experiment, Reveal, Understand**: the user runs an experiment, sees the mechanism behind the result, and reads what it means.
 
-**Two sites in one app.** The play site at `/` looks and behaves like a real online casino, including the mechanics that keep people playing. MindsLot Lab at `/lab` explains those mechanics and the numbers behind them. They have separate layouts, menus, and credits, and one link in each direction.
+**Two sites in one app.** The play site at `/` looks and behaves like a real online casino, including the mechanics that keep people playing. MindsLot Lab at `/lab` explains those mechanics and the numbers behind them. They have separate layouts, menus, and credits, and a permanent link in each direction.
 
 **Problem.** Many players believe gambling can produce steady income. They cannot see the house edge, and verbal warnings alone may not change their minds.
 
@@ -642,7 +642,7 @@ One balance covers every game. A new player starts with 1,000 credits. The wager
 - **Rounds.** `useRound` takes the result from a trial session and pays it before the animation starts. The payout stays hidden in the balance until the animation ends. A change of game, bet, or wager starts a session with a new random seed.
 - **Big win.** A payout of at least 10 wagers opens a full-screen celebration for 4 seconds. From 50 wagers, it uses the larger title.
 - **Winners.** Invented players. Their amounts follow the pay tables and the wager steps.
-- **Promotions.** The 7-day check-in pays 100, 150, 200, 300, 400, 500, and 1,000 credits, and a missed day starts it again. Cashback pays 5% of the net loss since the last claim. A balance below 10 credits offers 500 free credits. VIP levels depend on the total wagered and give no reward.
+- **Promotions.** The 7-day check-in pays 100, 150, 200, 300, 400, 500, and 1,000 credits, and a missed day starts it again. Cashback pays 5% of the net loss since the last claim. A balance below 10 credits offers 500 free credits, beside an "Is the house cheating?" button that opens Behind the Game for the current game. VIP levels depend on the total wagered and give no reward.
 - **Reset.** **Reset all data** in the lab settings also resets the play site.
 
 ### 11.2 Lab home

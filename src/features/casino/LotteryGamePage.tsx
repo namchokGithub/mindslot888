@@ -66,7 +66,7 @@ export function LotteryGamePage({ game }: { game: LotteryGame }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <OutOfCredits />
+      <OutOfCredits kind="lottery" />
       <section
         aria-label={game.name[lang]}
         className="overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-[#380E20]"

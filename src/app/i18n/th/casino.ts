@@ -37,6 +37,7 @@ export const casino = {
   comeBackTomorrow: 'รับแล้ว พรุ่งนี้มารับใหม่',
   received: 'ได้รับ {{credits}} แล้ว',
   outOfCredits: 'เครดิตใกล้หมดแล้ว รับเครดิตฟรีแล้วเล่นต่อ',
+  isTheHouseCheating: 'เจ้ามือโกงหรอ?',
   getFreeCredits: 'รับฟรี {{credits}}',
   goodLuck: 'ขอให้โชคดี!',
   won: 'ชนะ {{credits}}',
