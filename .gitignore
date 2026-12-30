@@ -2,6 +2,7 @@ docs/documents/image-concept/*
 .vscode
 *DS_Store
 node_modules/
+.pnpm-store/
 dist/
 coverage/
 *.local

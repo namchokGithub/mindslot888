@@ -218,6 +218,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
     net: number;
     stopReason: StopReason | null;
     recentTrials: TrialResult[];
+    sceneTrial: TrialResult | null;
     summary: RunSummary | null;
     spinKey: number;
     liveAnnouncement: string;
@@ -230,6 +231,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
       net: 0,
       stopReason: null,
       recentTrials: [],
+      sceneTrial: null,
       summary: null,
       spinKey: 0,
       liveAnnouncement: '',
@@ -237,6 +239,8 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
   });
   const [skipAnimation, setSkipAnimation] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  // Holds the finished trial until the animation ends, so the text does not reveal it early
+  const revealTrialRef = useRef<(() => void) | null>(null);
   const [singleSaveFeedback, setSingleSaveFeedback] = useState<string | null>(null);
 
   // Batch result state scoped to this workspace
@@ -272,6 +276,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
 
   function resetSingleSessionState(nextInitialBalanceMinor: number) {
     sessionRef.current = null;
+    revealTrialRef.current = null;
     setIsAnimating(false);
     setSingleSaveFeedback(null);
     setSingleState({
@@ -280,6 +285,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
       net: 0,
       stopReason: null,
       recentTrials: [],
+      sceneTrial: null,
       summary: null,
       spinKey: 0,
       liveAnnouncement: '',
@@ -355,21 +361,33 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
         ? `รอบที่ ${trial.index}: ${detailText}, ${formatted.primaryLabel}${formatted.secondaryLabel ? ` (${formatted.secondaryLabel})` : ''}, ยอดเครดิตคงเหลือ ${formatCredits(trial.balanceAfter, lang)}`
         : `Trial ${trial.index}: ${detailText}, ${formatted.primaryLabel}${formatted.secondaryLabel ? ` (${formatted.secondaryLabel})` : ''}, balance ${formatCredits(trial.balanceAfter, lang)}`;
 
-    if (!skipAnimation && !reducedMotion) {
-      setIsAnimating(true);
-    }
+    const revealTrial = () =>
+      setSingleState((prev) => ({
+        ...prev,
+        balance: session.getBalance(),
+        trialsRun: session.getTrialsRun(),
+        net: summary.net,
+        stopReason: session.getStopReason(),
+        recentTrials: [trial, ...prev.recentTrials].slice(0, 50),
+        summary,
+        liveAnnouncement: announcement,
+      }));
 
     setSingleSaveFeedback(null);
-    setSingleState((prev) => ({
-      balance: session.getBalance(),
-      trialsRun: session.getTrialsRun(),
-      net: summary.net,
-      stopReason: session.getStopReason(),
-      recentTrials: [trial, ...prev.recentTrials].slice(0, 50),
-      summary,
-      spinKey: prev.spinKey + 1,
-      liveAnnouncement: announcement,
-    }));
+    setSingleState((prev) => ({ ...prev, sceneTrial: trial, spinKey: prev.spinKey + 1 }));
+    if (skipAnimation || reducedMotion) {
+      revealTrial();
+    } else {
+      revealTrialRef.current = revealTrial;
+      setIsAnimating(true);
+    }
+  }
+
+  function handleAnimationEnd() {
+    const revealTrial = revealTrialRef.current;
+    revealTrialRef.current = null;
+    revealTrial?.();
+    setIsAnimating(false);
   }
 
   function handleResetSingle() {
@@ -545,13 +563,14 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
                 net={singleState.net}
                 stopReason={singleState.stopReason}
                 recentTrials={singleState.recentTrials}
+                sceneTrial={singleState.sceneTrial}
                 spinKey={singleState.spinKey}
                 skipAnimation={skipAnimation}
                 isAnimating={isAnimating}
                 liveAnnouncement={singleState.liveAnnouncement}
                 saveFeedback={singleSaveFeedback}
                 onRunOneTrial={handleRunOneTrial}
-                onAnimationEnd={() => setIsAnimating(false)}
+                onAnimationEnd={handleAnimationEnd}
                 onToggleSkipAnimation={(skip) => {
                   setSkipAnimation(skip);
                   if (skip) setIsAnimating(false);

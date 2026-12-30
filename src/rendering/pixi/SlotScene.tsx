@@ -23,8 +23,26 @@ const SYMBOL_ASSET_MAP: Record<SlotSymbol, PlaceholderAssetId> = {
   BLANK: 'symbol-blank',
 };
 
-function drawSymbolTile(container: Container, symbol: SlotSymbol, width: number, height: number) {
-  container.removeChildren();
+const SCENE_WIDTH = 320;
+const SCENE_HEIGHT = 132;
+const TILE_WIDTH = 88;
+const TILE_HEIGHT = 96;
+const REEL_GAP = 14;
+const TILE_STEP = TILE_HEIGHT + 12;
+
+// Decorative symbols that scroll past. They never affect the result.
+const FILLER_SYMBOLS = Object.keys(SYMBOL_ASSET_MAP) as SlotSymbol[];
+const FILLER_COUNTS = [5, 8, 11] as const;
+// Left to right, within 1.2 seconds in total, and the same for every outcome
+const STOP_SECONDS = [0.5, 0.85, 1.2] as const;
+
+interface Reel {
+  strip: Container;
+  symbol: SlotSymbol;
+}
+
+function createSymbolTile(symbol: SlotSymbol, width: number, height: number): Container {
+  const container = new Container();
   const entry = PLACEHOLDER_REGISTRY[SYMBOL_ASSET_MAP[symbol]];
   const bg = new Graphics();
   bg.roundRect(0, 0, width, height, 10);
@@ -45,6 +63,20 @@ function drawSymbolTile(container: Container, symbol: SlotSymbol, width: number,
   label.x = width / 2;
   label.y = height / 2;
   container.addChild(label);
+  return container;
+}
+
+/** Replaces the strip. The first symbol is in view and each later one sits a step above it. */
+function fillStrip(reel: Reel, symbols: SlotSymbol[]) {
+  for (const child of reel.strip.removeChildren()) {
+    child.destroy({ children: true });
+  }
+  symbols.forEach((symbol, index) => {
+    const tile = createSymbolTile(symbol, TILE_WIDTH, TILE_HEIGHT);
+    tile.y = -index * TILE_STEP;
+    reel.strip.addChild(tile);
+  });
+  reel.strip.y = 0;
 }
 
 export function SlotScene({
@@ -56,8 +88,13 @@ export function SlotScene({
 }: SlotSceneProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const appRef = useRef<Application | null>(null);
-  const reelContainersRef = useRef<Container[]>([]);
+  const reelsRef = useRef<Reel[]>([]);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const symbolsRef = useRef(reels);
+  const lastSpinKeyRef = useRef(spinKey);
+  useEffect(() => {
+    symbolsRef.current = reels;
+  }, [reels]);
   const onEndRef = useRef(onAnimationEnd);
   useEffect(() => {
     onEndRef.current = onAnimationEnd;
@@ -69,13 +106,11 @@ export function SlotScene({
     let disposed = false;
 
     const app = new Application();
-    const width = 320;
-    const height = 132;
 
     void app
       .init({
-        width,
-        height,
+        width: SCENE_WIDTH,
+        height: SCENE_HEIGHT,
         backgroundColor: '#1A1510',
         antialias: true,
         autoStart: false,
@@ -92,22 +127,26 @@ export function SlotScene({
         app.canvas.style.display = 'block';
         host.appendChild(app.canvas);
 
-        const tileW = 88;
-        const tileH = 96;
-        const gap = 14;
-        const startX = (width - (tileW * 3 + gap * 2)) / 2;
-        const y = (height - tileH) / 2;
+        const startX = (SCENE_WIDTH - (TILE_WIDTH * 3 + REEL_GAP * 2)) / 2;
+        const y = (SCENE_HEIGHT - TILE_HEIGHT) / 2;
 
-        const containers: Container[] = [];
-        for (let i = 0; i < 3; i += 1) {
-          const c = new Container();
-          c.x = startX + i * (tileW + gap);
-          c.y = y;
-          drawSymbolTile(c, reels[i]!, tileW, tileH);
-          app.stage.addChild(c);
-          containers.push(c);
-        }
-        reelContainersRef.current = containers;
+        reelsRef.current = symbolsRef.current.map((symbol, i) => {
+          const frame = new Container();
+          frame.x = startX + i * (TILE_WIDTH + REEL_GAP);
+          frame.y = y;
+          // One extra pixel on each side keeps the tile border inside the mask
+          const mask = new Graphics()
+            .rect(-1, -1, TILE_WIDTH + 2, TILE_HEIGHT + 2)
+            .fill('#FFFFFF');
+          const strip = new Container();
+          frame.addChild(mask, strip);
+          frame.mask = mask;
+          app.stage.addChild(frame);
+
+          const reel: Reel = { strip, symbol };
+          fillStrip(reel, [symbol]);
+          return reel;
+        });
         app.render();
       })
       .catch(() => {
@@ -132,16 +171,16 @@ export function SlotScene({
         appRef.current.destroy(true);
         appRef.current = null;
       }
-      reelContainersRef.current = [];
+      reelsRef.current = [];
     };
-    // Initialize Pixi application once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const app = appRef.current;
-    const containers = reelContainersRef.current;
-    if (!app || containers.length !== 3) {
+    const sceneReels = reelsRef.current;
+    const isNewSpin = spinKey !== lastSpinKeyRef.current;
+    lastSpinKeyRef.current = spinKey;
+    if (!app || sceneReels.length !== 3) {
       if (spinKey > 0) {
         onEndRef.current?.();
       }
@@ -149,16 +188,12 @@ export function SlotScene({
     }
 
     timelineRef.current?.kill();
-    const tileW = 88;
-    const tileH = 96;
-    const baseY = 18;
 
-    for (let i = 0; i < 3; i += 1) {
-      drawSymbolTile(containers[i]!, reels[i]!, tileW, tileH);
-      containers[i]!.y = baseY;
-    }
-
-    if (spinKey === 0 || skipAnimation || reducedMotion) {
+    if (spinKey === 0 || !isNewSpin || skipAnimation || reducedMotion) {
+      sceneReels.forEach((reel, i) => {
+        reel.symbol = reels[i]!;
+        fillStrip(reel, [reel.symbol]);
+      });
       app.render();
       if (spinKey > 0) {
         onEndRef.current?.();
@@ -166,7 +201,6 @@ export function SlotScene({
       return;
     }
 
-    // Scroll and stop left-to-right within 1.2s total, identical for wins and losses
     const tl = gsap.timeline({
       onUpdate: () => app.render(),
       onComplete: () => {
@@ -176,18 +210,18 @@ export function SlotScene({
       },
     });
 
-    containers.forEach((c, idx) => {
-      c.y = baseY - 26;
-      c.alpha = 0.4;
+    sceneReels.forEach((reel, i) => {
+      const fillers = Array.from(
+        { length: FILLER_COUNTS[i]! },
+        (_, n) => FILLER_SYMBOLS[(n * 3 + i * 2) % FILLER_SYMBOLS.length]!,
+      );
+      const symbols = [reel.symbol, ...fillers, reels[i]!];
+      fillStrip(reel, symbols);
+      reel.symbol = reels[i]!;
       tl.to(
-        c,
-        {
-          y: baseY,
-          alpha: 1,
-          duration: 0.36,
-          ease: 'power2.out',
-        },
-        idx * 0.35,
+        reel.strip,
+        { y: (symbols.length - 1) * TILE_STEP, duration: STOP_SECONDS[i]!, ease: 'power2.out' },
+        0,
       );
     });
 

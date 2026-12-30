@@ -387,7 +387,7 @@ export default function HistoryPage() {
                     onClick={() => setKindFilter(opt.value)}
                     className={`min-h-[44px] rounded-lg border px-3 text-xs font-medium transition-colors ${
                       active
-                        ? 'border-ms-gold bg-ms-accent text-ms-gold-highlight'
+                        ? 'border-ms-gold bg-ms-accent text-[#FFF4DC]'
                         : 'border-ms-border-control bg-ms-bg text-ms-text hover:border-ms-gold'
                     }`}
                   >
@@ -413,7 +413,7 @@ export default function HistoryPage() {
                     onClick={() => setModelFilter(opt.value)}
                     className={`min-h-[44px] rounded-lg border px-3 text-xs font-medium transition-colors ${
                       active
-                        ? 'border-ms-gold bg-ms-accent text-ms-gold-highlight'
+                        ? 'border-ms-gold bg-ms-accent text-[#FFF4DC]'
                         : 'border-ms-border-control bg-ms-bg text-ms-text hover:border-ms-gold'
                     }`}
                   >
@@ -489,7 +489,7 @@ export default function HistoryPage() {
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-md border border-ms-gold/60 bg-ms-accent px-2.5 py-0.5 font-medium text-ms-gold-highlight">
+                      <span className="rounded-md border border-ms-gold/60 bg-ms-accent px-2.5 py-0.5 font-medium text-[#FFF4DC]">
                         {kindBadge}
                       </span>
                       <span className="rounded-md border border-ms-border bg-ms-bg px-2.5 py-0.5 text-ms-muted">

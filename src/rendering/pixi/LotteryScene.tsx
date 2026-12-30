@@ -36,6 +36,10 @@ function drawDigitTile(container: Container, digit: string, size: number) {
   container.addChild(label);
 }
 
+function toDigits(draw: string): string[] {
+  return draw.padStart(3, '0').slice(0, 3).split('');
+}
+
 export function LotteryScene({
   draw,
   spinKey,
@@ -52,7 +56,11 @@ export function LotteryScene({
     onEndRef.current = onAnimationEnd;
   }, [onAnimationEnd]);
 
-  const digits = draw.padStart(3, '0').slice(0, 3).split('');
+  const drawRef = useRef(draw);
+  const lastSpinKeyRef = useRef(spinKey);
+  useEffect(() => {
+    drawRef.current = draw;
+  }, [draw]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -88,6 +96,7 @@ export function LotteryScene({
         const startX = (width - (size * 3 + gap * 2)) / 2;
         const y = (height - size) / 2;
 
+        const digits = toDigits(drawRef.current);
         const containers: Container[] = [];
         for (let i = 0; i < 3; i += 1) {
           const c = new Container();
@@ -114,13 +123,13 @@ export function LotteryScene({
       }
       digitContainersRef.current = [];
     };
-    // Initialize Pixi application once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const app = appRef.current;
     const containers = digitContainersRef.current;
+    const isNewSpin = spinKey !== lastSpinKeyRef.current;
+    lastSpinKeyRef.current = spinKey;
     if (!app || containers.length !== 3) {
       if (spinKey > 0) {
         onEndRef.current?.();
@@ -130,12 +139,13 @@ export function LotteryScene({
 
     timelineRef.current?.kill();
     const size = 84;
+    const digits = toDigits(draw);
     for (let i = 0; i < 3; i += 1) {
       drawDigitTile(containers[i]!, digits[i] ?? '0', size);
       containers[i]!.alpha = 1;
     }
 
-    if (spinKey === 0 || skipAnimation || reducedMotion) {
+    if (spinKey === 0 || !isNewSpin || skipAnimation || reducedMotion) {
       app.render();
       if (spinKey > 0) {
         onEndRef.current?.();
@@ -167,7 +177,7 @@ export function LotteryScene({
     });
 
     timelineRef.current = tl;
-  }, [draw, spinKey, skipAnimation, reducedMotion, digits]);
+  }, [draw, spinKey, skipAnimation, reducedMotion]);
 
   return (
     <div

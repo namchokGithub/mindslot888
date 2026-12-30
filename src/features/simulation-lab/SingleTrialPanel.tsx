@@ -29,6 +29,7 @@ export interface SingleTrialPanelProps {
   net: MinorUnits;
   stopReason: StopReason | null;
   recentTrials: TrialResult[];
+  sceneTrial: TrialResult | null;
   spinKey: number;
   skipAnimation: boolean;
   isAnimating: boolean;
@@ -50,6 +51,7 @@ export function SingleTrialPanel({
   net,
   stopReason,
   recentTrials,
+  sceneTrial,
   spinKey,
   skipAnimation,
   isAnimating,
@@ -67,9 +69,9 @@ export function SingleTrialPanel({
 
   const latestTrial = recentTrials[0] ?? null;
   const currentReels: [SlotSymbol, SlotSymbol, SlotSymbol] =
-    latestTrial && latestTrial.detail.modelId === 'slot' ? latestTrial.detail.reels : DEFAULT_REELS;
+    sceneTrial && sceneTrial.detail.modelId === 'slot' ? sceneTrial.detail.reels : DEFAULT_REELS;
   const currentDraw =
-    latestTrial && latestTrial.detail.modelId === 'lottery' ? latestTrial.detail.draw : '000';
+    sceneTrial && sceneTrial.detail.modelId === 'lottery' ? sceneTrial.detail.draw : '000';
 
   const latestFormatted = latestTrial
     ? formatNetOutcome(latestTrial.payout, latestTrial.wager, lang)
@@ -133,7 +135,11 @@ export function SingleTrialPanel({
             {lang === 'th' ? 'ผลลัพธ์รอบล่าสุด (ข้อความ)' : 'Latest trial readout'}
           </div>
 
-          {latestTrial ? (
+          {isAnimating ? (
+            <p className="text-xs text-ms-muted">
+              {lang === 'th' ? 'กำลังแสดงผลรอบนี้...' : 'Showing this trial...'}
+            </p>
+          ) : latestTrial ? (
             <>
               <div className="font-heading text-base font-semibold tabular-nums text-ms-text">
                 {latestTrial.detail.modelId === 'slot'
@@ -204,7 +210,7 @@ export function SingleTrialPanel({
 
         <button
           type="button"
-          disabled={trialsRun === 0 || !config}
+          disabled={trialsRun === 0 || !config || isAnimating}
           onClick={onSaveSession}
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm font-medium text-ms-text hover:border-ms-gold disabled:cursor-not-allowed disabled:opacity-50"
         >

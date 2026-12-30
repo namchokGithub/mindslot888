@@ -34,6 +34,31 @@ export interface ChartProps {
   className?: string;
 }
 
+const MAX_LEGEND_SERIES = 6;
+const LEGEND_GRID_TOP = 56;
+
+/**
+ * Places the legend above the plot so it never covers the x-axis. Single-series charts are
+ * described by their title, and larger sets would not fit, so both have no legend.
+ */
+function withLegendLayout(option: EChartsCoreOption, textColor: string): EChartsCoreOption {
+  const seriesCount = Array.isArray(option.series) ? option.series.length : 1;
+  if (seriesCount < 2 || seriesCount > MAX_LEGEND_SERIES) {
+    return { ...option, legend: { show: false } };
+  }
+  const grid = (option.grid ?? {}) as { top?: number };
+  return {
+    ...option,
+    legend: {
+      ...(option.legend as object | undefined),
+      type: 'scroll',
+      top: 0,
+      textStyle: { color: textColor },
+    },
+    grid: { ...grid, top: Math.max(grid.top ?? 0, LEGEND_GRID_TOP) },
+  };
+}
+
 export function Chart({
   title,
   summary,
@@ -85,15 +110,12 @@ export function Chart({
           color: textColor,
           fontFamily: 'Sarabun, system-ui, sans-serif',
         },
-        legend: {
-          textStyle: { color: mutedColor },
-        },
         tooltip: {
           backgroundColor: theme === 'dark' ? '#1A1510' : '#FFFBF2',
           borderColor,
           textStyle: { color: textColor },
         },
-        ...option,
+        ...withLegendLayout(option, mutedColor),
       },
       true,
     );

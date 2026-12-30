@@ -310,7 +310,6 @@ function LossChasingDemo() {
 
     return {
       tooltip: { trigger: 'axis' },
-      legend: { bottom: 0 },
       grid: { top: 24, left: 56, right: 20, bottom: 48 },
       xAxis: {
         type: 'category',
@@ -725,7 +724,6 @@ function VariableRewardsDemo() {
 
     return {
       tooltip: { trigger: 'axis' },
-      legend: { bottom: 0 },
       grid: { top: 24, left: 48, right: 16, bottom: 48 },
       xAxis: {
         type: 'category',
