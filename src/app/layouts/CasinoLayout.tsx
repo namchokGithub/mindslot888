@@ -36,7 +36,7 @@ export function CasinoLayout() {
   const giftReady = useCasinoStore(isCheckInReady);
 
   return (
-    <div className="dark min-h-dvh bg-ms-bg text-ms-text">
+    <div className="dark flex min-h-dvh flex-col bg-ms-bg text-ms-text">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-lg focus:bg-ms-surface focus:px-4 focus:py-2 focus:text-ms-gold"
@@ -102,7 +102,7 @@ export function CasinoLayout() {
 
       <PwaUpdateBanner />
 
-      <main id="main-content" className="mx-auto w-full max-w-7xl px-3 pt-4 pb-6 lg:px-8">
+      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-3 pt-4 pb-6 lg:px-8">
         <PageOutlet />
       </main>
 
