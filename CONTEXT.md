@@ -112,7 +112,7 @@ Use plain language. Do not blame, shame, frighten, or lecture. Offer help resour
 | Hosting | GitHub Pages at `/mindslot888/` |
 | Languages | Thai (default) and English |
 | Themes | Dark (default) and a derived light theme |
-| Artwork | The owner's 38 pictures in `public/images/artwork/`, listed in `docs/ARTWORK.md` |
+| Artwork | The owner's 39 pictures in `public/images/artwork/`, listed in `docs/ARTWORK.md` |
 | Export and import | Not in this build. No CSV, JSON, or image export, and no data import. Share links stay. |
 | Currency | Virtual "credits" (Thai: เครดิตจำลอง). Never show a baht sign on credits. The Impact page may show baht, because its inputs are the user's own real-life estimates. |
 
@@ -825,10 +825,10 @@ The bottom navigation has five items: Lab home (หน้าแรก Lab), Lab 
 
 ### Artwork
 
-The owner supplied 38 pictures. Do not create, generate, download, or copy any other image. `docs/ARTWORK.md` lists the files, sizes, and the command that prepares them.
+The owner supplied 39 pictures. Do not create, generate, download, or copy any other image. `docs/ARTWORK.md` lists the files, sizes, and the command that prepares them.
 
 - Use one component: `<Placeholder assetId ratio label showLabel />`. It shows the picture and gives the label to screen readers. `showLabel` also draws the label over the lower part of the picture. An asset without a picture is a solid color with a centered label.
-- Keep the registry in `shared/constants/placeholders.ts` as `assetId`, color, label color, and ratio. The color shows while the picture loads. `artworkUrl(assetId)` returns `images/artwork/<assetId>.webp`, or `undefined` for `symbol-blank` and `lottery-ball`, which have no picture.
+- Keep the registry in `shared/constants/placeholders.ts` as `assetId`, color, label color, and ratio. The color shows while the picture loads. `artworkUrl(assetId)` returns `images/artwork/<assetId>.webp`, or `undefined` for `lottery-ball`, which has no picture. The `symbol-blank` picture is dull and empty, so that it does not look like a prize.
 - In PixiJS, draw each slot symbol as its picture on a dark tile with a gold border. If a picture does not load, show the symbol name as text. Lottery digits are text on a tile.
 - `CasinoLayout` shows a fixed background picture below the header: `bg-casino-desktop` on landscape screens and `bg-casino-mobile` on portrait screens. The lab keeps a plain background.
 - The service worker caches the pictures for offline use. Keep the full-size originals out of `public/`, because Vite publishes everything in it.

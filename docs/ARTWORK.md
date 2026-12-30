@@ -1,10 +1,10 @@
 # Artwork list
 
-The pictures that the site uses. Set 1 (17 pictures) completes the play site. All three sets are 38 pictures.
+The pictures that the site uses. Set 1 (18 pictures) completes the play site. All three sets are 39 pictures.
 
 [ARTWORK_PROMPTS.md](ARTWORK_PROMPTS.md) has an image generator prompt for each picture.
 
-All 38 pictures are connected. The site uses `public/images/artwork/<name>.webp`. The full-size originals are in `artwork-originals/`, which Git ignores, so keep your own backup of them.
+All 39 pictures are connected. The site uses `public/images/artwork/<name>.webp`. The full-size originals are in `artwork-originals/`, which Git ignores, so keep your own backup of them.
 
 To replace a picture, prepare it at its final size and keep the same file name (symbols use 384×384 px):
 
@@ -19,7 +19,7 @@ cwebp -q 80 -metadata none -resize 600 800 original.jpeg -o public/images/artwor
 - **Rights:** Use original pictures or pictures with a license that allows this use. Do not use logos, names, or artwork from real games or brands.
 - **Not allowed:** People as decoration, sexualized imagery, banknotes, or real money.
 
-## Set 1: Play site (17 pictures)
+## Set 1: Play site (18 pictures)
 
 ### Game covers
 
@@ -65,8 +65,9 @@ Square, 512×512 px, PNG with a transparent background. Use one style for the wh
 | [x]  | `symbol-gem`    | Gem    |
 | [x]  | `symbol-clover` | Clover |
 | [x]  | `symbol-cherry` | Cherry |
+| [x]  | `symbol-blank`  | Blank  |
 
-`symbol-blank` and `lottery-ball` need no picture. The code draws them with a color and digits.
+`symbol-blank` must look dull and empty, so that it does not look like a prize. `lottery-ball` needs no picture, because the code draws its digits.
 
 ## Set 2: MindsLot Lab home (6 pictures)
 

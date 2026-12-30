@@ -138,6 +138,12 @@ A four-leaf clover in glossy emerald green with a thin gold edge on each leaf. S
 Two glossy pink-red cherries joined by a green stem with one leaf, with a thin gold edge. Single slot machine symbol, glossy stylized 3D render, thick rounded shape, bold simple silhouette, polished gold rim, crisp white highlights, soft light from the top left, saturated color, straight front view, centered, fills 85% of a square 1:1 canvas, isolated on a fully transparent background. Easy to recognize at a very small size. No cast shadow, no background, no glow outside the shape, no words, no logo, no watermark, no frame.
 ```
 
+### `symbol-blank`
+
+```text
+Single slot machine symbol that means "empty, no prize". A simple hollow diamond-shaped frame made of dull, dark aged bronze, with rounded corners and a medium-thick rim. The inside of the frame is completely empty and see-through. Glossy stylized 3D render in the same style as the attached symbol, but muted and unlit: matte dark bronze (#6B5636) with only a faint soft highlight from the top left, no bright gold, no gems, no saturated color. Bold simple silhouette, straight front view, centered, fills 60% of a square 1:1 canvas, isolated on a fully transparent background. Easy to recognize at a very small size, and clearly less important than the other symbols. No cast shadow, no background, no glow, no sparkles, no words, no letters, no numbers, no logo, no watermark, no outer border.
+```
+
 ## Set 2: Lab heroes
 
 Landscape 3:1, final size 1920×640 px. The Lab is calmer than the play site, so these use a quieter style.

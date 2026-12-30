@@ -209,11 +209,8 @@ export const PLACEHOLDER_REGISTRY: Record<PlaceholderAssetId, PlaceholderEntry> 
   'article-support': wideEntry('article-support', '#1F4E5F'),
 };
 
-/** These stay a solid color, because the code draws them with text. */
-const WITHOUT_PICTURE: readonly PlaceholderAssetId[] = ['symbol-blank', 'lottery-ball'];
-
-/** URL of the picture, or `undefined` when the asset is a solid color. */
+/** URL of the picture. A lottery ball has none, because the code draws its digit as text. */
 export function artworkUrl(assetId: PlaceholderAssetId): string | undefined {
-  if (WITHOUT_PICTURE.includes(assetId)) return undefined;
+  if (assetId === 'lottery-ball') return undefined;
   return `${import.meta.env.BASE_URL}images/artwork/${assetId}.webp`;
 }
