@@ -1,10 +1,13 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { Navigate, createBrowserRouter, type RouteObject } from 'react-router';
-import { AppLayout } from '@/app/layouts/AppLayout';
+import { createBrowserRouter, type RouteObject } from 'react-router';
+import { CasinoLayout } from '@/app/layouts/CasinoLayout';
+import { LabLayout } from '@/app/layouts/LabLayout';
 
-const HomePage = lazy(() => import('@/features/home/HomePage'));
-const LobbyPage = lazy(() => import('@/features/home/LobbyPage'));
-const PlayPage = lazy(() => import('@/features/play/PlayPage'));
+const CasinoHomePage = lazy(() => import('@/features/casino/CasinoHomePage'));
+const GamePage = lazy(() => import('@/features/casino/GamePage'));
+const PromotionsPage = lazy(() => import('@/features/casino/PromotionsPage'));
+const BetsPage = lazy(() => import('@/features/casino/BetsPage'));
+const LabHomePage = lazy(() => import('@/features/lab-home/LabHomePage'));
 const SimulationLabPage = lazy(() => import('@/features/simulation-lab/SimulationLabPage'));
 const BehindTheGamePage = lazy(() => import('@/features/behind-the-game/BehindTheGamePage'));
 const FairnessLabPage = lazy(() => import('@/features/fairness-lab/FairnessLabPage'));
@@ -32,14 +35,10 @@ function withSuspense(node: ReactNode) {
 
 export const appRoutes: RouteObject[] = [
   {
-    path: '/',
-    element: <AppLayout />,
+    path: '/lab',
+    element: <LabLayout />,
     children: [
-      { index: true, element: withSuspense(<HomePage />) },
-      { path: 'lab', element: withSuspense(<LobbyPage />) },
-      { path: 'play', element: <Navigate to="/play/slot" replace /> },
-      { path: 'play/:modelId', element: withSuspense(<PlayPage />) },
-      { path: 'lab/:modelId', element: withSuspense(<SimulationLabPage />) },
+      { index: true, element: withSuspense(<LabHomePage />) },
       { path: 'behind/:modelId', element: withSuspense(<BehindTheGamePage />) },
       { path: 'fairness', element: withSuspense(<FairnessLabPage />) },
       { path: 'long-term', element: withSuspense(<LongTermPage />) },
@@ -52,6 +51,21 @@ export const appRoutes: RouteObject[] = [
       { path: 'history', element: withSuspense(<HistoryPage />) },
       { path: 'history/:id', element: withSuspense(<ReportPage />) },
       { path: 'settings', element: withSuspense(<SettingsPage />) },
+      { path: ':modelId', element: withSuspense(<SimulationLabPage />) },
+      { path: '*', element: withSuspense(<NotFoundPage />) },
+    ],
+  },
+  {
+    path: '/',
+    element: <CasinoLayout />,
+    children: [
+      { index: true, element: withSuspense(<CasinoHomePage />) },
+      { path: 'slot', element: withSuspense(<CasinoHomePage category="slot" />) },
+      { path: 'slot/:gameId', element: withSuspense(<GamePage kind="slot" />) },
+      { path: 'lottery', element: withSuspense(<CasinoHomePage category="lottery" />) },
+      { path: 'lottery/:gameId', element: withSuspense(<GamePage kind="lottery" />) },
+      { path: 'promotions', element: withSuspense(<PromotionsPage />) },
+      { path: 'bets', element: withSuspense(<BetsPage />) },
       { path: '*', element: withSuspense(<NotFoundPage />) },
     ],
   },

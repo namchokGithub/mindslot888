@@ -9,56 +9,57 @@ import { useSettingsStore } from '@/stores/settings';
 const ROUTES_TO_CHECK = [
   '/',
   '/lab',
-  '/play',
-  '/play/slot',
-  '/play/lottery',
+  '/slot',
+  '/slot/golden-reels',
+  '/slot/none',
+  '/lottery/quick-draw',
+  '/promotions',
+  '/bets',
   '/lab/slot',
   '/lab/lottery',
-  '/behind/slot',
-  '/behind/lottery',
-  '/fairness',
-  '/long-term',
-  '/population',
-  '/impact',
-  '/psychology',
-  '/psychology/near-miss',
-  '/knowledge',
-  '/knowledge/how-rtp-works',
-  '/history',
-  '/history/sample-id',
-  '/settings',
+  '/lab/behind/slot',
+  '/lab/behind/lottery',
+  '/lab/fairness',
+  '/lab/long-term',
+  '/lab/population',
+  '/lab/impact',
+  '/lab/psychology',
+  '/lab/psychology/near-miss',
+  '/lab/knowledge',
+  '/lab/knowledge/how-rtp-works',
+  '/lab/history',
+  '/lab/history/sample-id',
+  '/lab/settings',
   '/does-not-exist',
 ];
 
 describe('AppLayout and registered routes', () => {
   beforeEach(() => {
     useSettingsStore.getState().resetSettings();
+    // The daily check-in dialog hides the page behind it from the accessibility tree
+    sessionStorage.setItem('mindslot888-check-in-popup', '1');
   });
 
   afterEach(() => {
     cleanup();
   });
 
-  it(
-    'shows the educational notice on every route in Thai and opens without error',
-    async () => {
-      for (const path of ROUTES_TO_CHECK) {
-        const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
-        const { unmount } = render(
-          <AppProviders>
-            <RouterProvider router={router} />
-          </AppProviders>,
-        );
+  it('shows the educational notice on every route in Thai and opens without error', async () => {
+    for (const path of ROUTES_TO_CHECK) {
+      const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
+      const { unmount } = render(
+        <AppProviders>
+          <RouterProvider router={router} />
+        </AppProviders>,
+      );
 
-        const notice = await screen.findByTestId('educational-notice');
-        expect(notice).toHaveTextContent('แบบจำลองเพื่อการศึกษา ไม่มีการใช้เงินจริง');
-        const heading = await screen.findByRole('heading', { level: 1 });
-        expect(heading).toBeVisible();
-        unmount();
-      }
-    },
-    15_000,
-  );
+      const notice = await screen.findByTestId('educational-notice');
+      expect(notice).toHaveTextContent('แบบจำลองเพื่อการศึกษา ไม่มีการใช้เงินจริง');
+      const heading = await screen.findByRole('heading', { level: 1 });
+      expect(heading).toBeVisible();
+      unmount();
+    }
+  }, 15_000);
 
   it('switches the educational notice to English when language is en', async () => {
     useSettingsStore.getState().setLanguage('en');

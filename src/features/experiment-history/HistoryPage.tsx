@@ -24,8 +24,8 @@ const KIND_OPTIONS: readonly { value: KindFilter; th: string; en: string }[] = [
   },
   {
     value: 'single',
-    th: inThai('experimentHistory:singleTrials'),
-    en: inEnglish('experimentHistory:singleTrials'),
+    th: inThai('experimentHistory:batchRuns'),
+    en: inEnglish('experimentHistory:batchRuns'),
   },
   {
     value: 'batch',
@@ -548,7 +548,7 @@ export default function HistoryPage() {
                     ) : (
                       <h2 className="font-heading text-lg font-semibold text-ms-text">
                         <Link
-                          to={`/history/${record.id}`}
+                          to={`/lab/history/${record.id}`}
                           className="hover:text-ms-gold hover:underline"
                         >
                           {record.title}
@@ -576,7 +576,7 @@ export default function HistoryPage() {
                   {/* Card actions */}
                   <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
                     <Link
-                      to={`/history/${record.id}`}
+                      to={`/lab/history/${record.id}`}
                       className="btn-primary-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-semibold"
                     >
                       <span>{msg('experimentHistory:viewReport')}</span>

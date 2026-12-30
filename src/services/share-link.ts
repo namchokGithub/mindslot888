@@ -84,7 +84,7 @@ export function encodeFairnessShareConfig(config: FairnessConfig): string {
 export function buildFairnessSharePath(config: FairnessConfig): string {
   const validated = fairnessConfigSchema.parse(config);
   const encoded = encodeFairnessShareConfig(validated);
-  return `/fairness#${FRAGMENT_PREFIX}${encoded}`;
+  return `/lab/fairness#${FRAGMENT_PREFIX}${encoded}`;
 }
 
 export function decodeFairnessShareFragment(

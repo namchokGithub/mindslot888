@@ -1,12 +1,9 @@
 import type { TranslationResources } from '../th';
 
 export const nav: TranslationResources['nav'] = {
-  home: 'Home',
   lab: 'Lab',
-  labLobby: 'Game lobby',
-  play: 'Play',
-  playSlot: 'Play Slot',
-  playLottery: 'Play Lottery',
+  labHome: 'Lab home',
+  playSite: 'Back to the play site',
   slotLab: 'Slot lab',
   lotteryLab: 'Lottery lab',
   behindSlot: 'Behind Slot',

@@ -2,6 +2,7 @@ import type { TranslationResources } from '../th';
 
 export const common: TranslationResources['common'] = {
   brandName: 'MindsLot888',
+  labBrandName: 'MindsLot Lab',
   educationalNotice: 'Educational simulation. No real money.',
   skipToContent: 'Skip to main content',
   languageOrder: 'EN / TH',

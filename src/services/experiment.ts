@@ -10,6 +10,7 @@ import {
   type ExperimentMetaPatch,
   type StorageEstimate,
 } from '@/storage';
+import { useCasinoStore } from '@/stores/casino';
 import { useSettingsStore } from '@/stores/settings';
 
 export interface StorageStatus {
@@ -60,6 +61,7 @@ export const experimentService = {
       configRepository.clearAll(),
     ]);
     useSettingsStore.getState().resetSettings();
+    useCasinoStore.getState().resetCasino();
     return { storageUnavailable: expRes.storageUnavailable || cfgRes.storageUnavailable };
   },
 

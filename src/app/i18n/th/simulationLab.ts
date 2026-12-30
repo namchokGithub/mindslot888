@@ -84,5 +84,4 @@ export const simulationLab = {
     'ขณะนี้ห้องทดลองรองรับแบบจำลองสล็อตและหวย กรุณาเลือกเกมที่ต้องการด้านล่าง',
   openSlotLab: 'ไปห้องทดลองสล็อต',
   openLotteryLab: 'ไปห้องทดลองหวย',
-  playRoundByRound: 'อยากเล่นทีละรอบ ไปที่หน้าเล่นเกม',
 } as const;

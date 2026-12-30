@@ -22,8 +22,6 @@ export interface ScenarioPickerProps {
   value: GameSelection;
   onChange: (next: GameSelection) => void;
   allowModelSwitch?: boolean;
-  /** Shows the scenario name as text instead of a menu. */
-  fixedScenario?: boolean;
   disabled?: boolean;
 }
 
@@ -31,16 +29,11 @@ export function ScenarioPicker({
   value,
   onChange,
   allowModelSwitch = false,
-  fixedScenario = false,
   disabled = false,
 }: ScenarioPickerProps) {
   const lang = useSettingsStore((s) => s.language);
   const msg = getMessages(lang);
   const metrics = computeTheoreticalMetrics(createModelForSelection(value).distribution());
-  const scenarioLabel =
-    value.modelId === 'slot'
-      ? SLOT_SCENARIO_LABELS[value.scenarioId]
-      : LOTTERY_SCENARIO_LABELS[value.scenarioId];
 
   function handleModelChange(modelId: 'slot' | 'lottery') {
     if (modelId === value.modelId) return;
@@ -95,77 +88,62 @@ export function ScenarioPicker({
         </div>
       )}
 
-      {fixedScenario && (
-        <p className="text-sm font-medium text-ms-text">
-          {lang === 'th' ? scenarioLabel.nameTh : scenarioLabel.nameEn}
-        </p>
-      )}
-
       {value.modelId === 'slot' ? (
-        !fixedScenario && (
+        <div>
+          <label htmlFor="scenario-select" className="mb-1 block text-xs font-medium text-ms-muted">
+            {msg('shared:scenario')}
+          </label>
+          <select
+            id="scenario-select"
+            disabled={disabled}
+            value={value.scenarioId}
+            onChange={(e) =>
+              onChange({ modelId: 'slot', scenarioId: e.target.value as SlotScenarioId })
+            }
+            className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
+          >
+            {SLOT_SCENARIO_LIST.map((id) => (
+              <option key={id} value={id}>
+                {lang === 'th' ? SLOT_SCENARIO_LABELS[id].nameTh : SLOT_SCENARIO_LABELS[id].nameEn}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-ms-muted">
+            {lang === 'th'
+              ? SLOT_SCENARIO_LABELS[value.scenarioId].descriptionTh
+              : SLOT_SCENARIO_LABELS[value.scenarioId].descriptionEn}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
           <div>
             <label
-              htmlFor="scenario-select"
+              htmlFor="lottery-scenario-select"
               className="mb-1 block text-xs font-medium text-ms-muted"
             >
-              {msg('shared:scenario')}
+              {msg('shared:payoutScenario')}
             </label>
             <select
-              id="scenario-select"
+              id="lottery-scenario-select"
               disabled={disabled}
               value={value.scenarioId}
               onChange={(e) =>
-                onChange({ modelId: 'slot', scenarioId: e.target.value as SlotScenarioId })
+                onChange({
+                  ...value,
+                  scenarioId: e.target.value as LotteryScenarioId,
+                })
               }
               className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
             >
-              {SLOT_SCENARIO_LIST.map((id) => (
+              {LOTTERY_SCENARIO_LIST.map((id) => (
                 <option key={id} value={id}>
                   {lang === 'th'
-                    ? SLOT_SCENARIO_LABELS[id].nameTh
-                    : SLOT_SCENARIO_LABELS[id].nameEn}
+                    ? LOTTERY_SCENARIO_LABELS[id].nameTh
+                    : LOTTERY_SCENARIO_LABELS[id].nameEn}
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-ms-muted">
-              {lang === 'th'
-                ? SLOT_SCENARIO_LABELS[value.scenarioId].descriptionTh
-                : SLOT_SCENARIO_LABELS[value.scenarioId].descriptionEn}
-            </p>
           </div>
-        )
-      ) : (
-        <div className="space-y-3">
-          {!fixedScenario && (
-            <div>
-              <label
-                htmlFor="lottery-scenario-select"
-                className="mb-1 block text-xs font-medium text-ms-muted"
-              >
-                {msg('shared:payoutScenario')}
-              </label>
-              <select
-                id="lottery-scenario-select"
-                disabled={disabled}
-                value={value.scenarioId}
-                onChange={(e) =>
-                  onChange({
-                    ...value,
-                    scenarioId: e.target.value as LotteryScenarioId,
-                  })
-                }
-                className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
-              >
-                {LOTTERY_SCENARIO_LIST.map((id) => (
-                  <option key={id} value={id}>
-                    {lang === 'th'
-                      ? LOTTERY_SCENARIO_LABELS[id].nameTh
-                      : LOTTERY_SCENARIO_LABELS[id].nameEn}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>

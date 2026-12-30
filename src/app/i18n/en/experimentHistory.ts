@@ -2,7 +2,7 @@ import type { TranslationResources } from '../th';
 
 export const experimentHistory: TranslationResources['experimentHistory'] = {
   allKinds: 'All kinds',
-  singleTrials: 'Single trials',
+  batchRuns: 'Single trials',
   batchRun: 'Batch run',
   comparison: 'Comparison',
   fairnessLab: 'Fairness Lab',
@@ -47,8 +47,7 @@ export const experimentHistory: TranslationResources['experimentHistory'] = {
   noSavedExperimentsYet: 'No saved experiments yet',
   tryChangingTheKindOrModelFilter:
     'Try changing the kind or model filter, or clear filters to view all saved experiments.',
-  runAnExperimentInTheSimulationLab:
-    'Save a game or run a batch in the Simulation Lab to view reports here.',
+  runAnExperimentInTheSimulationLab: 'Run a batch in the Simulation Lab to view reports here.',
   clearFilters: 'Clear filters',
   openSlotSimulationLab: 'Open Slot Simulation Lab',
   newExperimentTitle: 'New experiment title',

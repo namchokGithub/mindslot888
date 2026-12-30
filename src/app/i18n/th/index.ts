@@ -9,7 +9,7 @@ import { financialImpact } from './financialImpact';
 import { home } from './home';
 import { knowledgeCenter } from './knowledgeCenter';
 import { longTerm } from './longTerm';
-import { play } from './play';
+import { casino } from './casino';
 import { population } from './population';
 import { psychologyLab } from './psychologyLab';
 import { settings } from './settings';
@@ -28,7 +28,7 @@ export const th = {
   home,
   knowledgeCenter,
   longTerm,
-  play,
+  casino,
   population,
   psychologyLab,
   settings,

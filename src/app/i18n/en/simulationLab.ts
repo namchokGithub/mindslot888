@@ -87,5 +87,4 @@ export const simulationLab: TranslationResources['simulationLab'] = {
     'The Simulation Lab currently supports Slot and Lottery models. Choose a model below.',
   openSlotLab: 'Open Slot Lab',
   openLotteryLab: 'Open Lottery Lab',
-  playRoundByRound: 'Play one round at a time instead',
 };

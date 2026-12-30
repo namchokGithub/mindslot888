@@ -10,6 +10,8 @@ export interface SlotSceneProps {
   spinKey: number;
   skipAnimation: boolean;
   reducedMotion: boolean;
+  /** Makes the last reel stop later. It changes the timing only, never the result. */
+  slowLastReel?: boolean;
   onAnimationEnd?: () => void;
 }
 
@@ -33,8 +35,9 @@ const TILE_STEP = TILE_HEIGHT + 12;
 // Decorative symbols that scroll past. They never affect the result.
 const FILLER_SYMBOLS = Object.keys(SYMBOL_ASSET_MAP) as SlotSymbol[];
 const FILLER_COUNTS = [5, 8, 11] as const;
-// Left to right, within 1.2 seconds in total, and the same for every outcome
+// Seconds until each reel stops, from left to right
 const STOP_SECONDS = [0.5, 0.85, 1.2] as const;
+const SLOW_LAST_REEL_SECONDS = 2.6;
 
 interface Reel {
   strip: Container;
@@ -84,6 +87,7 @@ export function SlotScene({
   spinKey,
   skipAnimation,
   reducedMotion,
+  slowLastReel = false,
   onAnimationEnd,
 }: SlotSceneProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -221,13 +225,17 @@ export function SlotScene({
       reel.symbol = reels[i]!;
       tl.to(
         reel.strip,
-        { y: (symbols.length - 1) * TILE_STEP, duration: STOP_SECONDS[i]!, ease: 'power2.out' },
+        {
+          y: (symbols.length - 1) * TILE_STEP,
+          duration: i === 2 && slowLastReel ? SLOW_LAST_REEL_SECONDS : STOP_SECONDS[i]!,
+          ease: 'power2.out',
+        },
         0,
       );
     });
 
     timelineRef.current = tl;
-  }, [reels, spinKey, skipAnimation, reducedMotion]);
+  }, [reels, spinKey, skipAnimation, reducedMotion, slowLastReel]);
 
   return (
     <div

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { Dices, Play, X } from 'lucide-react';
+import { Dices, X } from 'lucide-react';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { getMessages } from '@/app/i18n/messages';
 import type { ExperimentConfig, GameSelection, RunSummary, SavedConfigRecord } from '@/engine';
@@ -268,13 +268,6 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
         <p className="text-sm text-ms-muted">
           {msg('simulationLab:experimentWithVirtualCreditsCompareShort')}
         </p>
-        <Link
-          to={`/play/${modelId}`}
-          className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ms-gold underline-offset-4 hover:underline"
-        >
-          <Play className="size-4" aria-hidden="true" />
-          <span>{msg('simulationLab:playRoundByRound')}</span>
-        </Link>
       </header>
 
       {showShareBanner && (

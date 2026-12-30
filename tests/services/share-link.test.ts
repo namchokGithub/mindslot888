@@ -38,7 +38,7 @@ describe('Share link encoding and validation', () => {
 
   it('encodes and decodes FairnessConfig in URL fragment', () => {
     const path = buildFairnessSharePath(fairnessConfig);
-    expect(path.startsWith('/fairness#c=')).toBe(true);
+    expect(path.startsWith('/lab/fairness#c=')).toBe(true);
 
     const fragment = path.slice(path.indexOf('#'));
     const decoded = decodeFairnessShareFragment(fragment);

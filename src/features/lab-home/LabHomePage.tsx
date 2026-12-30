@@ -61,9 +61,9 @@ const HERO_SLIDES: readonly HeroSlide[] = [
     titleEn: inEnglish('home:tryItWithoutRealMoney'),
     subtitleTh: inThai('home:runSingleOrLargeBatchSlotAnd'),
     subtitleEn: inEnglish('home:runSingleOrLargeBatchSlotAnd'),
-    ctaTh: inThai('home:playSlot'),
-    ctaEn: inEnglish('home:playSlot'),
-    to: '/play/slot',
+    ctaTh: inThai('home:openSlotLab'),
+    ctaEn: inEnglish('home:openSlotLab'),
+    to: '/lab/slot',
     placeholderLabelTh: inThai('home:tryWithoutRealMoney'),
     placeholderLabelEn: inEnglish('home:tryWithoutRealMoney'),
   },
@@ -76,7 +76,7 @@ const HERO_SLIDES: readonly HeroSlide[] = [
     subtitleEn: inEnglish('home:inspectReelWeightsPayTablesTheoreticalRtp'),
     ctaTh: inThai('home:openBehindTheGame'),
     ctaEn: inEnglish('home:openBehindTheGame'),
-    to: '/behind/slot',
+    to: '/lab/behind/slot',
     placeholderLabelTh: inThai('home:oddsBehindTheGame'),
     placeholderLabelEn: inEnglish('home:oddsBehindTheGame'),
   },
@@ -89,7 +89,7 @@ const HERO_SLIDES: readonly HeroSlide[] = [
     subtitleEn: inEnglish('home:estimateAnnualTurnoverExpectedNetLossAnd'),
     ctaTh: inThai('home:openImpactCalculator'),
     ctaEn: inEnglish('home:openImpactCalculator'),
-    to: '/impact',
+    to: '/lab/impact',
     placeholderLabelTh: inThai('home:annualFinancialAndTimeImpact'),
     placeholderLabelEn: inEnglish('home:annualFinancialAndTimeImpact'),
   },
@@ -118,7 +118,7 @@ function summarizeRecord(record: ExperimentRecord, lang: 'th' | 'en'): LatestSum
       const netMinor = firstRun ? firstRun.summary.net : 0;
       const trials = firstRun ? firstRun.summary.trials : 0;
       const kindMap = {
-        single: { th: inThai('home:singleTrials'), en: inEnglish('home:singleTrials') },
+        single: { th: inThai('home:batchRuns'), en: inEnglish('home:batchRuns') },
         batch: { th: inThai('home:batchSimulation'), en: inEnglish('home:batchSimulation') },
         comparison: {
           th: inThai('home:longTermComparison'),
@@ -193,7 +193,7 @@ function useIsDesktopBanner(): boolean {
   return isDesktop;
 }
 
-export default function HomePage() {
+export default function LabHomePage() {
   const lang = useSettingsStore((s) => s.language);
   const msg = getMessages(lang);
   const reducedMotion = useReducedMotion();
@@ -207,7 +207,7 @@ export default function HomePage() {
   const [historyLoading, setHistoryLoading] = useState(true);
   const [storageUnavailable, setStorageUnavailable] = useState(false);
 
-  usePageTitle(msg('titles:home'));
+  usePageTitle(msg('titles:labHome'));
 
   // Auto-advance carousel every 8 seconds unless reduced motion, paused, or user interacted
   const shouldAutoAdvance = !reducedMotion && !isPaused && !userStopped;
@@ -274,37 +274,37 @@ export default function HomePage() {
 
   const categories = [
     {
-      to: '/play/slot',
+      to: '/lab/slot',
       labelTh: inThai('home:slot'),
       labelEn: inEnglish('home:slot'),
       icon: <FlaskConical className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
-      to: '/play/lottery',
+      to: '/lab/lottery',
       labelTh: inThai('home:lottery'),
       labelEn: inEnglish('home:lottery'),
       icon: <Ticket className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
-      to: '/fairness',
+      to: '/lab/fairness',
       labelTh: inThai('home:fairness'),
       labelEn: inEnglish('home:fairness'),
       icon: <Scale className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
-      to: '/psychology',
+      to: '/lab/psychology',
       labelTh: inThai('home:psychology'),
       labelEn: inEnglish('home:psychology'),
       icon: <Brain className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
-      to: '/impact',
+      to: '/lab/impact',
       labelTh: inThai('home:impact'),
       labelEn: inEnglish('home:impact'),
       icon: <Calculator className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
-      to: '/knowledge',
+      to: '/lab/knowledge',
       labelTh: inThai('home:knowledge'),
       labelEn: inEnglish('home:knowledge'),
       icon: <BookOpen className="size-5 text-ms-gold" aria-hidden="true" />,
@@ -325,7 +325,7 @@ export default function HomePage() {
         hitFrequency: formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1),
         partialReturnRate: formatPercent(SLOT_STANDARD_PARTIAL_RETURN_RATE, lang, 1),
       }),
-      to: '/psychology/losses-disguised-as-wins',
+      to: '/lab/psychology/losses-disguised-as-wins',
       linkLabelTh: inThai('home:exploreLossesDisguisedAsWins'),
       linkLabelEn: inEnglish('home:exploreLossesDisguisedAsWins'),
     },
@@ -344,7 +344,7 @@ export default function HomePage() {
         rtp2: formatPercent(SLOT_LOW_RETURN_METRICS.rtp, lang, 2),
         hitFrequency: formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1),
       }),
-      to: '/behind/slot',
+      to: '/lab/behind/slot',
       linkLabelTh: inThai('home:compareInBehindTheGame'),
       linkLabelEn: inEnglish('home:compareInBehindTheGame'),
     },
@@ -361,7 +361,7 @@ export default function HomePage() {
         rtp: formatPercent(SLOT_LOW_VOL_METRICS.rtp, lang, 2),
         houseEdge: formatPercent(SLOT_LOW_VOL_METRICS.houseEdge, lang, 2),
       }),
-      to: '/long-term',
+      to: '/lab/long-term',
       linkLabelTh: inThai('home:seeLongTermSimulation'),
       linkLabelEn: inEnglish('home:seeLongTermSimulation'),
     },
@@ -528,20 +528,13 @@ export default function HomePage() {
               {msg('home:hypotheticalScenarioNotBasedOnAReal')}
             </p>
           </div>
-          <Link
-            to="/lab"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-surface px-3.5 text-sm font-medium text-ms-text hover:border-ms-gold-highlight"
-          >
-            <span>{msg('home:openGameLobby')}</span>
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
         </div>
 
         <div className="grid grid-cols-2 gap-3 min-[480px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {AVAILABLE_GAMES.map((game) => (
             <Link
               key={game.id}
-              to={game.playPath}
+              to={game.labPath}
               className="group flex flex-col overflow-hidden rounded-xl border border-ms-border bg-ms-surface p-2.5 transition-colors hover:border-ms-gold-highlight"
             >
               <Placeholder
@@ -651,7 +644,7 @@ export default function HomePage() {
           </div>
           {latestView && (
             <Link
-              to="/history"
+              to="/lab/history"
               className="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-ms-muted hover:text-ms-gold"
             >
               <span>{msg('home:allHistory')}</span>
@@ -700,7 +693,7 @@ export default function HomePage() {
             </div>
 
             <Link
-              to={`/history/${latestView.id}`}
+              to={`/lab/history/${latestView.id}`}
               className="btn-primary-gold inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold"
             >
               <span>{msg('home:viewExperimentReport')}</span>
@@ -778,7 +771,7 @@ export default function HomePage() {
           </p>
           <div className="mt-3">
             <Link
-              to="/knowledge"
+              to="/lab/knowledge"
               className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-ms-gold hover:underline"
             >
               <span>{msg('home:readKnowledgeCenterReferences')}</span>

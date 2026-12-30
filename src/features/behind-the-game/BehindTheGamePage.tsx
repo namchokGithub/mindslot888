@@ -435,7 +435,7 @@ export default function BehindTheGamePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label={msg('behindTheGame:switchGameModel')} className="flex gap-2">
             <Link
-              to="/behind/slot"
+              to="/lab/behind/slot"
               aria-current={modelId === 'slot' ? 'page' : undefined}
               className={`inline-flex min-h-[44px] items-center rounded-lg border px-4 text-sm font-medium ${
                 modelId === 'slot'
@@ -446,7 +446,7 @@ export default function BehindTheGamePage() {
               {msg('behindTheGame:slotMath')}
             </Link>
             <Link
-              to="/behind/lottery"
+              to="/lab/behind/lottery"
               aria-current={modelId === 'lottery' ? 'page' : undefined}
               className={`inline-flex min-h-[44px] items-center rounded-lg border px-4 text-sm font-medium ${
                 modelId === 'lottery'

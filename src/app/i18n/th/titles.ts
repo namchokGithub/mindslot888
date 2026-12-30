@@ -1,9 +1,11 @@
 /** Page titles. The route page script also reads this file, so it must not import anything. */
 export const titles = {
   home: 'แบบจำลองเพื่อการศึกษาเรื่องการพนันออนไลน์',
-  lobby: 'รวมเกมจำลอง',
-  playSlot: 'เล่นสล็อตจำลอง',
-  playLottery: 'เล่นหวยจำลอง',
+  labHome: 'ห้องทดลองกลไกการพนัน',
+  slots: 'สล็อต',
+  lotteries: 'หวย',
+  promotions: 'โปรโมชัน',
+  bets: 'ประวัติการเล่น',
   slotLab: 'ห้องทดลองสล็อต',
   lotteryLab: 'ห้องทดลองหวย',
   behindSlot: 'เบื้องหลังเกมสล็อต',

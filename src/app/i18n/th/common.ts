@@ -1,5 +1,6 @@
 export const common = {
   brandName: 'MindsLot888',
+  labBrandName: 'MindsLot Lab',
   educationalNotice: 'แบบจำลองเพื่อการศึกษา ไม่มีการใช้เงินจริง',
   skipToContent: 'ข้ามไปยังเนื้อหาหลัก',
   languageOrder: 'TH / EN',

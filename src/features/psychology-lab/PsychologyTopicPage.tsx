@@ -25,7 +25,7 @@ export default function PsychologyTopicPage() {
           {msg('psychologyLab:thisTopicLinkIsNotRecognizedPlease')}
         </p>
         <Link
-          to="/psychology"
+          to="/lab/psychology"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-4 text-sm font-medium text-ms-text hover:border-ms-gold"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -46,7 +46,7 @@ export default function PsychologyTopicPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
-          to="/psychology"
+          to="/lab/psychology"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-3 text-sm font-medium text-ms-text hover:border-ms-gold"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -148,7 +148,7 @@ export default function PsychologyTopicPage() {
       >
         {prevTopic ? (
           <Link
-            to={`/psychology/${prevTopic.topicId}`}
+            to={`/lab/psychology/${prevTopic.topicId}`}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-4 py-2 text-sm font-medium text-ms-text hover:border-ms-gold"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -159,7 +159,7 @@ export default function PsychologyTopicPage() {
         )}
         {nextTopic && (
           <Link
-            to={`/psychology/${nextTopic.topicId}`}
+            to={`/lab/psychology/${nextTopic.topicId}`}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-4 py-2 text-sm font-medium text-ms-text hover:border-ms-gold"
           >
             <span>{nextTopic.title[lang]}</span>

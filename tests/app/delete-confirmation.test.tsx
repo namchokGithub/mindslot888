@@ -13,7 +13,7 @@ describe('Delete confirmation dialog (CONTEXT.md section 15)', () => {
 
   it('requires explicit confirmation naming what will be deleted before clearing history', async () => {
     useSettingsStore.getState().setLanguage('en');
-    const router = createMemoryRouter(appRoutes, { initialEntries: ['/settings'] });
+    const router = createMemoryRouter(appRoutes, { initialEntries: ['/lab/settings'] });
     render(
       <AppProviders>
         <RouterProvider router={router} />

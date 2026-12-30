@@ -1,6 +1,6 @@
 export const experimentHistory = {
   allKinds: 'ทุกประเภท',
-  singleTrials: 'ทดลองทีละรอบ',
+  batchRuns: 'ทดลองทีละรอบ',
   batchRun: 'ทดลองหลายรอบ',
   comparison: 'เปรียบเทียบระยะยาว',
   fairnessLab: 'ห้องตรวจความยุติธรรม',
@@ -44,8 +44,7 @@ export const experimentHistory = {
   noExperimentsMatchTheseFilters: 'ไม่พบการทดลองที่ตรงกับตัวกรอง',
   noSavedExperimentsYet: 'ยังไม่มีประวัติการทดลองที่บันทึกไว้',
   tryChangingTheKindOrModelFilter: 'ลองเปลี่ยนประเภทหรือโมเดลเกม หรือล้างตัวกรองเพื่อดูรายการทั้งหมด',
-  runAnExperimentInTheSimulationLab:
-    'เล่นเกมแล้วกดบันทึกผล หรือจำลองหลายรอบในห้องทดลองเพื่อดูรายงานและเปรียบเทียบที่นี่',
+  runAnExperimentInTheSimulationLab: 'จำลองหลายรอบในห้องทดลองเพื่อดูรายงานและเปรียบเทียบที่นี่',
   clearFilters: 'ล้างตัวกรอง',
   openSlotSimulationLab: 'ไปที่ห้องทดลองสล็อต',
   newExperimentTitle: 'ชื่อการทดลองใหม่',

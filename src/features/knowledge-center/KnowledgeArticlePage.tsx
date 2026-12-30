@@ -26,7 +26,7 @@ export default function KnowledgeArticlePage() {
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-1">
           <Link
-            to="/knowledge"
+            to="/lab/knowledge"
             className="btn-primary-gold inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
           >
             <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
@@ -51,7 +51,7 @@ export default function KnowledgeArticlePage() {
       {/* Back navigation */}
       <nav aria-label={msg('knowledgeCenter:breadcrumb')}>
         <Link
-          to="/knowledge"
+          to="/lab/knowledge"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-3.5 py-2 text-sm font-medium text-ms-text hover:border-ms-gold-highlight"
         >
           <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
@@ -242,7 +242,7 @@ export default function KnowledgeArticlePage() {
           {otherArticles.map((other) => (
             <Link
               key={other.slug}
-              to={`/knowledge/${other.slug}`}
+              to={`/lab/knowledge/${other.slug}`}
               className="inline-flex min-h-[44px] items-center rounded-lg border border-ms-border-control bg-ms-surface px-3.5 py-2 text-sm text-ms-text hover:border-ms-gold-highlight"
             >
               {lang === 'th' ? other.title.th : other.title.en}

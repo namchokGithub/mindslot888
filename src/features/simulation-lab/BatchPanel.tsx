@@ -81,7 +81,7 @@ export function BatchPanel({
 
         {lastSavedRecordId && !isBusy && (
           <Link
-            to={`/history/${lastSavedRecordId}`}
+            to={`/lab/history/${lastSavedRecordId}`}
             className="inline-flex min-h-[44px] items-center text-xs font-medium text-ms-gold underline-offset-4 hover:underline"
           >
             {msg('simulationLab:openSavedReport')}

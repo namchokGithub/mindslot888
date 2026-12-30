@@ -29,7 +29,7 @@ describe('Anti-addiction wording and Impact defaults (CONTEXT.md section 15)', (
   });
 
   it('renders default Financial Impact values matching CONTEXT.md section 11.8', async () => {
-    const router = createMemoryRouter(appRoutes, { initialEntries: ['/impact'] });
+    const router = createMemoryRouter(appRoutes, { initialEntries: ['/lab/impact'] });
     render(
       <AppProviders>
         <RouterProvider router={router} />

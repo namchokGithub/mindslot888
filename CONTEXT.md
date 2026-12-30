@@ -36,6 +36,8 @@ This file is the full specification for MindsLot888, a free web app that teaches
 
 **Direction.** Anti-gambling interactive lab. The core loop is **Experiment, Reveal, Understand**: the user runs an experiment, sees the mechanism behind the result, and reads what it means.
 
+**Two sites in one app.** The play site at `/` looks and behaves like a real online casino, including the mechanics that keep people playing. MindsLot Lab at `/lab` explains those mechanics and the numbers behind them. They have separate layouts, menus, and credits, and one link in each direction.
+
 **Problem.** Many players believe gambling can produce steady income. They cannot see the house edge, and verbal warnings alone may not change their minds.
 
 **Audience.** Active gamblers, people about to start, and their friends and family come first. The general public is second, and educators are third. Assume no knowledge of mathematics or programming, and assume a phone.
@@ -62,22 +64,30 @@ These rules override every other instruction in this file.
 
 ### Never build
 
-- Real money, deposits, withdrawals, payments, wallets, or exchangeable credits.
+- Real money, deposits, withdrawals, payments, or exchangeable credits. The play site has no deposit or withdraw button, not even a fake one.
 - Accounts, sign-in, a backend, a remote database, analytics, or tracking.
 - Links to gambling sites, affiliate content, or real operator and game names.
 - Betting strategies, outcome prediction, or advice on beating a game.
-- Daily rewards, streaks, leaderboards, loot boxes, bonuses, fake promotions, fake winners, or fake user counts.
+- A win, jackpot, or promotion that the app does not really pay in virtual credits.
 - Any mechanism that secretly changes outcomes, or that changes outcomes based on one user's behavior.
 
-### Anti-addiction interaction rules
+### Play site rules
 
-- Never play a celebration for any result. No confetti, coin showers, flashing, or win sounds. The app has no audio.
+The owner decided that the play site copies the keep-playing mechanics of real sites. It may use a check-in streak, cashback, free credits, VIP levels, a winners list, win celebrations, turbo, and autoplay. These limits still apply:
+
+- Keep the educational notice on screen on every page, above every dialog and win screen.
+- Label invented players and winners as simulated.
+- Say that credits are virtual wherever a promotion offers them.
+- Use the published odds of the selected scenario. Bonuses, balance, and behavior never change an outcome.
+- Show the RTP of every game on its card and on its page.
+- A win may show the payout in large text. Always show the net result under it. The play history shows net results.
+- Respect reduced motion. The app has no audio.
+
+### Lab rules
+
+- Never play a celebration for any result. No confetti, coin showers, or flashing.
 - Show every result as a net amount. If the player wagers 10 and receives 5, show "Net loss 5", never "Win 5".
-- Use the same animation length and intensity for wins and losses.
-- Do not build autoplay for single trials. One tap runs one trial.
-- Do not pulse, shake, or glow the trial button to invite another tap.
-- After every 20 single trials in one session, show an inline note with the net result and a link that continues in the Simulation Lab. The note must not block the page.
-- Keep the **Educational simulation** notice visible on every page.
+- Keep the educational notice visible on every page.
 - Do not present near misses as "almost won" outside the Psychology Lab lesson about them.
 
 ### Honesty rules
@@ -96,6 +106,7 @@ Use plain language. Do not blame, shame, frighten, or lecture. Offer help resour
 
 | Topic | Decision |
 | --- | --- |
+| Sites | A casino-style play site at `/` and MindsLot Lab at `/lab`, with separate layouts and menus |
 | Scope | All 13 feature areas. Game models: Slot and Lottery only. |
 | Later games | Dice, Roulette, Baccarat, Blackjack, Crash, Hi-Lo, Plinko. Show them as non-interactive "Coming later" cards. |
 | Hosting | GitHub Pages at `/mindslot888/` |
@@ -173,16 +184,16 @@ flowchart TD
 ```text
 src/
   app/            routes/, layouts/, providers/, i18n/ (setup, th/, en/)
-  features/       home/, play/, simulation-lab/, behind-the-game/, fairness-lab/,
+  features/       casino/, lab-home/, simulation-lab/, behind-the-game/, fairness-lab/,
                   long-term-simulation/, population-simulation/, financial-impact/,
                   psychology-lab/, knowledge-center/, experiment-history/,
                   experiment-report/, settings/
   engine/         core/, rng/, mathematics/, models/slot/, models/lottery/,
                   simulation/, statistics/, balance/, fairness/, index.ts
   rendering/      pixi/, scenes/, animations/
-  services/       simulation, experiment, report, share-link
+  services/       simulation, casino, experiment, report, share-link
   workers/        simulation.worker.ts, client.ts
-  stores/         settings, simulation
+  stores/         settings, simulation, casino
   storage/        database/, repositories/, migrations/
   shared/         components/ (ui/, charts/, Placeholder.tsx), hooks/, utils/,
                   types/, schemas/, constants/
@@ -210,6 +221,7 @@ Enforce these rules with ESLint `no-restricted-imports`, one override per folder
 | --- | --- |
 | Theme, language, reduced motion | `settings` store, saved to `localStorage` |
 | Active run, progress, current summary | `simulation` store, not persisted |
+| Play site balance, bonuses, totals, last 100 rounds | `casino` store, saved to `localStorage` |
 | Form fields, open dialogs, tabs | React component state |
 | Experiments, saved setups | IndexedDB through repositories |
 
@@ -600,37 +612,42 @@ All routes sit below `/mindslot888/`. Every page is lazy-loaded, has a page titl
 
 | Route | Page |
 | --- | --- |
-| `/` | Home |
-| `/lab` | Game lobby |
-| `/play/:modelId` | Play one round at a time, for `slot` or `lottery`. `/play` redirects to `/play/slot` |
-| `/lab/:modelId` | Simulation Lab for `slot` or `lottery`, batch runs only |
-| `/behind/:modelId` | Behind the Game |
-| `/fairness` | Fairness Lab |
-| `/long-term` | Long-term simulation |
-| `/population` | Population simulation |
-| `/impact` | Financial and time impact |
-| `/psychology`, `/psychology/:topicId` | Psychology Lab |
-| `/knowledge`, `/knowledge/:slug` | Knowledge Center |
-| `/history`, `/history/:id` | Experiment history and report |
-| `/settings` | Settings and data management |
+| `/` | Play site home |
+| `/slot`, `/lottery` | Games of one category |
+| `/slot/:gameId`, `/lottery/:gameId` | Game page |
+| `/promotions` | Check-in, cashback, and VIP level |
+| `/bets` | Play history |
+| `/lab` | Lab home |
+| `/lab/:modelId` | Simulation Lab for `slot` or `lottery` |
+| `/lab/behind/:modelId` | Behind the Game |
+| `/lab/fairness` | Fairness Lab |
+| `/lab/long-term` | Long-term simulation |
+| `/lab/population` | Population simulation |
+| `/lab/impact` | Financial and time impact |
+| `/lab/psychology`, `/lab/psychology/:topicId` | Psychology Lab |
+| `/lab/knowledge`, `/lab/knowledge/:slug` | Knowledge Center |
+| `/lab/history`, `/lab/history/:id` | Experiment history and report |
+| `/lab/settings` | Settings and data management |
 | `*` | Not found, with a link home |
 
-### 11.1 Home
+### 11.1 Play site
 
-Show these blocks in order:
+One balance covers every game. A new player starts with 1,000 credits. The wager can change at any time without a reset.
 
-1. Header with the wordmark, language switch, and theme switch.
-2. Educational simulation notice.
-3. Hero carousel with three slides: "Try it without real money", "See the odds behind the game", "What does it cost in a year?". Each slide links to a feature. It advances every 8 seconds, has previous, next, and pause controls, and stops after any interaction. It never advances when motion is reduced.
-4. Category row: Slot, Lottery, Fairness, Psychology, Impact, Knowledge.
-5. Featured simulations and a game cover grid, including "Coming later" cards.
-6. Three educational highlights taken from section 8.
-7. Latest experiment summary, or an empty state with a button that starts the default Slot experiment.
-8. Help resources and project information.
+- **Layout.** Notice, header with the wordmark, menu, balance, and language switch, and a bottom navigation below 1024 px: Home, Slots, Lottery, Promotions, My bets. The footer explains the simulation and links to the lab. The play site is always dark.
+- **Home.** Banner carousel (5 seconds, with a pause button), categories, game covers, simulated winners, and "Coming soon" covers. The check-in dialog opens once per browser session while a reward is ready.
+- **Games.** Six invented games in `features/casino/catalog.ts`. Each one is a published scenario from section 8: Golden Reels (`slot-standard`), Crown Vault (`slot-high-volatility`), Cherry Lane (`slot-low-volatility`), Night Bells (`slot-low-return`), Quick Draw (`lottery-standard`), and VIP Draw (`lottery-higher-payout`).
+- **Slot page.** Scene, balance, wager steps from 1 to 1,000, spin, turbo, maximum wager, autoplay of 10 to 100 rounds with a stop button, and the pay table.
+- **Lottery page.** Bet type with its payout, number field, lucky pick, wager steps, and the possible prize on the bet button.
+- **Rounds.** `useRound` takes the result from a trial session and pays it before the animation starts. The payout stays hidden in the balance until the animation ends. A change of game, bet, or wager starts a session with a new random seed.
+- **Big win.** A payout of at least 10 wagers opens a full-screen celebration for 4 seconds. From 50 wagers, it uses the larger title.
+- **Winners.** Invented players. Their amounts follow the pay tables and the wager steps.
+- **Promotions.** The 7-day check-in pays 100, 150, 200, 300, 400, 500, and 1,000 credits, and a missed day starts it again. Cashback pays 5% of the net loss since the last claim. A balance below 10 credits offers 500 free credits. VIP levels depend on the total wagered and give no reward.
+- **Reset.** **Reset all data** in the lab settings also resets the play site.
 
-### 11.2 Game lobby
+### 11.2 Lab home
 
-Show game cards with a cover placeholder, name, a one-line mechanic, and default RTP and house edge. Add a category filter (All, Slot, Lottery, Coming later). Each available card has three actions: **Play**, **Open Lab**, and **Behind the Game**.
+Show these blocks in order: hero carousel with three slides, category row, featured simulations and "Coming later" cards, three educational highlights from section 8, the latest experiment or an empty state, and help resources with project information. The carousel advances every 8 seconds, stops after any interaction, and never advances when motion is reduced.
 
 ### 11.3 Simulation Lab
 
@@ -640,18 +657,6 @@ Show game cards with a cover placeholder, name, a one-line mechanic, and default
 - **Reveal.** Under the results, show a Behind the Game panel that compares the expected net (`-totalWagered * houseEdge`) with the actual net, and links to the full page.
 
 On desktop, put the simulation and the analysis side by side.
-
-### Play page
-
-`/play/:modelId` is separate from the lab. It shares the engine, the odds, and the scenes with it.
-
-- A large PixiJS scene, the virtual balance, a **Play 1 round** button, a **Skip animation** control, the latest net result, and a list of the last 50 results.
-- The player sets only the wager, and the bet type and pick for the lottery. The game always starts with 1,000 credits, uses the standard scenario, and stops after 1,000 rounds or when the balance cannot cover the next wager.
-- Always show the exact RTP and house edge beside the scene, with links to Behind the Game and to the lab.
-- **New game**, or any change to the setup, resets the balance and takes a new random seed. The same seed would repeat results that the player has already seen.
-- **Continue in the lab** opens `/lab/:modelId#c=...` with the same setup and seed. A trial session keeps one generator, so round `n` equals trial `n` of that batch.
-- **Save** stores the session as one `single` record. In the saved configuration, `trials` is the number of rounds that ran. Build both timelines from that number when saving, so that a re-run gives the same summary.
-- The rules in section 2 apply in full: no autoplay, no celebration, net results only, and a note after every 20 rounds.
 
 ### 11.4 Behind the Game
 
@@ -750,7 +755,7 @@ Do not add a reference that you have not opened. Topics without a verified sourc
 
 - List saved experiments with filters for kind and model. Allow rename, delete, a user note, and re-run with the same seed.
 - A report shows the configuration, seed, versions, statistics, charts, assumptions, and limitations.
-- Share links put the configuration in the URL fragment: `/lab/slot#c=<base64url JSON>`. A browser does not send the fragment to the server. Do not include results, titles, notes, or history. Fairness configurations use `/fairness#c=` in the same way. Comparison and population records have no share link.
+- Share links put the configuration in the URL fragment: `/lab/slot#c=<base64url JSON>`. A browser does not send the fragment to the server. Do not include results, titles, notes, or history. Fairness configurations use `/lab/fairness#c=` in the same way. Comparison and population records have no share link.
 - When a shared link opens, validate it, show the configuration for review, and wait for the user to run it.
 - If a record has a different engine version, warn that a re-run may differ.
 
@@ -760,19 +765,21 @@ Language, theme, motion (System, Reduced, Full), clear history, and reset all da
 
 ## 12. Visual design
 
-The style is casino-inspired: familiar to the audience, but calm and transparent. It must never look like a site where a person can deposit money.
+The play site looks like a real casino site. The lab uses the same palette, but it is calm and analytical. Neither site offers a way to deposit money.
 
 ### What to take from the reference images
 
 The references are screenshots of real casino sites and lobbies. Use them for layout only.
 
+The "Take" column applies to both sites. The play site also uses "Hot" badges, a winners list, and promotions.
+
 | Take | Leave out |
 | --- | --- |
 | Near-black pages with burgundy panels and thin gold borders | Real names, logos, game titles, and artwork |
-| Compact mobile header, then a wide banner with dot indicators | Register, login, deposit, bonus, referral, and promotion elements |
+| Compact mobile header, then a wide banner with dot indicators | Register, login, deposit, withdraw, and referral elements |
 | A row of icon tiles for categories | People used as decoration, and any sexualized imagery |
-| Dense grid of portrait game covers, 3:4, with rounded corners | "Hot" badges, winner tickers, commission tables, and jackpot counters |
-| Fixed bottom navigation with the active item in a lit gold frame | Floating chat bubbles, QR codes, and pop-up banners |
+| Dense grid of portrait game covers, 3:4, with rounded corners | Commission tables and jackpot counters |
+| Fixed bottom navigation with the active item in a lit gold frame | Floating chat bubbles, and QR codes |
 | Desktop sidebar with an outlined active item beside a cover gallery | Countdown timers and urgency messages |
 | Gold gradient primary buttons with dark text | Flashing or competing neon colors |
 
@@ -805,13 +812,15 @@ Define these as CSS variables, and map them to the shadcn/ui tokens and Tailwind
 
 ### Layout
 
+This table describes the lab. Section 11.1 describes the play site.
+
 | Width | Layout |
 | --- | --- |
 | Below 768 px | Header, notice, content, and fixed bottom navigation. Covers in 2 columns, 3 from 480 px, and 4 from 640 px. Categories scroll horizontally. |
 | 768 to 1023 px | The same navigation with covers in 4 columns |
 | 1024 px and above | A 240 px sidebar and no bottom navigation. Covers in 4 to 6 columns. Simulation and analysis side by side. |
 
-The bottom navigation has five items: Home (หน้าแรก), Lab (ทดลอง), Fairness (ความยุติธรรม), History (ประวัติ), and More (เพิ่มเติม). **More** opens a sheet with all other pages. The sidebar lists every page. Respect safe-area insets, and support a 320 px width without horizontal page scrolling.
+The bottom navigation has five items: Lab home (หน้าแรก Lab), Lab (ทดลอง), Fairness (ความยุติธรรม), History (ประวัติ), and More (เพิ่มเติม). **More** opens a sheet with all other pages. The sidebar lists every page. Respect safe-area insets, and support a 320 px width without horizontal page scrolling.
 
 ### Solid-color placeholders
 
@@ -829,6 +838,15 @@ Do not create, generate, download, or copy any image. All artwork is a flat, sin
 | `hero-try` | `#380E20` | `#FFF4DC` | 16:9 mobile, 3:1 desktop |
 | `hero-odds` | `#3E2A5C` | `#FFF4DC` | 16:9 mobile, 3:1 desktop |
 | `hero-cost` | `#1F4E5F` | `#FFF4DC` | 16:9 mobile, 3:1 desktop |
+| `banner-welcome` | `#5A1230` | `#FFF4DC` | 4:3 mobile, 3:1 desktop |
+| `banner-check-in` | `#3E2A5C` | `#FFF4DC` | 4:3 mobile, 3:1 desktop |
+| `banner-cashback` | `#1F4E5F` | `#FFF4DC` | 4:3 mobile, 3:1 desktop |
+| `cover-golden-reels` | `#B8862B` | `#0C0A08` | 3:4 |
+| `cover-crown-vault` | `#5B2A86` | `#FFF4DC` | 3:4 |
+| `cover-cherry-lane` | `#A13D5B` | `#FFF4DC` | 3:4 |
+| `cover-night-bells` | `#23406B` | `#FFF4DC` | 3:4 |
+| `cover-quick-draw` | `#1F6B4A` | `#FFF4DC` | 3:4 |
+| `cover-vip-draw` | `#8C1C2B` | `#FFF4DC` | 3:4 |
 | `cover-slot` | `#8C1C2B` | `#FFF4DC` | 3:4 |
 | `cover-lottery` | `#2F5D8C` | `#FFF4DC` | 3:4 |
 | `cover-coming-later` | `#49351C` | `#FFF4DC` | 3:4 |
@@ -847,10 +865,10 @@ Label each symbol with its name, so that a player can read the result without re
 
 ### Motion
 
-- Slot reels scroll and stop from left to right within 1.2 seconds in total. Lottery digits appear one at a time within 1.2 seconds. The timing is the same for every outcome.
+- Slot reels scroll and stop from left to right within 1.2 seconds in total. Lottery digits appear one at a time within 1.2 seconds. The timing is the same for every outcome, with one exception: on the play site, the last slot reel stops after 2.6 seconds when the first two symbols match. The result is already final.
 - Show the balance, the result text, and the live announcement only after the animation ends, so that they do not reveal the result early.
 - GSAP controls the Pixi scenes. Motion controls page and panel transitions of at most 200 ms. ECharts controls chart transitions.
-- **Skip animation** shows the final state at once.
+- **Turbo** on the play site shows the final state at once.
 - When motion is reduced, show final states without movement. Follow `prefers-reduced-motion` unless the user overrides it.
 - Stop the Pixi ticker when the scene is idle, off screen, or in a hidden tab. Destroy the application when it unmounts.
 
@@ -918,9 +936,9 @@ Use `vite-plugin-pwa` with `registerType: 'prompt'`. Set `workbox.globPatterns` 
 ### GitHub Pages
 
 - Set Vite's `base` to `/mindslot888/`, with an override through the `BASE_PATH` environment variable. Give React Router the same basename from `import.meta.env.BASE_URL`.
-- GitHub Pages answers an unknown path with status 404, even when `404.html` loads the app. Link previews in chat apps may then fail. After `vite build`, run `scripts/create-route-pages.ts` to write `dist/<route>/index.html` for every known route, including each `modelId`, `topicId`, and article `slug`.
+- GitHub Pages answers an unknown path with status 404, even when `404.html` loads the app. Link previews in chat apps may then fail. After `vite build`, run `scripts/create-route-pages.ts` to write `dist/<route>/index.html` for every known route, including each `gameId`, `modelId`, `topicId`, and article `slug`.
 - Each route page is a copy of `dist/index.html` with its own Thai `<title>`, `description`, `og:title`, `og:description`, `og:type`, and `og:url`. Read the text from the same source as the page titles. Build `og:url` from the `SITE_URL` environment variable, with the default `https://namchokgithub.github.io/mindslot888`. Do not add `og:image` until artwork exists.
-- Also copy `dist/index.html` to `dist/404.html`. It handles `/history/:id` and unknown paths.
+- Also copy `dist/index.html` to `dist/404.html`. It handles `/lab/history/:id` and unknown paths.
 - Create `.github/workflows/ci.yml` to run install, lint, type check, tests, and build on pull requests and on `main`.
 - Create `.github/workflows/deploy.yml` with the official Pages actions, triggered by hand with `workflow_dispatch`. The repository owner decides when to deploy and must enable Pages in the repository settings.
 - Cloudflare as a CDN needs a custom domain. Leave it for later and mention it in `README.md`.
@@ -971,11 +989,11 @@ Check these items in a real browser against the production build (`pnpm build`, 
 - [x] The network log shows no request to another origin, and there are no CSP violations.
 - [x] Reduced motion removes movement. Keyboard-only use can complete an experiment.
 - [x] `src/`, `public/`, and `dist/` contain no image files except the solid-color SVG icon.
-- [x] A search of the source and the UI finds no real operator name, deposit, bonus, or login element. The fictional teaching example in the advertising lesson is the only exception.
+- [x] A search of the source and the UI finds no real operator name, deposit, withdraw, or login element. The fictional teaching example in the advertising lesson is the only exception.
 
 ### Status on 2026-12-30
 
-All three phases are built. All items passed locally on this date against the production build.
+All three phases are built. All items passed locally on this date against the production build, before the app was split into the play site and the lab. After the split, these checks passed again: lint, type check, tests, build, the main routes at 320 px in both languages, eight main pages at 390, 768, and 1440 px in Thai, and a slot round played offline. The lab experiments, the light theme, and full keyboard-only use were not checked again.
 
 ### Open items
 
@@ -998,6 +1016,7 @@ Differences from this specification:
 | Hosting | The stack document says GitHub Pages. The architecture document says Cloudflare Pages. | GitHub Pages. The owner confirmed this. |
 | Scope | Priorities are defined but not assigned to features | All 13 areas with two games. The owner confirmed this. |
 | Dice and Roulette | An MVP research priority in one document and future work in two | Later work |
+| Play site | The vision and scope documents exclude bonuses, streaks, and celebrations | The play site copies them from real sites with virtual credits and a permanent notice. The owner decided this. |
 | Themes | Light and dark are required, but only a dark palette exists | A derived light palette. The owner confirmed this. |
 | Translations | `public/locales/` | `src/app/i18n/`, so that missing keys fail the build and the text works offline |
 | Folders | No folder for the home page, Psychology Lab, population simulation, or reports | Added in section 5 |

@@ -14,7 +14,7 @@ Shared instructions for AI coding agents working in this repository, regardless 
 - **Project:** MindsLot888
 - **Description:** A free, local-first educational web app that shows how online gambling works through experiments with virtual credits. It is not a gambling platform and never handles real money.
 - **Status:** Implemented across all three build phases (foundation and pure engine, simulation and analysis labs, psychology/knowledge/history/settings, PWA offline support, CSP, and GitHub Pages build/deploy). Not deployed yet. `CONTEXT.md` section 17 lists the open items.
-- **Core Features:** Play pages and Simulation Lab (Slot and Lottery), Behind the Game, Fairness Lab, long-term and population simulation, financial and time impact, Psychology Lab, Knowledge Center, reports and sharing, and local data management.
+- **Core Features:** Casino-style play site at `/` (Slot and Lottery), and MindsLot Lab at `/lab` with the Simulation Lab, Behind the Game, Fairness Lab, long-term and population simulation, financial and time impact, Psychology Lab, Knowledge Center, reports and sharing, and local data management.
 - **Requirements:** `CONTEXT.md` is the build specification. `docs/documents/` holds the source documents. If they disagree, follow `CONTEXT.md`.
 - **Plan:** `CONTEXT.md` section 16 (three build phases) and section 17 (final acceptance). `BUILD_PROMPTS.md` holds the prompt for each phase.
 
@@ -99,8 +99,9 @@ mindslot888/
 
 `CONTEXT.md` sections 2, 5, and 7 hold the full rules. These matter most:
 
-- Never add real money, accounts, deposits, gambling links, betting strategies, streaks, bonuses, or win celebrations.
-- Always show results as net amounts. A partial return is a loss.
+- Never add real money, accounts, deposit or withdraw buttons, gambling links, or betting strategies.
+- The play site (`/`) may use bonuses, streaks, simulated winners, celebrations, and autoplay, because the owner decided that it copies real sites. The lab (`/lab`) never uses them. Keep the educational notice on screen on both.
+- In the lab, always show results as net amounts. On the play site, show the net result under the payout. A partial return is a loss.
 - Never change outcomes secretly or based on user behavior. Unfair scenarios exist only in the Fairness Lab, are labelled hypothetical, and are revealed after the run.
 - Keep `engine/` free of React, PixiJS, Zustand, Dexie, and browser APIs. Other folders import it only through `engine/index.ts`.
 - Calculate the outcome before any animation starts. Rendering never affects a result.

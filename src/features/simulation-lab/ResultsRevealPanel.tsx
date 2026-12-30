@@ -218,7 +218,7 @@ export function ResultsRevealPanel({
 
         <div>
           <Link
-            to={`/behind/${modelId}`}
+            to={`/lab/behind/${modelId}`}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-gold-highlight px-4 text-sm font-medium text-ms-gold-highlight transition-colors hover:bg-black/20"
           >
             <span>{msg('simulationLab:exploreFullBehindTheGame')}</span>

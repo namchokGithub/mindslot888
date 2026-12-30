@@ -3,8 +3,8 @@ import type { TranslationResources } from '../th';
 export const home: TranslationResources['home'] = {
   tryItWithoutRealMoney: 'Try it without real money',
   runSingleOrLargeBatchSlotAnd:
-    'Run single or large-batch slot and lottery experiments with virtual credits to observe outcomes firsthand.',
-  playSlot: 'Play the Slot',
+    'Run large batches of slot and lottery experiments with virtual credits to observe outcomes firsthand.',
+  openSlotLab: 'Open Slot Lab',
   tryWithoutRealMoney: 'Try without real money',
   seeTheOddsBehindTheGame: 'See the odds behind the game',
   inspectReelWeightsPayTablesTheoreticalRtp:
@@ -16,7 +16,7 @@ export const home: TranslationResources['home'] = {
     'Estimate annual turnover, expected net loss, and time spent using your own assumptions.',
   openImpactCalculator: 'Open Impact Calculator',
   annualFinancialAndTimeImpact: 'Annual financial and time impact',
-  singleTrials: 'Single trials',
+  batchRuns: 'Batch runs',
   batchSimulation: 'Batch simulation',
   longTermComparison: 'Long-term comparison',
   trials: '{{trials}} trials',

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { titles } from '../src/app/i18n/th/titles.ts';
+import { GAME_CATALOG, gamePath } from '../src/features/casino/catalog.ts';
 import { KNOWLEDGE_ARTICLES } from '../src/features/knowledge-center/content.ts';
 import { PSYCHOLOGY_TOPICS } from '../src/features/psychology-lab/topics.ts';
 import { formatPageTitle } from '../src/shared/utils/page-title.ts';
@@ -24,19 +25,34 @@ const ROUTES: RouteMeta[] = [
       'เว็บแอปเพื่อการศึกษาที่ช่วยทำความเข้าใจกลไกการพนันออนไลน์ผ่านการทดลองด้วยเครดิตจำลอง ไม่มีการใช้เงินจริง',
   },
   {
-    route: 'lab',
-    title: titles.lobby,
-    description: 'เลือกเกมจำลองสล็อตหรือหวยเพื่อทดลองกลไกความน่าจะเป็นและดูเบื้องหลังคณิตศาสตร์',
+    route: 'slot',
+    title: titles.slots,
+    description: 'รวมสล็อตจำลองเพื่อการศึกษา เล่นด้วยเครดิตจำลอง ไม่มีการใช้เงินจริง',
   },
-  ...['play', 'play/slot'].map((route) => ({
-    route,
-    title: titles.playSlot,
-    description: 'เล่นสล็อตจำลองทีละรอบด้วยเครดิตจำลอง พร้อมดูผลสุทธิ RTP และความได้เปรียบของเจ้ามือ',
+  {
+    route: 'lottery',
+    title: titles.lotteries,
+    description: 'รวมหวยจำลองเพื่อการศึกษา เล่นด้วยเครดิตจำลอง ไม่มีการใช้เงินจริง',
+  },
+  ...GAME_CATALOG.map((game) => ({
+    route: gamePath(game).slice(1),
+    title: game.name.th,
+    description: 'เกมจำลองเพื่อการศึกษา เล่นด้วยเครดิตจำลอง ไม่มีการใช้เงินจริง',
   })),
   {
-    route: 'play/lottery',
-    title: titles.playLottery,
-    description: 'เล่นหวยจำลองทีละงวดด้วยเครดิตจำลอง เลือกประเภทและเลขเอง พร้อมดูผลสุทธิและ RTP',
+    route: 'promotions',
+    title: titles.promotions,
+    description: 'โปรโมชันจำลองที่แจกเครดิตจำลอง ไม่มีการใช้เงินจริง',
+  },
+  {
+    route: 'bets',
+    title: titles.bets,
+    description: 'ประวัติการเล่นด้วยเครดิตจำลองในอุปกรณ์นี้',
+  },
+  {
+    route: 'lab',
+    title: titles.labHome,
+    description: 'รวมเครื่องมือจำลองและวิเคราะห์ที่อธิบายว่าเกมพนันทำงานอย่างไร',
   },
   {
     route: 'lab/slot',
@@ -49,62 +65,62 @@ const ROUTES: RouteMeta[] = [
     description: 'จำลองแทงหวยครั้งละหลายงวด ทั้ง 2 ตัว 3 ตัวตรง 3 ตัวโต๊ด และเลขวิ่ง พร้อมกราฟและผลสุทธิ',
   },
   {
-    route: 'behind/slot',
+    route: 'lab/behind/slot',
     title: titles.behindSlot,
     description: 'ดูการทำงานของ RNG ตารางจ่ายรางวัล ความน่าจะเป็น RTP และความผันผวนของเกมสล็อต',
   },
   {
-    route: 'behind/lottery',
+    route: 'lab/behind/lottery',
     title: titles.behindLottery,
     description: 'ดูความน่าจะเป็น ค่าคาดหมาย และความได้เปรียบของเจ้ามือในการแทงหวยแต่ละประเภท',
   },
   {
-    route: 'fairness',
+    route: 'lab/fairness',
     title: titles.fairness,
     description: 'เปรียบเทียบสถานการณ์สมมติระหว่างเกมยุติธรรมและเกมที่ถูกปรับอัตราต่อรองด้วยสถิติ',
   },
   {
-    route: 'long-term',
+    route: 'lab/long-term',
     title: titles.longTerm,
     description: 'ดูการลู่เข้าของ RTP ตั้งแต่ 100 ถึง 1,000,000 รอบและแนวโน้มขาดทุนสะสมในระยะยาว',
   },
   {
-    route: 'population',
+    route: 'lab/population',
     title: titles.population,
     description: 'จำลองผู้เล่น 100 ถึง 10,000 คน เพื่อเห็นสัดส่วนคนหมดทุนและกำไรรวมของเจ้ามือ',
   },
   {
-    route: 'impact',
+    route: 'lab/impact',
     title: titles.impact,
     description: 'ประมาณการยอดหมุนเวียน ขาดทุนคาดหมาย และเวลาที่ใช้ต่อปีเทียบกับทางเลือกอื่น',
   },
   {
-    route: 'psychology',
+    route: 'lab/psychology',
     title: titles.psychology,
     description: 'เรียนรู้ 9 กลไกทางจิตวิทยาที่ทำให้คนเข้าใจผิดเกี่ยวกับการพนันผ่านตัวอย่างโต้ตอบ',
   },
   ...PSYCHOLOGY_TOPICS.map((topic) => ({
-    route: `psychology/${topic.topicId}`,
+    route: `lab/psychology/${topic.topicId}`,
     title: topic.title.th,
     description: topic.summary.th,
   })),
   {
-    route: 'knowledge',
+    route: 'lab/knowledge',
     title: titles.knowledge,
     description: 'พจนานุกรมคำศัพท์ บทความ ความเข้าใจผิดที่พบบ่อย เอกสารอ้างอิง และช่องทางขอความช่วยเหลือ',
   },
   ...KNOWLEDGE_ARTICLES.map((article) => ({
-    route: `knowledge/${article.slug}`,
+    route: `lab/knowledge/${article.slug}`,
     title: article.title.th,
     description: article.summary.th,
   })),
   {
-    route: 'history',
+    route: 'lab/history',
     title: titles.history,
     description: 'ดูรายการทดลองที่บันทึกไว้ในอุปกรณ์นี้ กรอง เปลี่ยนชื่อ หรือเปิดรายงานย้อนหลัง',
   },
   {
-    route: 'settings',
+    route: 'lab/settings',
     title: titles.settings,
     description: 'ปรับภาษา ธีม การเคลื่อนไหว ตรวจสอบพื้นที่จัดเก็บ และล้างข้อมูลในอุปกรณ์นี้',
   },

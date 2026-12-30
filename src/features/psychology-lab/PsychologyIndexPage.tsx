@@ -34,7 +34,7 @@ export default function PsychologyIndexPage() {
         {PSYCHOLOGY_TOPICS.map((topic) => (
           <Link
             key={topic.topicId}
-            to={`/psychology/${topic.topicId}`}
+            to={`/lab/psychology/${topic.topicId}`}
             className="group flex min-h-[44px] flex-col overflow-hidden rounded-xl border border-ms-border bg-ms-surface transition-colors hover:border-ms-gold"
           >
             <div className="p-3 pb-0">

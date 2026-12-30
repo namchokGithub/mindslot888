@@ -4,14 +4,17 @@ MindsLot888 is a free, local-first educational web application that explains how
 
 ## Features
 
-- **Simulation Lab (`/lab/slot`, `/lab/lottery`)**: Single-trial experiments with PixiJS scenes and batch simulations up to 1,000,000 trials in a Web Worker.
-- **Behind the Game (`/behind/slot`, `/behind/lottery`)**: Interactive RNG repeatability demo, exact outcome probabilities, pay tables, expected value, house edge, and volatility comparisons.
-- **Fairness Lab (`/fairness`)**: Hypothetical fair and unfair scenarios tested with chi-squared goodness-of-fit, RTP z-tests, and payout audits.
-- **Long-Term & Population Simulation (`/long-term`, `/population`)**: RTP convergence on a logarithmic axis, bankroll depletion, and multi-player distributions up to 10,000 virtual players.
-- **Financial & Time Impact (`/impact`)**: Turnover, expected net loss, time comparisons, and alternative-use estimates.
-- **Psychology Lab (`/psychology`)**: Nine interactive demonstrations of gambling psychology concepts.
-- **Knowledge Center (`/knowledge`)**: Glossary, concept articles, common misconceptions, verified references, and support resources (Thailand Mental Health Hotline 1323).
-- **Local History, Reports, Sharing & Settings (`/history`, `/settings`)**: Saved locally in IndexedDB with URL-fragment configuration sharing and offline PWA support.
+The app has two sites. The play site at `/` copies the look and the keep-playing mechanics of an online casino, with virtual credits and a permanent notice. MindsLot Lab at `/lab` explains how those mechanics and odds work.
+
+- **Play site (`/`, `/slot`, `/lottery`, `/promotions`, `/bets`)**: Six invented slot and lottery games with PixiJS scenes, one shared balance, check-in rewards, cashback, VIP levels, and play history.
+- **Simulation Lab (`/lab/slot`, `/lab/lottery`)**: Batch simulations up to 1,000,000 trials in a Web Worker.
+- **Behind the Game (`/lab/behind/slot`, `/lab/behind/lottery`)**: Interactive RNG repeatability demo, exact outcome probabilities, pay tables, expected value, house edge, and volatility comparisons.
+- **Fairness Lab (`/lab/fairness`)**: Hypothetical fair and unfair scenarios tested with chi-squared goodness-of-fit, RTP z-tests, and payout audits.
+- **Long-Term & Population Simulation (`/lab/long-term`, `/lab/population`)**: RTP convergence on a logarithmic axis, bankroll depletion, and multi-player distributions up to 10,000 virtual players.
+- **Financial & Time Impact (`/lab/impact`)**: Turnover, expected net loss, time comparisons, and alternative-use estimates.
+- **Psychology Lab (`/lab/psychology`)**: Nine interactive demonstrations of gambling psychology concepts.
+- **Knowledge Center (`/lab/knowledge`)**: Glossary, concept articles, common misconceptions, verified references, and support resources (Thailand Mental Health Hotline 1323).
+- **Local History, Reports, Sharing & Settings (`/lab/history`, `/lab/settings`)**: Saved locally in IndexedDB with URL-fragment configuration sharing and offline PWA support.
 
 ## Requirements
 

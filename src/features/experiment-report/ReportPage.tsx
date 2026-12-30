@@ -195,7 +195,7 @@ export default function ReportPage() {
       setShowDeleteDialog(false);
       return;
     }
-    navigate('/history');
+    navigate('/lab/history');
   }
 
   if (loading) {
@@ -227,7 +227,7 @@ export default function ReportPage() {
                 : msg('experimentReport:theRequestedExperimentCouldNotBeFound')}
           </p>
           <Link
-            to="/history"
+            to="/lab/history"
             className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 text-sm font-semibold"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -246,7 +246,7 @@ export default function ReportPage() {
       {/* Top navigation & actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          to="/history"
+          to="/lab/history"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-3.5 text-xs font-medium text-ms-text hover:border-ms-gold"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />

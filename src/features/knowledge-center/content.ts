@@ -237,14 +237,14 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
     showHelpBox: false,
     relatedLabs: [
       {
-        to: '/behind/slot',
+        to: '/lab/behind/slot',
         labelTh: 'ดูเบื้องหลังเกมสล็อต',
         labelEn: 'Inspect Behind the Game (Slot)',
         descriptionTh: 'ดูการคำนวณ RTP จากตารางจ่ายรางวัลจริงของแบบจำลอง',
         descriptionEn: 'See how RTP is summed directly from the model pay table',
       },
       {
-        to: '/long-term',
+        to: '/lab/long-term',
         labelTh: 'จำลองระยะยาว',
         labelEn: 'Long-term simulation',
         descriptionTh: 'เปรียบเทียบ 100 ถึง 1,000,000 รอบ เพื่อดู RTP ที่ลู่เข้าหาค่าทฤษฎี',
@@ -318,14 +318,14 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
     showHelpBox: false,
     relatedLabs: [
       {
-        to: '/population',
+        to: '/lab/population',
         labelTh: 'จำลองประชากรผู้เล่น',
         labelEn: 'Population simulation',
         descriptionTh: 'ดูผลลัพธ์ของผู้เล่น 100 ถึง 10,000 คนพร้อมกัน และกำไรรวมของเจ้ามือ',
         descriptionEn: 'See 100 to 10,000 players at once alongside total house profit',
       },
       {
-        to: '/impact',
+        to: '/lab/impact',
         labelTh: 'ผลกระทบด้านเงินและเวลา',
         labelEn: 'Financial and time impact',
         descriptionTh: 'ประเมินยอดหมุนเวียนและค่าคาดหมายของการขาดทุนในระยะรายเดือนและรายปี',
@@ -395,14 +395,14 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
     showHelpBox: false,
     relatedLabs: [
       {
-        to: '/play/slot',
-        labelTh: 'เล่นสล็อตจำลอง',
-        labelEn: 'Play the Slot',
-        descriptionTh: 'เล่นช่วงสั้น ๆ แล้วจำลองต่อในห้องทดลองด้วย seed เดียวกัน',
-        descriptionEn: 'Play a short session, then continue in the lab with the same seed',
+        to: '/lab/slot',
+        labelTh: 'ห้องทดลองสล็อต',
+        labelEn: 'Slot Simulation Lab',
+        descriptionTh: 'จำลอง 100 รอบ แล้วเทียบกับ 1,000,000 รอบด้วย seed เดียวกัน',
+        descriptionEn: 'Simulate 100 trials, then compare them with 1,000,000 trials from the same seed',
       },
       {
-        to: '/population',
+        to: '/lab/population',
         labelTh: 'จำลองประชากรผู้เล่น',
         labelEn: 'Population simulation',
         descriptionTh: 'ดูสัดส่วนคนที่จบด้วยกำไรและคนที่ขาดทุนในกลุ่มผู้เล่นจำลอง',
@@ -486,14 +486,14 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
     showHelpBox: false,
     relatedLabs: [
       {
-        to: '/behind/slot',
+        to: '/lab/behind/slot',
         labelTh: 'ตารางจ่ายรางวัลสล็อต',
         labelEn: 'Slot pay table breakdown',
         descriptionTh: 'สำรวจความน่าจะเป็นและส่วนแบ่ง RTP ของแต่ละสัญลักษณ์',
         descriptionEn: 'Explore each symbol’s probability and RTP contribution',
       },
       {
-        to: '/behind/lottery',
+        to: '/lab/behind/lottery',
         labelTh: 'ตารางจ่ายรางวัลหวยจำลอง',
         labelEn: 'Lottery pay table breakdown',
         descriptionTh: 'เปรียบเทียบอัตราจ่ายและ RTP ของแต่ละรูปแบบการแทง',
@@ -563,14 +563,14 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
     showHelpBox: false,
     relatedLabs: [
       {
-        to: '/fairness',
+        to: '/lab/fairness',
         labelTh: 'ห้องทดลองความยุติธรรม',
         labelEn: 'Fairness Lab',
         descriptionTh: 'เปรียบเทียบสถานการณ์สมมติระหว่างเกมตรงตามกติกากับเกมที่ถูกปรับเปลี่ยน',
         descriptionEn: 'Compare a fair control against hypothetical altered scenarios',
       },
       {
-        to: '/behind/slot',
+        to: '/lab/behind/slot',
         labelTh: 'ดูการทำงานของ RNG',
         labelEn: 'See how RNG works',
         descriptionTh: 'ทดสอบการสุ่มด้วยเมล็ดสุ่ม (seed) ที่ทำซ้ำได้',
@@ -676,7 +676,7 @@ export const KNOWLEDGE_ARTICLES: readonly KnowledgeArticle[] = [
     showHelpBox: true,
     relatedLabs: [
       {
-        to: '/impact',
+        to: '/lab/impact',
         labelTh: 'คำนวณผลกระทบด้านเงินและเวลา',
         labelEn: 'Financial and time impact',
         descriptionTh: 'เห็นภาพรวมของค่าใช้จ่ายและเวลาสะสมต่อเดือนและต่อปีจากข้อมูลของคุณเอง',
@@ -845,7 +845,7 @@ export const MYTHS_AND_FACTS: readonly MythAndFact[] = [
       'RTP คือค่าเฉลี่ยระยะยาวจากยอดหมุนเวียนจำนวนมหาศาล ไม่ใช่การรับประกันในแต่ละครั้งที่เล่น ในการเล่นหนึ่งครั้งคุณอาจขาดทุนทั้งหมด ขาดทุนบางส่วน หรือได้กำไรระยะสั้นก็ได้ และเมื่อนำเงินที่ได้คืนมาเล่นซ้ำ ยอดขาดทุนคาดหมายจะคิดจากยอดเดิมพันสะสมทั้งหมด',
     factEn:
       'RTP is a long-run average across massive turnover, not a per-session guarantee. In any single session you can lose the entire balance, lose part of it, or finish ahead briefly—and re-wagering returned credits exposes the same funds to the house edge again.',
-    relatedPath: '/long-term',
+    relatedPath: '/lab/long-term',
     relatedLabelTh: 'ทดลองดูในหน้าจำลองระยะยาว',
     relatedLabelEn: 'Test in Long-term simulation',
   },
@@ -857,7 +857,7 @@ export const MYTHS_AND_FACTS: readonly MythAndFact[] = [
       'ในเกมที่สุ่มอย่างเป็นอิสระ ระบบไม่มีความจำต่อผลลัพธ์ก่อนหน้า ไม่ว่าจะแพ้ติดกัน 5 ครั้งหรือ 20 ครั้ง ความน่าจะเป็นของรอบถัดไปยังคงเท่าเดิมทุกประการ แนวคิดนี้เรียกว่าเหตุผลวิบัติของนักพนัน (Gambler’s Fallacy)',
     factEn:
       'In an independent random game, the RNG has no memory of past outcomes. Whether you lost 5 times or 20 times in a row, the next round has the exact same probabilities. Expecting a win to be "due" is the gambler’s fallacy.',
-    relatedPath: '/behind/slot',
+    relatedPath: '/lab/behind/slot',
     relatedLabelTh: 'ดูการทำงานของ RNG ในเบื้องหลังเกม',
     relatedLabelEn: 'See RNG independence in Behind the Game',
   },
@@ -869,7 +869,7 @@ export const MYTHS_AND_FACTS: readonly MythAndFact[] = [
       'ความถี่ในการจ่ายรางวัลบอกแค่ว่ามีเงินคืนบ่อยแค่ไหน ไม่ได้บอกว่าได้กำไร หลายรอบอาจเป็นการได้คืนน้อยกว่าเงินเดิมพัน (ขาดทุนสุทธิ) และหาก RTP ต่ำกว่า 100% ค่าคาดหมายระยะยาวก็ยังคงติดลบเช่นเดิม',
     factEn:
       'Hit frequency only measures how often a payout above zero occurs, not profitability. Many hits are partial returns smaller than the wager (net losses), and any RTP below 100% still produces a negative long-term expected value.',
-    relatedPath: '/behind/slot',
+    relatedPath: '/lab/behind/slot',
     relatedLabelTh: 'เปรียบเทียบความถี่และ RTP ในเบื้องหลังเกม',
     relatedLabelEn: 'Compare hit frequency and RTP',
   },
@@ -893,7 +893,7 @@ export const MYTHS_AND_FACTS: readonly MythAndFact[] = [
       'ความยุติธรรมหมายถึงผลลัพธ์สุ่มอย่างเป็นอิสระและจ่ายตรงตามกติกาที่ประกาศไว้ แต่กติกาเหล่านั้นกำหนดอัตราจ่ายให้ต่ำกว่าความน่าจะเป็นจริง จึงยังคงมีความได้เปรียบของเจ้ามืออยู่ในทุกเกมที่ RTP น้อยกว่า 100%',
     factEn:
       'Fairness means outcomes are genuinely random and match the published rules. Because those published rules set payouts below true odds, the house still holds an advantage whenever RTP is below 100%.',
-    relatedPath: '/fairness',
+    relatedPath: '/lab/fairness',
     relatedLabelTh: 'เปรียบเทียบเกมยุติธรรมในห้องทดลองความยุติธรรม',
     relatedLabelEn: 'Compare fair scenarios in Fairness Lab',
   },
@@ -905,7 +905,7 @@ export const MYTHS_AND_FACTS: readonly MythAndFact[] = [
       'ความผันผวนทำให้มีผู้เล่นบางส่วนได้กำไรในระยะสั้นได้เสมอโดยไม่เกี่ยวกับสูตรหรือกลยุทธ์ใดๆ หากนำการตั้งค่าเดิมไปจำลองในจำนวนรอบที่มากพอหรือกับผู้เล่นจำนวนมาก จะเห็นว่าค่าเฉลี่ยยังคงเคลื่อนเข้าหาค่าคาดหมายติดลบตามเดิม',
     factEn:
       'Random variance always lets some players finish ahead over a short stretch regardless of any method used. Running the same setup over many trials or across many players shows the average returning to the negative expected value.',
-    relatedPath: '/population',
+    relatedPath: '/lab/population',
     relatedLabelTh: 'ดูผลลัพธ์กลุ่มผู้เล่นในหน้าจำลองประชากร',
     relatedLabelEn: 'See player distributions in Population simulation',
   },

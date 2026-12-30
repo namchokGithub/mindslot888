@@ -60,37 +60,6 @@ export function createSimulationService(deps: SimulationServiceDeps = {}) {
       return createTrialSession(validated);
     },
 
-    async saveSingleTrialSession(
-      config: ExperimentConfig,
-      session: TrialSession,
-      title: string,
-    ): Promise<{ record: ExperimentRecord; saved: boolean; storageUnavailable: boolean }> {
-      const validated = experimentConfigSchema.parse(config);
-      const trialsRun = session.getTrialsRun();
-      const savedConfig: ExperimentConfig = {
-        ...validated,
-        trials: Math.max(1, trialsRun),
-      };
-      const record: ExperimentRecord = {
-        id: crypto.randomUUID(),
-        createdAt: new Date().toISOString(),
-        title,
-        note: '',
-        engineVersion: ENGINE_VERSION,
-        modelVersion: getModelVersion(validated.game),
-        kind: 'single',
-        runs: [
-          {
-            label: title,
-            config: savedConfig,
-            summary: session.getSummary(),
-          },
-        ],
-      };
-      const res = await repository.save(record);
-      return { record, saved: res.saved, storageUnavailable: res.storageUnavailable };
-    },
-
     async runBatch(
       config: ExperimentConfig,
       options: { title?: string; autoSave?: boolean } = {},

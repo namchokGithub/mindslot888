@@ -1,7 +1,5 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { LazyMotion, domAnimation, useAnimationControls } from 'motion/react';
-import * as m from 'motion/react-m';
-import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { useState, type ReactNode } from 'react';
+import { NavLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
   Home,
@@ -23,8 +21,8 @@ import {
   Eye,
 } from 'lucide-react';
 import { useSettingsStore } from '@/stores/settings';
-import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 import { cn } from '@/shared/utils/cn';
+import { PageOutlet } from './PageOutlet';
 import { PwaUpdateBanner } from '@/app/providers/PwaUpdateBanner';
 
 interface NavItem {
@@ -32,10 +30,8 @@ interface NavItem {
   labelKey:
     | 'home'
     | 'lab'
-    | 'labLobby'
-    | 'play'
-    | 'playSlot'
-    | 'playLottery'
+    | 'labHome'
+    | 'playSite'
     | 'slotLab'
     | 'lotteryLab'
     | 'behindSlot'
@@ -53,62 +49,39 @@ interface NavItem {
 }
 
 const SIDEBAR_ITEMS: NavItem[] = [
-  { to: '/', labelKey: 'home', icon: <Home className="size-4" />, end: true },
-  { to: '/lab', labelKey: 'labLobby', icon: <FlaskConical className="size-4" />, end: true },
-  { to: '/play/slot', labelKey: 'playSlot', icon: <Gamepad2 className="size-4" /> },
-  { to: '/play/lottery', labelKey: 'playLottery', icon: <Gamepad2 className="size-4" /> },
+  { to: '/lab', labelKey: 'labHome', icon: <Home className="size-4" />, end: true },
   { to: '/lab/slot', labelKey: 'slotLab', icon: <FlaskConical className="size-4" /> },
   { to: '/lab/lottery', labelKey: 'lotteryLab', icon: <FlaskConical className="size-4" /> },
-  { to: '/behind/slot', labelKey: 'behindSlot', icon: <Eye className="size-4" /> },
-  { to: '/behind/lottery', labelKey: 'behindLottery', icon: <Eye className="size-4" /> },
-  { to: '/fairness', labelKey: 'fairness', icon: <Scale className="size-4" /> },
-  { to: '/long-term', labelKey: 'longTerm', icon: <TrendingUp className="size-4" /> },
-  { to: '/population', labelKey: 'population', icon: <Users className="size-4" /> },
-  { to: '/impact', labelKey: 'impact', icon: <Calculator className="size-4" /> },
-  { to: '/psychology', labelKey: 'psychology', icon: <Brain className="size-4" /> },
-  { to: '/knowledge', labelKey: 'knowledge', icon: <BookOpen className="size-4" /> },
-  { to: '/history', labelKey: 'history', icon: <History className="size-4" /> },
-  { to: '/settings', labelKey: 'settings', icon: <Settings className="size-4" /> },
+  { to: '/lab/behind/slot', labelKey: 'behindSlot', icon: <Eye className="size-4" /> },
+  { to: '/lab/behind/lottery', labelKey: 'behindLottery', icon: <Eye className="size-4" /> },
+  { to: '/lab/fairness', labelKey: 'fairness', icon: <Scale className="size-4" /> },
+  { to: '/lab/long-term', labelKey: 'longTerm', icon: <TrendingUp className="size-4" /> },
+  { to: '/lab/population', labelKey: 'population', icon: <Users className="size-4" /> },
+  { to: '/lab/impact', labelKey: 'impact', icon: <Calculator className="size-4" /> },
+  { to: '/lab/psychology', labelKey: 'psychology', icon: <Brain className="size-4" /> },
+  { to: '/lab/knowledge', labelKey: 'knowledge', icon: <BookOpen className="size-4" /> },
+  { to: '/lab/history', labelKey: 'history', icon: <History className="size-4" /> },
+  { to: '/lab/settings', labelKey: 'settings', icon: <Settings className="size-4" /> },
+  { to: '/', labelKey: 'playSite', icon: <Gamepad2 className="size-4" />, end: true },
 ];
 
 const BOTTOM_NAV_ITEMS: NavItem[] = [
-  { to: '/', labelKey: 'home', icon: <Home className="size-5" />, end: true },
-  { to: '/play', labelKey: 'play', icon: <Gamepad2 className="size-5" /> },
-  { to: '/lab', labelKey: 'lab', icon: <FlaskConical className="size-5" /> },
-  { to: '/history', labelKey: 'history', icon: <History className="size-5" /> },
+  { to: '/lab', labelKey: 'labHome', icon: <Home className="size-5" />, end: true },
+  { to: '/lab/slot', labelKey: 'lab', icon: <FlaskConical className="size-5" /> },
+  { to: '/lab/fairness', labelKey: 'fairness', icon: <Scale className="size-5" /> },
+  { to: '/lab/history', labelKey: 'history', icon: <History className="size-5" /> },
 ];
 
-const PAGE_FADE_SECONDS = 0.18;
-
-export function AppLayout() {
+export function LabLayout() {
   const { t } = useTranslation(['common', 'nav']);
   const theme = useSettingsStore((s) => s.theme);
   const language = useSettingsStore((s) => s.language);
   const toggleTheme = useSettingsStore((s) => s.toggleTheme);
   const toggleLanguage = useSettingsStore((s) => s.toggleLanguage);
-  const { pathname } = useLocation();
-  const reducedMotion = useReducedMotion();
-  const pageAnimation = useAnimationControls();
-  const shownPathRef = useRef(pathname);
   const [moreOpen, setMoreOpen] = useState(false);
-
-  // Fades the page without a key on the wrapper, because a key would reset the state of the page
-  // when only a route parameter changes.
-  useLayoutEffect(() => {
-    if (shownPathRef.current === pathname) return;
-    shownPathRef.current = pathname;
-    if (reducedMotion) {
-      pageAnimation.set({ opacity: 1 });
-      return;
-    }
-    pageAnimation.set({ opacity: 0 });
-    void pageAnimation.start({ opacity: 1, transition: { duration: PAGE_FADE_SECONDS } });
-  }, [pathname, reducedMotion, pageAnimation]);
 
   return (
     <div className="flex min-h-dvh w-full bg-ms-bg text-ms-text">
-      {/* New pages open at the top. Back and Forward return to the earlier position. */}
-      <ScrollRestoration />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-ms-surface focus:px-4 focus:py-2 focus:text-ms-gold"
@@ -122,8 +95,11 @@ export function AppLayout() {
         className="sticky top-0 hidden h-dvh w-[240px] shrink-0 flex-col border-r border-ms-border bg-ms-surface lg:flex"
       >
         <div className="flex h-14 items-center justify-between border-b border-ms-border px-4">
-          <NavLink to="/" className="font-heading text-lg font-semibold tracking-wide text-ms-gold">
-            {t('common:brandName')}
+          <NavLink
+            to="/lab"
+            className="font-heading text-lg font-semibold tracking-wide text-ms-gold"
+          >
+            {t('common:labBrandName')}
           </NavLink>
         </div>
 
@@ -176,8 +152,11 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile & tablet header (<1024px) */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ms-border bg-ms-surface px-4 lg:hidden">
-          <NavLink to="/" className="font-heading text-lg font-semibold tracking-wide text-ms-gold">
-            {t('common:brandName')}
+          <NavLink
+            to="/lab"
+            className="font-heading text-lg font-semibold tracking-wide text-ms-gold"
+          >
+            {t('common:labBrandName')}
           </NavLink>
           <div className="flex items-center gap-2">
             <button
@@ -204,7 +183,7 @@ export function AppLayout() {
         <div
           role="note"
           data-testid="educational-notice"
-          className="surface-accent border-b border-ms-border px-4 py-2 text-center text-xs font-medium sm:text-sm"
+          className="surface-accent sticky top-14 z-30 border-b border-ms-border px-4 py-2 text-center text-xs font-medium sm:text-sm lg:top-0"
         >
           {t('common:educationalNotice')}
         </div>
@@ -216,11 +195,7 @@ export function AppLayout() {
           id="main-content"
           className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-24 lg:px-8 lg:pb-10"
         >
-          <LazyMotion features={domAnimation} strict>
-            <m.div animate={pageAnimation}>
-              <Outlet />
-            </m.div>
-          </LazyMotion>
+          <PageOutlet />
         </main>
       </div>
 

@@ -1,8 +1,8 @@
 export const home = {
   tryItWithoutRealMoney: 'ลองทดลองโดยไม่ใช้เงินจริง',
   runSingleOrLargeBatchSlotAnd:
-    'ทดลองเล่นสล็อตและหวยด้วยเครดิตจำลองทีละครั้งหรือนับแสนรอบ เพื่อสังเกตผลลัพธ์จริงด้วยตัวคุณเอง',
-  playSlot: 'เล่นสล็อตจำลอง',
+    'จำลองสล็อตและหวยด้วยเครดิตจำลองได้ถึงหนึ่งล้านรอบ เพื่อสังเกตผลลัพธ์จริงด้วยตัวคุณเอง',
+  openSlotLab: 'เปิดห้องทดลองสล็อต',
   tryWithoutRealMoney: 'ทดลองโดยไม่ใช้เงินจริง',
   seeTheOddsBehindTheGame: 'ดูอัตราต่อรองเบื้องหลังเกม',
   inspectReelWeightsPayTablesTheoreticalRtp:
@@ -14,7 +14,7 @@ export const home = {
     'ประเมินยอดหมุนเวียน ค่าคาดหมายการขาดทุน และเวลาที่ใช้ในหนึ่งปีจากตัวเลขที่คุณกำหนดเอง',
   openImpactCalculator: 'คำนวณผลกระทบทางการเงินและเวลา',
   annualFinancialAndTimeImpact: 'ผลกระทบต่อเงินและเวลาในหนึ่งปี',
-  singleTrials: 'ทดลองทีละครั้ง',
+  batchRuns: 'จำลองหลายรอบ',
   batchSimulation: 'จำลองแบบชุด',
   longTermComparison: 'เปรียบเทียบระยะยาว',
   trials: '{{trials}} รอบ',

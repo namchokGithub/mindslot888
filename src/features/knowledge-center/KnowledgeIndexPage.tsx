@@ -131,7 +131,7 @@ export default function KnowledgeIndexPage() {
 
                 <div>
                   <Link
-                    to={`/knowledge/${article.slug}`}
+                    to={`/lab/knowledge/${article.slug}`}
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-ms-border-control bg-ms-bg px-4 py-2 text-sm font-semibold text-ms-text hover:border-ms-gold-highlight"
                   >
                     <span>{msg('knowledgeCenter:readArticle')}</span>
@@ -383,7 +383,7 @@ export default function KnowledgeIndexPage() {
 
             {supportArticle && (
               <Link
-                to={`/knowledge/${supportArticle.slug}`}
+                to={`/lab/knowledge/${supportArticle.slug}`}
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#8A6D3B] bg-[#380E20] px-4 py-2.5 text-sm font-semibold text-[#FFF4DC] hover:border-[#F5D98A]"
               >
                 <span>{msg('knowledgeCenter:readWarningSignsFamilyConversationGuide')}</span>
