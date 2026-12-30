@@ -1,0 +1,7 @@
+docs/documents/image-concept/*
+.vscode
+*DS_Store
+node_modules/
+dist/
+coverage/
+*.local
