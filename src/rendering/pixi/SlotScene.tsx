@@ -111,7 +111,8 @@ export function SlotScene({
       .init({
         width: SCENE_WIDTH,
         height: SCENE_HEIGHT,
-        backgroundColor: '#1A1510',
+        // The host element supplies the themed background
+        backgroundAlpha: 0,
         antialias: true,
         autoStart: false,
       })
@@ -135,9 +136,7 @@ export function SlotScene({
           frame.x = startX + i * (TILE_WIDTH + REEL_GAP);
           frame.y = y;
           // One extra pixel on each side keeps the tile border inside the mask
-          const mask = new Graphics()
-            .rect(-1, -1, TILE_WIDTH + 2, TILE_HEIGHT + 2)
-            .fill('#FFFFFF');
+          const mask = new Graphics().rect(-1, -1, TILE_WIDTH + 2, TILE_HEIGHT + 2).fill('#FFFFFF');
           const strip = new Container();
           frame.addChild(mask, strip);
           frame.mask = mask;
@@ -233,7 +232,7 @@ export function SlotScene({
       aria-hidden="true"
       className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-ms-border bg-ms-surface p-2"
     >
-      <div ref={hostRef} className="min-h-[132px] w-full" />
+      <div ref={hostRef} className="aspect-[320/132] w-full" />
     </div>
   );
 }

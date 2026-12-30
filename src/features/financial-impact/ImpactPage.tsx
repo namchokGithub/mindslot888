@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
 import {
   Calculator,
@@ -11,6 +11,8 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import type { ExperimentRecord, GameSelection } from '@/engine';
 import { experimentService } from '@/services/experiment';
 import { ScenarioPicker } from '@/shared/components/ScenarioPicker';
@@ -55,17 +57,14 @@ interface AlternativeItem {
 const MAX_ALTERNATIVE_ITEMS = 5;
 
 function getDefaultAlternativeName(key: DefaultAlternativeKey, lang: 'th' | 'en'): string {
+  const msg = getMessages(lang);
   if (key === 'meal') {
-    return lang === 'th' ? 'อาหาร 1 มื้อ (ราคาสมมติ)' : 'A meal (hypothetical price)';
+    return msg('financialImpact:aMealHypotheticalPrice');
   }
   if (key === 'phone') {
-    return lang === 'th'
-      ? 'ค่าโทรศัพท์รายเดือน (ราคาสมมติ)'
-      : 'Monthly phone plan (hypothetical price)';
+    return msg('financialImpact:monthlyPhonePlanHypotheticalPrice');
   }
-  return lang === 'th'
-    ? 'คอร์สเรียนระยะสั้น (ราคาสมมติ)'
-    : 'Short course (hypothetical price)';
+  return msg('financialImpact:shortCourseHypotheticalPrice');
 }
 
 function createDefaultAlternatives(): AlternativeItem[] {
@@ -84,6 +83,7 @@ function parseNumericInput(raw: string): number {
 
 export default function ImpactPage() {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const theme = useSettingsStore((s) => s.theme);
 
   // All inputs stay strictly in component state — never auto-saved to IndexedDB or localStorage.
@@ -126,12 +126,7 @@ export default function ImpactPage() {
   const [selectedExpId, setSelectedExpId] = useState<string>('');
   const [selectedRunIdx, setSelectedRunIdx] = useState<number>(0);
 
-  useEffect(() => {
-    document.title =
-      lang === 'th'
-        ? 'ผลกระทบด้านการเงินและเวลา | MindsLot888'
-        : 'Financial and Time Impact | MindsLot888';
-  }, [lang]);
+  usePageTitle(msg('titles:impact'));
 
   const loadExperiments = useCallback(async () => {
     setLoadingExperiments(true);
@@ -148,7 +143,7 @@ export default function ImpactPage() {
     } finally {
       setLoadingExperiments(false);
     }
-  }, []);
+  }, [setLoadingExperiments]);
 
   function handleSelectSourceMode(nextMode: SourceMode) {
     setSourceMode(nextMode);
@@ -198,10 +193,11 @@ export default function ImpactPage() {
     }
     const scInfo = LOTTERY_SCENARIO_LABELS[game.scenarioId];
     const betInfo = LOTTERY_BET_LABELS[game.bet.type];
-    return lang === 'th'
-      ? `${scInfo.nameTh} — ${betInfo.nameTh}`
-      : `${scInfo.nameEn} — ${betInfo.nameEn}`;
-  }, [game, lang]);
+    return msg('financialImpact:text', {
+      name: lang === 'th' ? scInfo.nameTh : scInfo.nameEn,
+      name2: lang === 'th' ? betInfo.nameTh : betInfo.nameEn,
+    });
+  }, [game, lang, msg]);
 
   function handleResetDefaults() {
     setGame({ modelId: 'slot', scenarioId: 'slot-standard' });
@@ -221,10 +217,7 @@ export default function ImpactPage() {
       ...prev,
       {
         id,
-        name:
-          lang === 'th'
-            ? `รายการสมมติ ${prev.length + 1}`
-            : `Hypothetical item ${prev.length + 1}`,
+        name: msg('financialImpact:hypotheticalItem', { prevTotal: prev.length + 1 }),
         price: '500',
       },
     ]);
@@ -253,8 +246,11 @@ export default function ImpactPage() {
     const mutedColor = theme === 'dark' ? '#C9B896' : '#6B5636';
     const gridBorder = theme === 'dark' ? '#49351C' : '#D4AF37';
 
-    const categories =
-      lang === 'th' ? ['เฉลี่ยต่อวัน', 'เฉลี่ยต่อเดือน', 'ต่อปี'] : ['Daily avg', 'Monthly avg', 'Yearly'];
+    const categories = [
+      msg('financialImpact:dailyAvg'),
+      msg('financialImpact:monthlyAvg'),
+      msg('financialImpact:yearly'),
+    ];
     const data =
       estimateChartMetric === 'loss'
         ? [
@@ -270,12 +266,8 @@ export default function ImpactPage() {
 
     const seriesName =
       estimateChartMetric === 'loss'
-        ? lang === 'th'
-          ? 'ขาดทุนสุทธิคาดหมาย (บาท)'
-          : 'Expected net loss (THB)'
-        : lang === 'th'
-          ? 'ยอดหมุนเวียนรวม (บาท)'
-          : 'Total turnover (THB)';
+        ? msg('financialImpact:expectedNetLossThb')
+        : msg('financialImpact:totalTurnoverThb');
 
     return {
       grid: { left: 72, right: 20, top: 28, bottom: 42 },
@@ -291,7 +283,7 @@ export default function ImpactPage() {
       },
       yAxis: {
         type: 'value',
-        name: lang === 'th' ? 'บาท' : 'THB',
+        name: msg('financialImpact:thb'),
         nameTextStyle: { color: mutedColor },
         axisLabel: { color: mutedColor },
         splitLine: { lineStyle: { color: gridBorder, opacity: 0.35 } },
@@ -309,28 +301,30 @@ export default function ImpactPage() {
         },
       ],
     };
-  }, [estimateImpact, estimateChartMetric, lang, theme]);
+  }, [estimateImpact, estimateChartMetric, theme, msg]);
 
-  const estimateTableHeaders =
-    lang === 'th'
-      ? ['ช่วงเวลา', 'จำนวนรอบ (ประมาณ)', 'ยอดหมุนเวียน (บาท)', 'ขาดทุนสุทธิคาดหมาย (บาท)']
-      : ['Period', 'Estimated rounds', 'Turnover (THB)', 'Expected net loss (THB)'];
+  const estimateTableHeaders = [
+    msg('financialImpact:period'),
+    msg('financialImpact:estimatedRounds'),
+    msg('financialImpact:turnoverThb'),
+    msg('financialImpact:expectedNetLossThb'),
+  ];
 
   const estimateTableRows = [
     [
-      lang === 'th' ? 'เฉลี่ยต่อวัน (ปี ÷ 365)' : 'Daily avg (year ÷ 365)',
+      msg('financialImpact:dailyAvgYear365'),
       formatNumber(estimateImpact.roundsPerDay, lang, 1),
       formatBaht(estimateImpact.turnoverDay, lang),
       `-${formatBaht(estimateImpact.expectedLossDay, lang)}`,
     ],
     [
-      lang === 'th' ? 'เฉลี่ยต่อเดือน (ปี ÷ 12)' : 'Monthly avg (year ÷ 12)',
+      msg('financialImpact:monthlyAvgYear12'),
       formatNumber(estimateImpact.roundsPerMonth, lang, 0),
       formatBaht(estimateImpact.turnoverMonth, lang),
       `-${formatBaht(estimateImpact.expectedLossMonth, lang)}`,
     ],
     [
-      lang === 'th' ? 'ต่อปี (52 สัปดาห์ / 12 เดือน)' : 'Yearly (52 weeks / 12 months)',
+      msg('financialImpact:yearly52Weeks12Months'),
       formatNumber(estimateImpact.roundsPerYear, lang, 0),
       formatBaht(estimateImpact.turnoverYear, lang),
       `-${formatBaht(estimateImpact.expectedLossYear, lang)}`,
@@ -350,10 +344,11 @@ export default function ImpactPage() {
     const expectedLoss = minorToCredits(experimentImpact.expectedLossMinor);
     const actualNet = minorToCredits(experimentImpact.actualNetMinor);
 
-    const categories =
-      lang === 'th'
-        ? ['ยอดเดิมพันรวม', 'ขาดทุนคาดหมายตามทฤษฎี', 'ผลสุทธิที่เกิดขึ้นจริง']
-        : ['Total wagered', 'Expected loss (theory)', 'Actual net result'];
+    const categories = [
+      msg('financialImpact:totalWagered'),
+      msg('financialImpact:expectedLossTheory'),
+      msg('financialImpact:actualNetResult'),
+    ];
 
     return {
       grid: { left: 76, right: 20, top: 28, bottom: 48 },
@@ -369,14 +364,14 @@ export default function ImpactPage() {
       },
       yAxis: {
         type: 'value',
-        name: lang === 'th' ? 'เครดิตจำลอง' : 'credits',
+        name: msg('financialImpact:credits'),
         nameTextStyle: { color: mutedColor },
         axisLabel: { color: mutedColor },
         splitLine: { lineStyle: { color: gridBorder, opacity: 0.35 } },
       },
       series: [
         {
-          name: lang === 'th' ? 'เครดิตจำลอง' : 'Virtual credits',
+          name: msg('financialImpact:virtualCredits'),
           type: 'bar',
           barMaxWidth: 56,
           data: [
@@ -390,23 +385,25 @@ export default function ImpactPage() {
         },
       ],
     };
-  }, [experimentImpact, lang, theme]);
+  }, [experimentImpact, theme, msg]);
 
-  const experimentTableHeaders =
-    lang === 'th' ? ['รายการ', 'จำนวน (เครดิตจำลอง)'] : ['Metric', 'Amount (virtual credits)'];
+  const experimentTableHeaders = [
+    msg('financialImpact:metric'),
+    msg('financialImpact:amountVirtualCredits'),
+  ];
 
   const experimentTableRows = experimentImpact
     ? [
         [
-          lang === 'th' ? 'ยอดเดิมพันรวม (ยอดหมุนเวียน)' : 'Total wagered (turnover)',
+          msg('financialImpact:totalWageredTurnover'),
           formatCredits(experimentImpact.totalWageredMinor, lang),
         ],
         [
-          lang === 'th' ? 'ขาดทุนสุทธิคาดหมายตามทฤษฎี' : 'Theoretical expected net loss',
+          msg('financialImpact:theoreticalExpectedNetLoss'),
           formatCredits(-experimentImpact.expectedLossMinor, lang),
         ],
         [
-          lang === 'th' ? 'ผลสุทธิที่เกิดขึ้นจริง' : 'Actual net result',
+          msg('financialImpact:actualNetResult'),
           formatCredits(experimentImpact.actualNetMinor, lang, { signed: true }),
         ],
       ]
@@ -417,27 +414,21 @@ export default function ImpactPage() {
       {/* Page Header */}
       <header className="space-y-2">
         <h1 className="font-heading text-2xl font-semibold text-ms-gold sm:text-3xl">
-          {lang === 'th' ? 'ผลกระทบด้านการเงินและเวลา' : 'Financial and Time Impact'}
+          {msg('financialImpact:financialAndTimeImpact')}
         </h1>
         <p className="max-w-3xl text-sm text-ms-muted">
-          {lang === 'th'
-            ? 'ประเมินยอดหมุนเวียน ขาดทุนสุทธิคาดหมาย และเวลาที่สะสมจากการเล่นระยะยาว เพื่อเห็นภาพต้นทุนจริงที่มักถูกมองข้าม'
-            : 'Estimate cumulative turnover, expected net loss, and time spent over a year to see how small sessions add up.'}
+          {msg('financialImpact:estimateCumulativeTurnoverExpectedNetLoss')}
         </p>
         <p className="inline-flex items-center gap-1.5 rounded-lg border border-ms-border bg-ms-surface px-3 py-1.5 text-xs text-ms-muted">
           <Info className="h-3.5 w-3.5 shrink-0 text-ms-info" aria-hidden="true" />
-          <span>
-            {lang === 'th'
-              ? 'ค่าที่คุณกรอกในหน้านี้จะอยู่ในหน้าจอนี้เท่านั้น และจะไม่ถูกบันทึกอัตโนมัติลงในอุปกรณ์'
-              : 'Inputs entered on this page stay on screen only and are never saved automatically.'}
-          </span>
+          <span>{msg('financialImpact:inputsEnteredOnThisPageStayOn')}</span>
         </p>
       </header>
 
       {/* Source Mode Toggle */}
       <div
         role="group"
-        aria-label={lang === 'th' ? 'เลือกแหล่งข้อมูล' : 'Select data source'}
+        aria-label={msg('financialImpact:selectDataSource')}
         className="grid grid-cols-1 gap-2 rounded-xl border border-ms-border bg-ms-surface p-2 sm:grid-cols-2"
       >
         <button
@@ -451,9 +442,7 @@ export default function ImpactPage() {
           }`}
         >
           <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            {lang === 'th' ? 'ประมาณการจากชีวิตจริง (บาท)' : 'Real-life estimate (THB)'}
-          </span>
+          <span>{msg('financialImpact:realLifeEstimateThb')}</span>
         </button>
 
         <button
@@ -467,11 +456,7 @@ export default function ImpactPage() {
           }`}
         >
           <FolderOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            {lang === 'th'
-              ? 'จากการทดลองที่บันทึกไว้ (เครดิตจำลอง)'
-              : 'From a saved experiment (virtual credits)'}
-          </span>
+          <span>{msg('financialImpact:fromASavedExperimentVirtualCredits')}</span>
         </button>
       </div>
 
@@ -479,14 +464,14 @@ export default function ImpactPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left Column: Inputs */}
         <section
-          aria-label={lang === 'th' ? 'ตั้งค่าการคำนวณ' : 'Calculation inputs'}
+          aria-label={msg('financialImpact:calculationInputs')}
           className="space-y-4 rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5 lg:col-span-5"
         >
           {sourceMode === 'estimate' ? (
             <>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-heading text-lg font-semibold text-ms-gold">
-                  {lang === 'th' ? 'ข้อมูลสมมติฐานของคุณ' : 'Your estimate inputs'}
+                  {msg('financialImpact:yourEstimateInputs')}
                 </h2>
                 <button
                   type="button"
@@ -494,7 +479,7 @@ export default function ImpactPage() {
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-xs font-medium text-ms-text hover:border-ms-gold-highlight"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{lang === 'th' ? 'ค่าเริ่มต้น' : 'Reset defaults'}</span>
+                  <span>{msg('financialImpact:resetDefaults')}</span>
                 </button>
               </div>
 
@@ -507,12 +492,8 @@ export default function ImpactPage() {
                     className="mb-1 block text-xs font-medium text-ms-muted"
                   >
                     {game.modelId === 'slot'
-                      ? lang === 'th'
-                        ? 'จำนวนเงินเดิมพันต่อรอบ (บาท)'
-                        : 'Wager per round (THB)'
-                      : lang === 'th'
-                        ? 'จำนวนเงินซื้อต่อรายการ (บาท)'
-                        : 'Wager per bet (THB)'}
+                      ? msg('financialImpact:wagerPerRoundThb')
+                      : msg('financialImpact:wagerPerBetThb')}
                   </label>
                   <input
                     id="impact-wager"
@@ -533,7 +514,7 @@ export default function ImpactPage() {
                         htmlFor="impact-rounds-per-hour"
                         className="mb-1 block text-xs font-medium text-ms-muted"
                       >
-                        {lang === 'th' ? 'จำนวนรอบต่อชั่วโมง' : 'Rounds per hour'}
+                        {msg('financialImpact:roundsPerHour')}
                       </label>
                       <input
                         id="impact-rounds-per-hour"
@@ -553,7 +534,7 @@ export default function ImpactPage() {
                           htmlFor="impact-hours-per-day"
                           className="mb-1 block text-xs font-medium text-ms-muted"
                         >
-                          {lang === 'th' ? 'ชั่วโมงต่อวัน' : 'Hours per day'}
+                          {msg('financialImpact:hoursPerDay')}
                         </label>
                         <input
                           id="impact-hours-per-day"
@@ -573,7 +554,7 @@ export default function ImpactPage() {
                           htmlFor="impact-days-per-week"
                           className="mb-1 block text-xs font-medium text-ms-muted"
                         >
-                          {lang === 'th' ? 'วันต่อสัปดาห์ (0–7)' : 'Days per week (0–7)'}
+                          {msg('financialImpact:daysPerWeek07')}
                         </label>
                         <input
                           id="impact-days-per-week"
@@ -596,7 +577,7 @@ export default function ImpactPage() {
                         htmlFor="impact-bets-per-draw"
                         className="mb-1 block text-xs font-medium text-ms-muted"
                       >
-                        {lang === 'th' ? 'จำนวนรายการต่องวด' : 'Bets per draw'}
+                        {msg('financialImpact:betsPerDraw')}
                       </label>
                       <input
                         id="impact-bets-per-draw"
@@ -615,7 +596,7 @@ export default function ImpactPage() {
                         htmlFor="impact-draws-per-month"
                         className="mb-1 block text-xs font-medium text-ms-muted"
                       >
-                        {lang === 'th' ? 'จำนวนงวดต่อเดือน' : 'Draws per month'}
+                        {msg('financialImpact:drawsPerMonth')}
                       </label>
                       <input
                         id="impact-draws-per-month"
@@ -636,7 +617,7 @@ export default function ImpactPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-heading text-lg font-semibold text-ms-gold">
-                  {lang === 'th' ? 'เลือกการทดลองที่บันทึกไว้' : 'Select a saved experiment'}
+                  {msg('financialImpact:selectASavedExperiment')}
                 </h2>
                 <button
                   type="button"
@@ -645,37 +626,31 @@ export default function ImpactPage() {
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-xs font-medium text-ms-text"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{lang === 'th' ? 'โหลดใหม่' : 'Refresh'}</span>
+                  <span>{msg('financialImpact:refresh')}</span>
                 </button>
               </div>
 
               <p className="text-xs text-ms-muted">
-                {lang === 'th'
-                  ? 'โหมดนี้แสดงผลเป็นเครดิตจำลองเท่านั้น ไม่แสดงเป็นเงินบาท เพราะข้อมูลมาจากแบบจำลองในแอป'
-                  : 'This mode shows virtual credits only (never THB), because totals come from in-app simulations.'}
+                {msg('financialImpact:thisModeShowsVirtualCreditsOnlyNever')}
               </p>
 
               {storageUnavailable && (
                 <div className="rounded-lg border border-ms-border bg-ms-bg p-3 text-xs text-ms-loss">
-                  {lang === 'th'
-                    ? 'เบราว์เซอร์นี้ไม่รองรับการจัดเก็บประวัติ (IndexedDB) จึงไม่สามารถอ่านการทดลองที่บันทึกไว้ได้'
-                    : 'Local storage (IndexedDB) is unavailable in this browser, so saved experiments cannot be loaded.'}
+                  {msg('financialImpact:localStorageIndexeddbIsUnavailableInThis')}
                 </div>
               )}
 
               {loadingExperiments ? (
                 <p className="py-4 text-sm text-ms-muted">
-                  {lang === 'th' ? 'กำลังโหลดประวัติการทดลอง...' : 'Loading saved experiments...'}
+                  {msg('financialImpact:loadingSavedExperiments')}
                 </p>
               ) : experiments.length === 0 ? (
                 <div className="space-y-2 rounded-lg border border-ms-border bg-ms-bg p-4 text-sm">
                   <p className="font-medium text-ms-text">
-                    {lang === 'th' ? 'ยังไม่มีการทดลองที่บันทึกไว้' : 'No saved experiments yet'}
+                    {msg('financialImpact:noSavedExperimentsYet')}
                   </p>
                   <p className="text-xs text-ms-muted">
-                    {lang === 'th'
-                      ? 'ลองรันการทดลองในห้องทดลองจำลองแล้วบันทึกผล หรือสลับกลับไปใช้โหมดประมาณการจากชีวิตจริง (บาท)'
-                      : 'Run and save an experiment in the Simulation Lab first, or switch back to Real-life estimate mode.'}
+                    {msg('financialImpact:runAndSaveAnExperimentInThe')}
                   </p>
                 </div>
               ) : (
@@ -685,7 +660,7 @@ export default function ImpactPage() {
                       htmlFor="impact-experiment-select"
                       className="mb-1 block text-xs font-medium text-ms-muted"
                     >
-                      {lang === 'th' ? 'รายการทดลอง' : 'Saved experiment'}
+                      {msg('financialImpact:savedExperiment')}
                     </label>
                     <select
                       id="impact-experiment-select"
@@ -714,7 +689,7 @@ export default function ImpactPage() {
                           htmlFor="impact-run-select"
                           className="mb-1 block text-xs font-medium text-ms-muted"
                         >
-                          {lang === 'th' ? 'ชุดข้อมูลในการเปรียบเทียบ' : 'Run in comparison'}
+                          {msg('financialImpact:runInComparison')}
                         </label>
                         <select
                           id="impact-run-select"
@@ -738,7 +713,7 @@ export default function ImpactPage() {
 
         {/* Right Column: Results & Explanations */}
         <section
-          aria-label={lang === 'th' ? 'ผลลัพธ์การประเมิน' : 'Impact results'}
+          aria-label={msg('financialImpact:impactResults')}
           className="space-y-4 lg:col-span-7"
         >
           {sourceMode === 'estimate' ? (
@@ -747,22 +722,18 @@ export default function ImpactPage() {
               <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-heading text-base font-semibold text-ms-gold">
-                    {lang === 'th'
-                      ? 'ค่าประมาณตามทฤษฎี (สมมติฐานที่ใช้งานอยู่)'
-                      : 'Theoretical estimate (active assumptions)'}
+                    {msg('financialImpact:theoreticalEstimateActiveAssumptions')}
                   </h2>
                   <span className="rounded-md border border-ms-border bg-ms-bg px-2 py-0.5 text-xs text-ms-muted">
-                    {lang === 'th' ? 'สถานการณ์สมมติ ไม่ใช่คำทำนายผลจริง' : 'Hypothetical estimate'}
+                    {msg('financialImpact:hypotheticalEstimate')}
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-ms-muted">
-                  {lang === 'th'
-                    ? 'ตัวเลขทั้งหมดเป็นค่าคาดหมายเฉลี่ยตามหลักคณิตศาสตร์ ผลจริงของแต่ละคนอาจผันผวนสูงหรือต่ำกว่านี้ได้ในระยะสั้น'
-                    : 'All figures are long-run mathematical averages. Individual outcomes vary in the short term.'}
+                  {msg('financialImpact:allFiguresAreLongRunMathematicalAverages')}
                 </p>
                 <dl className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-ms-border bg-ms-bg p-3 text-xs tabular-nums sm:grid-cols-3">
                   <div>
-                    <dt className="text-ms-muted">{lang === 'th' ? 'เกม / แบบจำลอง' : 'Scenario'}</dt>
+                    <dt className="text-ms-muted">{msg('financialImpact:scenario')}</dt>
                     <dd className="font-medium text-ms-text">{scenarioLabel}</dd>
                   </div>
                   <div>
@@ -772,31 +743,23 @@ export default function ImpactPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-ms-muted">
-                      {lang === 'th' ? 'ความได้เปรียบเจ้ามือ' : 'House edge'}
-                    </dt>
+                    <dt className="text-ms-muted">{msg('financialImpact:houseEdge')}</dt>
                     <dd className="font-medium text-ms-loss">
                       {formatPercent(estimateImpact.houseEdge, lang, 4)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-ms-muted">
-                      {lang === 'th' ? 'เดิมพันต่อรอบ' : 'Wager / round'}
-                    </dt>
+                    <dt className="text-ms-muted">{msg('financialImpact:wagerRound')}</dt>
                     <dd className="font-medium text-ms-text">{formatBaht(wager, lang)}</dd>
                   </div>
                   <div>
-                    <dt className="text-ms-muted">
-                      {lang === 'th' ? 'จำนวนรอบต่อปี' : 'Rounds / year'}
-                    </dt>
+                    <dt className="text-ms-muted">{msg('financialImpact:roundsYear')}</dt>
                     <dd className="font-medium text-ms-text">
                       {formatNumber(estimateImpact.roundsPerYear, lang, 0)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-ms-muted">
-                      {lang === 'th' ? 'ยอดหมุนเวียนต่อปี' : 'Yearly turnover'}
-                    </dt>
+                    <dt className="text-ms-muted">{msg('financialImpact:yearlyTurnover')}</dt>
                     <dd className="font-medium text-ms-info">
                       {formatBaht(estimateImpact.turnoverYear, lang)}
                     </dd>
@@ -808,39 +771,39 @@ export default function ImpactPage() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                   <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'ขาดทุนคาดหมายเฉลี่ย / วัน' : 'Expected net loss / day'}
+                    {msg('financialImpact:expectedNetLossDay')}
                   </p>
                   <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-ms-loss">
                     -{formatBaht(estimateImpact.expectedLossDay, lang)}
                   </p>
                   <p className="mt-1 text-xs tabular-nums text-ms-muted">
-                    {lang === 'th' ? 'ยอดหมุนเวียน: ' : 'Turnover: '}
+                    {msg('financialImpact:turnover')}
                     {formatBaht(estimateImpact.turnoverDay, lang)}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                   <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'ขาดทุนคาดหมายเฉลี่ย / เดือน' : 'Expected net loss / month'}
+                    {msg('financialImpact:expectedNetLossMonth')}
                   </p>
                   <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-ms-loss">
                     -{formatBaht(estimateImpact.expectedLossMonth, lang)}
                   </p>
                   <p className="mt-1 text-xs tabular-nums text-ms-muted">
-                    {lang === 'th' ? 'ยอดหมุนเวียน: ' : 'Turnover: '}
+                    {msg('financialImpact:turnover')}
                     {formatBaht(estimateImpact.turnoverMonth, lang)}
                   </p>
                 </div>
 
                 <div className="surface-accent rounded-xl border border-ms-gold-highlight p-4">
                   <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'ขาดทุนคาดหมาย / ปี (ประมาณ)' : 'Expected net loss / year (est.)'}
+                    {msg('financialImpact:expectedNetLossYearEst')}
                   </p>
                   <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-ms-loss">
                     -{formatBaht(estimateImpact.expectedLossYear, lang)}
                   </p>
                   <p className="mt-1 text-xs tabular-nums text-ms-muted">
-                    {lang === 'th' ? 'ยอดหมุนเวียน: ' : 'Turnover: '}
+                    {msg('financialImpact:turnover')}
                     {formatBaht(estimateImpact.turnoverYear, lang)}
                   </p>
                 </div>
@@ -849,14 +812,10 @@ export default function ImpactPage() {
               {/* Turnover Explanation */}
               <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                 <h3 className="font-heading text-sm font-semibold text-ms-gold">
-                  {lang === 'th'
-                    ? 'ทำไม "ยอดหมุนเวียน" จึงมากกว่าเงินที่พกมาเล่น?'
-                    : 'Why is "turnover" larger than the money you bring?'}
+                  {msg('financialImpact:whyIsTurnoverLargerThanTheMoney')}
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ms-text">
-                  {lang === 'th'
-                    ? 'ยอดหมุนเวียน (Turnover) คือผลรวมของเงินเดิมพันในทุกรอบ เพราะเงินที่ได้คืนระหว่างเล่นมักถูกนำไปวางเดิมพันซ้ำอีกหลายครั้ง ความได้เปรียบของเจ้ามือจะคิดจากยอดหมุนเวียนทั้งหมด ไม่ใช่แค่เงินทุนก้อนแรกที่นำมาเล่น'
-                    : 'Turnover is the sum of every wager placed. Because returned money is wagered again and again, total turnover becomes much larger than the starting cash you bring, and the house edge applies to every unit wagered.'}
+                  {msg('financialImpact:turnoverIsTheSumOfEveryWager')}
                 </p>
               </div>
 
@@ -866,42 +825,40 @@ export default function ImpactPage() {
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-ms-gold" aria-hidden="true" />
                     <h3 className="font-heading text-base font-semibold text-ms-gold">
-                      {lang === 'th' ? 'ผลกระทบด้านเวลา (ประมาณการ)' : 'Time impact (estimate)'}
+                      {msg('financialImpact:timeImpactEstimate')}
                     </h3>
                   </div>
                   <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                      <p className="text-xs text-ms-muted">
-                        {lang === 'th' ? 'เวลาต่อสัปดาห์' : 'Hours per week'}
-                      </p>
+                      <p className="text-xs text-ms-muted">{msg('financialImpact:hoursPerWeek')}</p>
                       <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-ms-text">
                         {formatNumber(estimateImpact.time.hoursPerWeek, lang, 1)}{' '}
                         <span className="text-xs font-normal text-ms-muted">
-                          {lang === 'th' ? 'ชั่วโมง' : 'hours'}
+                          {msg('financialImpact:hours')}
                         </span>
                       </p>
                     </div>
                     <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
                       <p className="text-xs text-ms-muted">
-                        {lang === 'th' ? 'เวลาต่อปี (52 สัปดาห์)' : 'Hours per year (52 weeks)'}
+                        {msg('financialImpact:hoursPerYear52Weeks')}
                       </p>
                       <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-ms-gold">
                         {formatNumber(estimateImpact.time.hoursPerYear, lang, 1)}{' '}
                         <span className="text-xs font-normal text-ms-muted">
-                          {lang === 'th' ? 'ชั่วโมง' : 'hours'}
+                          {msg('financialImpact:hours')}
                         </span>
                       </p>
                     </div>
                     <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
                       <p className="text-xs text-ms-muted">
-                        {lang === 'th'
-                          ? `เทียบเท่าวันทำงาน (${WORKDAY_HOURS} ชม./วัน)`
-                          : `Equivalent ${WORKDAY_HOURS}-hour workdays`}
+                        {msg('financialImpact:equivalentHourWorkdays', {
+                          workdayHours: WORKDAY_HOURS,
+                        })}
                       </p>
                       <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-ms-info">
                         {formatNumber(estimateImpact.time.workdaysPerYear, lang, 1)}{' '}
                         <span className="text-xs font-normal text-ms-muted">
-                          {lang === 'th' ? 'วันทำงาน' : 'workdays'}
+                          {msg('financialImpact:workdays')}
                         </span>
                       </p>
                     </div>
@@ -922,7 +879,7 @@ export default function ImpactPage() {
                         : 'border-ms-border-control bg-ms-surface text-ms-text'
                     }`}
                   >
-                    {lang === 'th' ? 'กราฟขาดทุนคาดหมาย' : 'Expected loss chart'}
+                    {msg('financialImpact:expectedLossChart')}
                   </button>
                   <button
                     type="button"
@@ -934,25 +891,21 @@ export default function ImpactPage() {
                         : 'border-ms-border-control bg-ms-surface text-ms-text'
                     }`}
                   >
-                    {lang === 'th' ? 'กราฟยอดหมุนเวียน' : 'Turnover chart'}
+                    {msg('financialImpact:turnoverChart')}
                   </button>
                 </div>
 
                 <Chart
                   title={
                     estimateChartMetric === 'loss'
-                      ? lang === 'th'
-                        ? 'ขาดทุนสุทธิคาดหมายตามช่วงเวลา (บาท)'
-                        : 'Estimated expected net loss by period (THB)'
-                      : lang === 'th'
-                        ? 'ยอดหมุนเวียนสะสมตามช่วงเวลา (บาท)'
-                        : 'Estimated turnover by period (THB)'
+                      ? msg('financialImpact:estimatedExpectedNetLossByPeriodThb')
+                      : msg('financialImpact:estimatedTurnoverByPeriodThb')
                   }
-                  summary={
-                    lang === 'th'
-                      ? `ค่าประมาณรายปี: ขาดทุนคาดหมาย -${formatBaht(estimateImpact.expectedLossYear, lang)} จากยอดหมุนเวียน ${formatBaht(estimateImpact.turnoverYear, lang)} (ความได้เปรียบเจ้ามือ ${formatPercent(estimateImpact.houseEdge, lang, 2)})`
-                      : `Yearly estimate: expected net loss -${formatBaht(estimateImpact.expectedLossYear, lang)} on ${formatBaht(estimateImpact.turnoverYear, lang)} turnover (${formatPercent(estimateImpact.houseEdge, lang, 2)} house edge).`
-                  }
+                  summary={msg('financialImpact:yearlyEstimateExpectedNetLossOnTurnover', {
+                    expectedLossYear: formatBaht(estimateImpact.expectedLossYear, lang),
+                    turnoverYear: formatBaht(estimateImpact.turnoverYear, lang),
+                    houseEdge: formatPercent(estimateImpact.houseEdge, lang, 2),
+                  })}
                   option={estimateChartOption}
                   tableHeaders={estimateTableHeaders}
                   tableRows={estimateTableRows}
@@ -968,12 +921,12 @@ export default function ImpactPage() {
                     {selectedExperiment.title}
                   </h2>
                   <span className="rounded-md border border-ms-border bg-ms-bg px-2 py-0.5 text-xs text-ms-muted">
-                    {lang === 'th' ? 'หน่วย: เครดิตจำลองเท่านั้น' : 'Unit: virtual credits only'}
+                    {msg('financialImpact:unitVirtualCreditsOnly')}
                   </span>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-ms-border bg-ms-bg p-3 text-xs tabular-nums sm:grid-cols-4">
                   <div>
-                    <dt className="text-ms-muted">{lang === 'th' ? 'จำนวนรอบ' : 'Trials'}</dt>
+                    <dt className="text-ms-muted">{msg('financialImpact:trials')}</dt>
                     <dd className="font-medium text-ms-text">
                       {formatNumber(experimentImpact.trials, lang, 0)}
                     </dd>
@@ -985,17 +938,13 @@ export default function ImpactPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-ms-muted">
-                      {lang === 'th' ? 'ความได้เปรียบเจ้ามือ' : 'House edge'}
-                    </dt>
+                    <dt className="text-ms-muted">{msg('financialImpact:houseEdge')}</dt>
                     <dd className="font-medium text-ms-loss">
                       {formatPercent(experimentImpact.houseEdge, lang, 2)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-ms-muted">
-                      {lang === 'th' ? 'เครดิตต่อรอบ' : 'Wager / trial'}
-                    </dt>
+                    <dt className="text-ms-muted">{msg('financialImpact:wagerTrial')}</dt>
                     <dd className="font-medium text-ms-text">
                       {formatCredits(experimentImpact.wagerPerTrialMinor, lang)}
                     </dd>
@@ -1003,9 +952,9 @@ export default function ImpactPage() {
                 </dl>
                 {experimentImpact.isPopulationAggregate && (
                   <p className="mt-2 text-xs text-ms-muted">
-                    {lang === 'th'
-                      ? `เป็นการรวมผลผู้เล่นจำลอง ${formatNumber(experimentImpact.players ?? 0, lang, 0)} คน ยอดเดิมพันรวมคำนวณจากจำนวนรอบสูงสุดตามที่ตั้งค่า`
-                      : `Aggregated across ${formatNumber(experimentImpact.players ?? 0, lang, 0)} simulated players. Total wagered reflects configured maximum trials.`}
+                    {msg('financialImpact:aggregatedAcrossSimulatedPlayersTotal', {
+                      players: formatNumber(experimentImpact.players ?? 0, lang, 0),
+                    })}
                   </p>
                 )}
               </div>
@@ -1013,7 +962,7 @@ export default function ImpactPage() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                   <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'ยอดเดิมพันรวม (ยอดหมุนเวียน)' : 'Total wagered (turnover)'}
+                    {msg('financialImpact:totalWageredTurnover')}
                   </p>
                   <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-ms-info">
                     {formatCredits(experimentImpact.totalWageredMinor, lang)}
@@ -1022,7 +971,7 @@ export default function ImpactPage() {
 
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                   <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'ขาดทุนคาดหมายตามทฤษฎี' : 'Theoretical expected loss'}
+                    {msg('financialImpact:theoreticalExpectedLoss')}
                   </p>
                   <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-ms-loss">
                     {formatCredits(-experimentImpact.expectedLossMinor, lang)}
@@ -1032,16 +981,10 @@ export default function ImpactPage() {
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                   <p className="text-xs text-ms-muted">
                     {experimentImpact.actualNetMinor > 0
-                      ? lang === 'th'
-                        ? 'กำไรสุทธิที่เกิดขึ้นจริง'
-                        : 'Actual net gain'
+                      ? msg('financialImpact:actualNetGain')
                       : experimentImpact.actualNetMinor < 0
-                        ? lang === 'th'
-                          ? 'ขาดทุนสุทธิที่เกิดขึ้นจริง'
-                          : 'Actual net loss'
-                        : lang === 'th'
-                          ? 'ผลสุทธิ (เท่าทุน)'
-                          : 'Actual net (break even)'}
+                        ? msg('financialImpact:actualNetLoss')
+                        : msg('financialImpact:actualNetBreakEven')}
                   </p>
                   <p
                     className={`mt-1 font-heading text-lg font-semibold tabular-nums ${
@@ -1060,28 +1003,22 @@ export default function ImpactPage() {
               {/* Turnover Explanation */}
               <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                 <h3 className="font-heading text-sm font-semibold text-ms-gold">
-                  {lang === 'th'
-                    ? 'ยอดหมุนเวียนเทียบกับผลสุทธิในการทดลอง'
-                    : 'Turnover compared with net result'}
+                  {msg('financialImpact:turnoverComparedWithNetResult')}
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ms-text">
-                  {lang === 'th'
-                    ? 'แม้เครดิตเริ่มต้นจะไม่มาก แต่การวางเดิมพันซ้ำด้วยเครดิตที่ได้คืนทำให้ยอดหมุนเวียนรวมสูงขึ้นมาก และขาดทุนคาดหมายจะเพิ่มขึ้นตามยอดหมุนเวียนนี้'
-                    : 'Even with a modest starting balance, re-wagering returned credits produces a much larger total turnover, and expected loss scales with that turnover.'}
+                  {msg('financialImpact:evenWithAModestStartingBalanceRe')}
                 </p>
               </div>
 
               <Chart
-                title={
-                  lang === 'th'
-                    ? 'เปรียบเทียบยอดหมุนเวียน ขาดทุนคาดหมาย และผลสุทธิจริง (เครดิตจำลอง)'
-                    : 'Turnover, expected loss, and actual net result (virtual credits)'
-                }
-                summary={
-                  lang === 'th'
-                    ? `ยอดเดิมพันรวม ${formatCredits(experimentImpact.totalWageredMinor, lang)}, ขาดทุนคาดหมาย ${formatCredits(-experimentImpact.expectedLossMinor, lang)}, ผลสุทธิจริง ${formatCredits(experimentImpact.actualNetMinor, lang, { signed: true })}`
-                    : `Total wagered ${formatCredits(experimentImpact.totalWageredMinor, lang)}, expected loss ${formatCredits(-experimentImpact.expectedLossMinor, lang)}, actual net ${formatCredits(experimentImpact.actualNetMinor, lang, { signed: true })}.`
-                }
+                title={msg('financialImpact:turnoverExpectedLossAndActualNetResult')}
+                summary={msg('financialImpact:totalWageredExpectedLossActualNet', {
+                  totalWageredMinor: formatCredits(experimentImpact.totalWageredMinor, lang),
+                  expectedLossMinor: formatCredits(-experimentImpact.expectedLossMinor, lang),
+                  actualNetMinor: formatCredits(experimentImpact.actualNetMinor, lang, {
+                    signed: true,
+                  }),
+                })}
                 option={experimentChartOption}
                 tableHeaders={experimentTableHeaders}
                 tableRows={experimentTableRows}
@@ -1089,9 +1026,7 @@ export default function ImpactPage() {
             </>
           ) : (
             <div className="rounded-xl border border-ms-border bg-ms-surface p-6 text-center text-sm text-ms-muted">
-              {lang === 'th'
-                ? 'เลือกการทดลองจากด้านซ้ายเพื่อดูสรุปยอดหมุนเวียนและขาดทุนเป็นเครดิตจำลอง'
-                : 'Select a saved experiment on the left to inspect its turnover and net loss in virtual credits.'}
+              {msg('financialImpact:selectASavedExperimentOnTheLeft')}
             </div>
           )}
         </section>
@@ -1100,20 +1035,19 @@ export default function ImpactPage() {
       {/* Alternative Uses Section (Baht — Real-life estimate mode) */}
       {sourceMode === 'estimate' && (
         <section
-          aria-label={lang === 'th' ? 'ทางเลือกการใช้จ่ายอื่น' : 'Alternative uses'}
+          aria-label={msg('financialImpact:alternativeUses')}
           className="space-y-4 rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="font-heading text-lg font-semibold text-ms-gold">
-                {lang === 'th'
-                  ? 'หากนำขาดทุนคาดหมายต่อปีไปใช้กับอย่างอื่น'
-                  : 'What the yearly expected loss could pay for instead'}
+                {msg('financialImpact:whatTheYearlyExpectedLossCouldPay')}
               </h2>
               <p className="mt-0.5 text-xs text-ms-muted">
-                {lang === 'th'
-                  ? `เปรียบเทียบจากขาดทุนคาดหมายต่อปี ${formatBaht(estimateImpact.expectedLossYear, lang)} รายการตัวอย่างใช้ราคาสมมติ คุณสามารถแก้ไขหรือเพิ่มได้สูงสุด ${MAX_ALTERNATIVE_ITEMS} รายการ`
-                  : `Compared against the estimated yearly loss of ${formatBaht(estimateImpact.expectedLossYear, lang)}. Default examples use hypothetical prices. Edit or add up to ${MAX_ALTERNATIVE_ITEMS} items.`}
+                {msg('financialImpact:comparedAgainstTheEstimatedYearlyLossOf', {
+                  expectedLossYear: formatBaht(estimateImpact.expectedLossYear, lang),
+                  maxItems: MAX_ALTERNATIVE_ITEMS,
+                })}
               </p>
             </div>
 
@@ -1125,9 +1059,10 @@ export default function ImpactPage() {
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>
-                {lang === 'th'
-                  ? `เพิ่มรายการ (${alternatives.length}/${MAX_ALTERNATIVE_ITEMS})`
-                  : `Add item (${alternatives.length}/${MAX_ALTERNATIVE_ITEMS})`}
+                {msg('financialImpact:addItem', {
+                  alternativesTotal: alternatives.length,
+                  maxItems: MAX_ALTERNATIVE_ITEMS,
+                })}
               </span>
             </button>
           </div>
@@ -1149,7 +1084,7 @@ export default function ImpactPage() {
                       htmlFor={`alt-name-${item.id}`}
                       className="mb-1 block text-xs font-medium text-ms-muted"
                     >
-                      {lang === 'th' ? `รายการที่ ${idx + 1}` : `Item ${idx + 1}`}
+                      {msg('financialImpact:item', { idx: idx + 1 })}
                     </label>
                     <input
                       id={`alt-name-${item.id}`}
@@ -1165,7 +1100,7 @@ export default function ImpactPage() {
                       htmlFor={`alt-price-${item.id}`}
                       className="mb-1 block text-xs font-medium text-ms-muted"
                     >
-                      {lang === 'th' ? 'ราคาสมมติ (บาท)' : 'Hypothetical price (THB)'}
+                      {msg('financialImpact:hypotheticalPriceThb')}
                     </label>
                     <input
                       id={`alt-price-${item.id}`}
@@ -1182,12 +1117,12 @@ export default function ImpactPage() {
                   <div className="flex items-center justify-between gap-2 sm:col-span-4 sm:justify-end">
                     <div className="text-left sm:text-right">
                       <p className="text-[11px] text-ms-muted">
-                        {lang === 'th' ? 'เทียบเท่าประมาณ' : 'Equals approx.'}
+                        {msg('financialImpact:equalsApprox')}
                       </p>
                       <p className="font-heading text-lg font-semibold tabular-nums text-ms-gold">
                         {formatNumber(count, lang, 0)}{' '}
                         <span className="text-xs font-normal text-ms-muted">
-                          {lang === 'th' ? 'ครั้ง / หน่วย' : 'units'}
+                          {msg('financialImpact:units')}
                         </span>
                       </p>
                     </div>
@@ -1195,11 +1130,7 @@ export default function ImpactPage() {
                     <button
                       type="button"
                       onClick={() => handleRemoveAlternative(item.id)}
-                      aria-label={
-                        lang === 'th'
-                          ? `ลบรายการ ${displayName}`
-                          : `Remove ${displayName}`
-                      }
+                      aria-label={msg('financialImpact:remove', { displayName })}
                       className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ms-border-control bg-ms-surface text-ms-muted hover:text-ms-loss"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -1214,25 +1145,26 @@ export default function ImpactPage() {
 
       {/* Calm, Non-Judgmental Help Resource */}
       <aside
-        aria-label={lang === 'th' ? 'ช่องทางขอความช่วยเหลือ' : 'Support resource'}
+        aria-label={msg('financialImpact:supportResource')}
         className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="font-heading text-base font-semibold text-ms-gold">
-              {lang === 'th'
-                ? 'หากรู้สึกว่าการเล่นเริ่มส่งผลต่อชีวิตหรือความสบายใจ'
-                : 'If gambling is affecting your finances, time, or wellbeing'}
+              {msg('financialImpact:ifGamblingIsAffectingYourFinancesTime')}
             </h2>
             <p className="text-sm text-ms-text">
-              {lang === 'th'
-                ? `${THAILAND_MENTAL_HEALTH_HOTLINE.nameTh} — มีรายงานข่าวในไทยระบุว่าให้บริการฟรี ตลอด 24 ชั่วโมง และให้คำปรึกษาเรื่องการพนันได้`
-                : `${THAILAND_MENTAL_HEALTH_HOTLINE.nameEn} — Thai news reports describe this service as free, open 24 hours, and offering advice about gambling.`}
+              {msg('financialImpact:thaiNewsReportsDescribeThisServiceAs', {
+                name:
+                  lang === 'th'
+                    ? THAILAND_MENTAL_HEALTH_HOTLINE.nameTh
+                    : THAILAND_MENTAL_HEALTH_HOTLINE.nameEn,
+              })}
             </p>
             <p className="text-xs text-ms-muted">
-              {lang === 'th'
-                ? `ตรวจสอบข้อมูลล่าสุดเมื่อ ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked} โปรดตรวจสอบเวลาให้บริการปัจจุบันอีกครั้ง`
-                : `Last checked ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked}. Please confirm current operating hours.`}
+              {msg('financialImpact:lastCheckedPleaseConfirmCurrentOperating', {
+                lastChecked: THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked,
+              })}
             </p>
           </div>
 
@@ -1242,9 +1174,9 @@ export default function ImpactPage() {
           >
             <PhoneCall className="h-4 w-4" aria-hidden="true" />
             <span>
-              {lang === 'th'
-                ? `โทร ${THAILAND_MENTAL_HEALTH_HOTLINE.number} (ขอความช่วยเหลือ)`
-                : `Call ${THAILAND_MENTAL_HEALTH_HOTLINE.number} (Get help)`}
+              {msg('financialImpact:callGetHelp', {
+                number: THAILAND_MENTAL_HEALTH_HOTLINE.number,
+              })}
             </span>
           </a>
         </div>

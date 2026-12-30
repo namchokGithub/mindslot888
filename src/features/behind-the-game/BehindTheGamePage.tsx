@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { EChartsCoreOption } from 'echarts/core';
 import { ArrowRight, RefreshCw } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import {
   computeExpectedValue,
   computeTheoreticalMetrics,
@@ -22,29 +24,30 @@ import {
   SLOT_SCENARIO_LABELS,
   SLOT_SCENARIO_LIST,
 } from '@/shared/constants/scenarios';
-import {
-  creditsToMinor,
-  formatCredits,
-  formatNumber,
-  formatPercent,
-} from '@/shared/utils/format';
+import { creditsToMinor, formatCredits, formatNumber, formatPercent } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
+
+const inThai = getMessages('th');
+const inEnglish = getMessages('en');
 
 const DEFAULT_SEED = 'mindslot-demo';
 const DEFAULT_WAGER_CREDITS = 10;
 const RNG_SAMPLE_COUNT = 5;
 
 const OUTCOME_LABELS: Record<string, { th: string; en: string }> = {
-  SEVEN3: { th: '777 (SEVEN 3 ตัว)', en: 'SEVEN × 3' },
-  CROWN3: { th: 'มงกุฎ (CROWN 3 ตัว)', en: 'CROWN × 3' },
-  BELL3: { th: 'ระฆัง (BELL 3 ตัว)', en: 'BELL × 3' },
-  GEM3: { th: 'อัญมณี (GEM 3 ตัว)', en: 'GEM × 3' },
-  CLOVER3: { th: 'ใบโคลเวอร์ (CLOVER 3 ตัว)', en: 'CLOVER × 3' },
-  CHERRY3: { th: 'เชอร์รี่ (CHERRY 3 ตัว)', en: 'CHERRY × 3' },
-  CHERRY2: { th: 'เชอร์รี่ 2 ตัว (CHERRY × 2)', en: 'CHERRY × 2' },
-  CHERRY1: { th: 'เชอร์รี่ 1 ตัว (CHERRY × 1)', en: 'CHERRY × 1' },
-  WIN: { th: 'ถูกรางวัล (WIN)', en: 'Winning draw (WIN)' },
-  LOSS: { th: 'ไม่ได้รางวัล (LOSS)', en: 'No payout (LOSS)' },
+  SEVEN3: { th: inThai('behindTheGame:seven3'), en: inEnglish('behindTheGame:seven3') },
+  CROWN3: { th: inThai('behindTheGame:crown3'), en: inEnglish('behindTheGame:crown3') },
+  BELL3: { th: inThai('behindTheGame:bell3'), en: inEnglish('behindTheGame:bell3') },
+  GEM3: { th: inThai('behindTheGame:gem3'), en: inEnglish('behindTheGame:gem3') },
+  CLOVER3: { th: inThai('behindTheGame:clover3'), en: inEnglish('behindTheGame:clover3') },
+  CHERRY3: { th: inThai('behindTheGame:cherry3'), en: inEnglish('behindTheGame:cherry3') },
+  CHERRY2: { th: inThai('behindTheGame:cherry2'), en: inEnglish('behindTheGame:cherry2') },
+  CHERRY1: { th: inThai('behindTheGame:cherry1'), en: inEnglish('behindTheGame:cherry1') },
+  WIN: {
+    th: inThai('behindTheGame:winningDrawWin'),
+    en: inEnglish('behindTheGame:winningDrawWin'),
+  },
+  LOSS: { th: inThai('behindTheGame:noPayoutLoss'), en: inEnglish('behindTheGame:noPayoutLoss') },
 };
 
 function getOutcomeLabel(outcome: string, lang: AppLanguage): string {
@@ -53,8 +56,9 @@ function getOutcomeLabel(outcome: string, lang: AppLanguage): string {
 }
 
 function getOutcomeShortLabel(outcome: string, lang: AppLanguage): string {
-  if (outcome === 'WIN') return lang === 'th' ? 'ถูกรางวัล' : 'WIN';
-  if (outcome === 'LOSS') return lang === 'th' ? 'ไม่ได้รางวัล' : 'LOSS';
+  const msg = getMessages(lang);
+  if (outcome === 'WIN') return msg('behindTheGame:win');
+  if (outcome === 'LOSS') return msg('behindTheGame:loss');
   return outcome;
 }
 
@@ -103,6 +107,7 @@ export default function BehindTheGamePage() {
   const { modelId: rawModelId } = useParams<{ modelId: string }>();
   const modelId: 'slot' | 'lottery' = rawModelId === 'lottery' ? 'lottery' : 'slot';
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const theme = useSettingsStore((s) => s.theme);
 
   const [slotSelection, setSlotSelection] = useState<Extract<GameSelection, { modelId: 'slot' }>>({
@@ -132,17 +137,7 @@ export default function BehindTheGamePage() {
     }
   }
 
-  useEffect(() => {
-    const pageTitle =
-      modelId === 'slot'
-        ? lang === 'th'
-          ? 'เบื้องหลังเกม: สล็อต | MindsLot888'
-          : 'Behind the Game: Slot | MindsLot888'
-        : lang === 'th'
-          ? 'เบื้องหลังเกม: หวย | MindsLot888'
-          : 'Behind the Game: Lottery | MindsLot888';
-    document.title = pageTitle;
-  }, [lang, modelId]);
+  usePageTitle(msg(modelId === 'slot' ? 'titles:behindSlot' : 'titles:behindLottery'));
 
   const effectiveSelection = useMemo(() => normalizeSelection(selection), [selection]);
 
@@ -261,22 +256,27 @@ export default function BehindTheGamePage() {
       xAxis: {
         type: 'category',
         data: categories,
-        name: lang === 'th' ? 'ผลลัพธ์' : 'Outcome',
+        name: msg('behindTheGame:outcome'),
         nameLocation: 'middle',
         nameGap: 36,
-        axisLabel: { color: axisColor, fontSize: 11, interval: 0, rotate: categories.length > 5 ? 24 : 0 },
+        axisLabel: {
+          color: axisColor,
+          fontSize: 11,
+          interval: 0,
+          rotate: categories.length > 5 ? 24 : 0,
+        },
         axisLine: { lineStyle: { color: splitLineColor } },
       },
       yAxis: {
         type: 'value',
-        name: lang === 'th' ? 'ความน่าจะเป็น (%)' : 'Probability (%)',
+        name: msg('behindTheGame:probability'),
         nameTextStyle: { color: axisColor },
         axisLabel: { color: axisColor, formatter: '{value}%' },
         splitLine: { lineStyle: { color: splitLineColor } },
       },
       series: [
         {
-          name: lang === 'th' ? 'ความน่าจะเป็น (%)' : 'Probability (%)',
+          name: msg('behindTheGame:probability'),
           type: 'bar',
           data: values,
           barMaxWidth: 44,
@@ -291,14 +291,17 @@ export default function BehindTheGamePage() {
     lang,
     payTableRows,
     splitLineColor,
+    msg,
   ]);
 
   const probabilityTableHeaders = useMemo(
-    () =>
-      lang === 'th'
-        ? ['ผลลัพธ์', 'จำนวนวิธี', 'ความน่าจะเป็น (%)', 'อัตราจ่าย (เท่า)']
-        : ['Outcome', 'Ways', 'Probability (%)', 'Multiplier (x)'],
-    [lang],
+    () => [
+      msg('behindTheGame:outcome'),
+      msg('behindTheGame:ways'),
+      msg('behindTheGame:probability'),
+      msg('behindTheGame:multiplierX'),
+    ],
+    [msg],
   );
 
   const probabilityTableRows = useMemo(
@@ -327,16 +330,14 @@ export default function BehindTheGamePage() {
         axisPointer: { type: 'shadow' },
         valueFormatter: (value: unknown) =>
           typeof value === 'number'
-            ? lang === 'th'
-              ? `${formatNumber(value, lang, 4, 2)} เท่าของเงินเดิมพัน`
-              : `${formatNumber(value, lang, 4, 2)} per 1 credit wagered`
+            ? msg('behindTheGame:per1CreditWagered', { value: formatNumber(value, lang, 4, 2) })
             : String(value),
       },
       grid: { left: 60, right: 16, top: 24, bottom: 52 },
       xAxis: {
         type: 'category',
         data: categories,
-        name: lang === 'th' ? 'สถานการณ์จำลอง' : 'Scenario',
+        name: msg('behindTheGame:scenario'),
         nameLocation: 'middle',
         nameGap: 36,
         axisLabel: { color: axisColor, fontSize: 11, interval: 0 },
@@ -344,42 +345,40 @@ export default function BehindTheGamePage() {
       },
       yAxis: {
         type: 'value',
-        name: lang === 'th' ? 'ส่วนเบี่ยงเบนมาตรฐาน (เท่า)' : 'Std. deviation (credits / 1 credit)',
+        name: msg('behindTheGame:stdDeviationCredits1Credit'),
         nameTextStyle: { color: axisColor },
         axisLabel: { color: axisColor },
         splitLine: { lineStyle: { color: splitLineColor } },
       },
       series: [
         {
-          name: lang === 'th' ? 'ส่วนเบี่ยงเบนมาตรฐาน' : 'Standard deviation',
+          name: msg('behindTheGame:standardDeviation'),
           type: 'bar',
           data: values,
           barMaxWidth: 52,
         },
       ],
     };
-  }, [axisColor, barPrimaryColor, barSecondaryColor, lang, splitLineColor, volatilityComparison]);
+  }, [
+    axisColor,
+    barPrimaryColor,
+    barSecondaryColor,
+    lang,
+    splitLineColor,
+    volatilityComparison,
+    msg,
+  ]);
 
   const volatilityTableHeaders = useMemo(
-    () =>
-      lang === 'th'
-        ? [
-            'สถานการณ์',
-            'RTP (%)',
-            'ความได้เปรียบเจ้ามือ (%)',
-            'ส่วนเบี่ยงเบนมาตรฐาน (เท่า)',
-            'ความถี่ที่ได้คืน (%)',
-            'ความถี่ที่กำไรสุทธิ (%)',
-          ]
-        : [
-            'Scenario',
-            'RTP (%)',
-            'House edge (%)',
-            'Std. deviation (per unit)',
-            'Hit frequency (%)',
-            'Net-win frequency (%)',
-          ],
-    [lang],
+    () => [
+      msg('behindTheGame:scenario2'),
+      msg('behindTheGame:rtp'),
+      msg('behindTheGame:houseEdge'),
+      msg('behindTheGame:stdDeviationPerUnit'),
+      msg('behindTheGame:hitFrequency'),
+      msg('behindTheGame:netWinFrequency'),
+    ],
+    [msg],
   );
 
   const volatilityTableRows = useMemo(
@@ -411,17 +410,11 @@ export default function BehindTheGamePage() {
       <header className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-ms-gold">
-              {lang === 'th' ? 'เบื้องหลังเกม' : 'Behind the Game'}
-            </p>
+            <p className="text-xs font-medium text-ms-gold">{msg('behindTheGame:behindTheGame')}</p>
             <h1 className="font-heading text-2xl font-semibold text-ms-text sm:text-3xl">
               {modelId === 'slot'
-                ? lang === 'th'
-                  ? 'เบื้องหลังเกมสล็อต: ตัวเลขและคณิตศาสตร์ที่กำหนดผลลัพธ์'
-                  : 'Behind the Slot: The Numbers and Math Governing Outcomes'
-                : lang === 'th'
-                  ? 'เบื้องหลังเกมหวย: ความน่าจะเป็นและอัตราจ่ายจำลอง'
-                  : 'Behind the Lottery: Probabilities and Payout Math'}
+                ? msg('behindTheGame:behindTheSlotTheNumbersAndMath')
+                : msg('behindTheGame:behindTheLotteryProbabilitiesAndPayoutMath')}
             </h1>
           </div>
 
@@ -431,12 +424,8 @@ export default function BehindTheGamePage() {
           >
             <span>
               {modelId === 'slot'
-                ? lang === 'th'
-                  ? 'ไปที่ห้องทดลองสล็อต'
-                  : 'Open Slot Lab'
-                : lang === 'th'
-                  ? 'ไปที่ห้องทดลองหวย'
-                  : 'Open Lottery Lab'}
+                ? msg('behindTheGame:openSlotLab')
+                : msg('behindTheGame:openLotteryLab')}
             </span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -444,10 +433,7 @@ export default function BehindTheGamePage() {
 
         {/* Model switcher + Hypothetical notice */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav
-            aria-label={lang === 'th' ? 'เลือกเกมเพื่อดูเบื้องหลัง' : 'Switch game model'}
-            className="flex gap-2"
-          >
+          <nav aria-label={msg('behindTheGame:switchGameModel')} className="flex gap-2">
             <Link
               to="/behind/slot"
               aria-current={modelId === 'slot' ? 'page' : undefined}
@@ -457,7 +443,7 @@ export default function BehindTheGamePage() {
                   : 'border-ms-border-control bg-ms-surface text-ms-text'
               }`}
             >
-              {lang === 'th' ? 'เบื้องหลังสล็อต' : 'Slot Math'}
+              {msg('behindTheGame:slotMath')}
             </Link>
             <Link
               to="/behind/lottery"
@@ -468,14 +454,12 @@ export default function BehindTheGamePage() {
                   : 'border-ms-border-control bg-ms-surface text-ms-text'
               }`}
             >
-              {lang === 'th' ? 'เบื้องหลังหวย' : 'Lottery Math'}
+              {msg('behindTheGame:lotteryMath')}
             </Link>
           </nav>
 
           <p className="rounded-lg border border-ms-border bg-ms-surface px-3 py-2 text-xs text-ms-muted">
-            {lang === 'th'
-              ? 'สถานการณ์สมมติ ไม่ได้อ้างอิงเว็บไซต์จริง'
-              : 'Hypothetical scenario. Not based on a real website.'}
+            {msg('behindTheGame:hypotheticalScenarioNotBasedOnAReal')}
           </p>
         </div>
       </header>
@@ -489,7 +473,7 @@ export default function BehindTheGamePage() {
           id="scenario-selector-heading"
           className="mb-3 font-heading text-lg font-semibold text-ms-gold"
         >
-          {lang === 'th' ? 'เลือกสถานการณ์จำลองที่ต้องการตรวจสอบ' : 'Select a Scenario to Inspect'}
+          {msg('behindTheGame:selectAScenarioToInspect')}
         </h2>
         <ScenarioPicker value={selection} onChange={handleSelectionChange} />
       </section>
@@ -501,14 +485,10 @@ export default function BehindTheGamePage() {
       >
         <div>
           <h2 id="rng-heading" className="font-heading text-lg font-semibold text-ms-gold">
-            {lang === 'th'
-              ? '1. ตัวสร้างตัวเลขสุ่ม (RNG) ทำงานอย่างไร'
-              : '1. How the Random Number Generator (RNG) Works'}
+            {msg('behindTheGame:n1HowTheRandomNumberGeneratorRng')}
           </h2>
           <p className="mt-1 text-sm text-ms-text">
-            {lang === 'th'
-              ? 'ทุกครั้งที่กดเล่น ระบบจะคำนวณผลลัพธ์ล่วงหน้าจากตัวเลขสุ่มในช่วง 0 ถึง 1 ก่อนที่ภาพแอนิเมชันจะเริ่มหมุน แอนิเมชันจึงไม่มีผลต่อผลลัพธ์และไม่มีความจำเกี่ยวกับรอบก่อนหน้า'
-              : 'Before any animation begins, the engine draws numbers between 0 and 1 to determine the outcome. Animation never influences the result, and each trial has no memory of previous trials.'}
+            {msg('behindTheGame:beforeAnyAnimationBeginsTheEngineDraws')}
           </p>
         </div>
 
@@ -519,7 +499,7 @@ export default function BehindTheGamePage() {
                 htmlFor="rng-seed-input"
                 className="mb-1 block text-xs font-medium text-ms-muted"
               >
-                {lang === 'th' ? 'ค่าเริ่มต้น (Seed)' : 'Seed value'}
+                {msg('behindTheGame:seedValue')}
               </label>
               <input
                 id="rng-seed-input"
@@ -536,17 +516,16 @@ export default function BehindTheGamePage() {
               className="btn-primary-gold inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {lang === 'th' ? 'สุ่มตัวเลข 5 ค่าจาก Seed นี้' : 'Draw 5 numbers from this seed'}
-              </span>
+              <span>{msg('behindTheGame:draw5NumbersFromThisSeed')}</span>
             </button>
           </div>
 
           <div aria-live="polite" className="space-y-2">
             <p className="text-xs text-ms-muted">
-              {lang === 'th'
-                ? `ลำดับตัวเลข 5 ค่าแรกจาก seed "${lastDrawnSeed}" (กดสุ่มครั้งที่ ${formatNumber(rngDrawCount, lang, 0)} — หากใช้ seed เดิม จะได้ตัวเลขเดิมทุกครั้ง):`
-                : `First 5 values from seed "${lastDrawnSeed}" (draw #${formatNumber(rngDrawCount, lang, 0)} — the same seed always produces the exact same sequence):`}
+              {msg('behindTheGame:first5ValuesFromSeedDrawThe', {
+                lastDrawnSeed,
+                rngDrawCount: formatNumber(rngDrawCount, lang, 0),
+              })}
             </p>
             <ol className="grid grid-cols-1 gap-2 tabular-nums sm:grid-cols-5">
               {rngSamples.map((val, idx) => (
@@ -555,7 +534,7 @@ export default function BehindTheGamePage() {
                   className="rounded-lg border border-ms-border bg-ms-surface px-3 py-2 text-xs"
                 >
                   <span className="block text-[11px] text-ms-muted">
-                    {lang === 'th' ? `ค่าที่ ${idx + 1}` : `#${idx + 1}`}
+                    {msg('behindTheGame:text', { idx: idx + 1 })}
                   </span>
                   <span className="font-mono text-sm font-semibold text-ms-text">
                     {val.toFixed(8)}
@@ -566,9 +545,7 @@ export default function BehindTheGamePage() {
           </div>
 
           <p className="text-xs text-ms-muted">
-            {lang === 'th'
-              ? 'หมายเหตุ: ตัวสร้างตัวเลขสุ่มในแอปนี้ (Alea PRNG) ออกแบบมาเพื่อการทดลองที่ทำซ้ำผลลัพธ์ได้เท่านั้น ไม่ใช่ตัวสร้างตัวเลขสุ่มระดับการเข้ารหัส (not cryptographically secure)'
-              : 'Note: This generator (Alea PRNG) is designed for reproducible educational experiments and is not cryptographically secure.'}
+            {msg('behindTheGame:noteThisGeneratorAleaPrngIsDesigned')}
           </p>
         </div>
       </section>
@@ -577,28 +554,19 @@ export default function BehindTheGamePage() {
       <section aria-labelledby="paytable-heading" className="space-y-4">
         <div>
           <h2 id="paytable-heading" className="font-heading text-lg font-semibold text-ms-gold">
-            {lang === 'th'
-              ? '2. ความน่าจะเป็นของแต่ละผลลัพธ์และตารางจ่ายรางวัล'
-              : '2. Outcome Probabilities and Pay Table'}
+            {msg('behindTheGame:n2OutcomeProbabilitiesAndPayTable')}
           </h2>
           <p className="mt-1 text-sm text-ms-text">
-            {lang === 'th'
-              ? 'ผลลัพธ์ทั้งหมดถูกคำนวณจากจำนวนวิธีที่เป็นไปได้ทั้งหมดอย่างแม่นยำ เมื่อนำ (ความน่าจะเป็น × อัตราจ่าย) ของทุกแถวมารวมกัน จะได้อัตราผลตอบแทนตามทฤษฎี (RTP)'
-              : 'Every outcome probability is derived from exact integer counts of possible combinations. Summing (probability × multiplier) across all rows produces the exact theoretical RTP.'}
+            {msg('behindTheGame:everyOutcomeProbabilityIsDerivedFromExact')}
           </p>
         </div>
 
         <Chart
-          title={
-            lang === 'th'
-              ? 'กราฟความน่าจะเป็นของแต่ละผลลัพธ์ (%)'
-              : 'Outcome Probability Distribution (%)'
-          }
-          summary={
-            lang === 'th'
-              ? `ผลลัพธ์ที่ไม่ได้รางวัลมีโอกาส ${formatPercent(lossProb, lang, 2)} จากทั้งหมด ${formatNumber(totalWays, lang, 0)} วิธี`
-              : `No-payout outcomes occur ${formatPercent(lossProb, lang, 2)} of the time out of ${formatNumber(totalWays, lang, 0)} total ways.`
-          }
+          title={msg('behindTheGame:outcomeProbabilityDistribution')}
+          summary={msg('behindTheGame:noPayoutOutcomesOccurOfTheTime', {
+            lossProb: formatPercent(lossProb, lang, 2),
+            totalWays: formatNumber(totalWays, lang, 0),
+          })}
           option={probabilityChartOption}
           tableHeaders={probabilityTableHeaders}
           tableRows={probabilityTableRows}
@@ -607,35 +575,32 @@ export default function BehindTheGamePage() {
 
         <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
           <h3 className="mb-3 font-heading text-base font-semibold text-ms-text">
-            {lang === 'th'
-              ? 'ตารางจ่ายรางวัลและการคำนวณ RTP'
-              : 'Pay Table and RTP Contribution'}
+            {msg('behindTheGame:payTableAndRtpContribution')}
           </h3>
           <div className="overflow-x-auto rounded-lg border border-ms-border">
             <table className="w-full min-w-[600px] border-collapse text-left text-xs tabular-nums sm:text-sm">
               <thead className="bg-ms-bg text-ms-muted">
                 <tr>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5">
-                    {lang === 'th' ? 'ผลลัพธ์' : 'Outcome'}
+                    {msg('behindTheGame:outcome')}
                   </th>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5 text-right">
-                    {lang === 'th' ? 'จำนวนวิธี / ทั้งหมด' : 'Ways / Total'}
+                    {msg('behindTheGame:waysTotal')}
                   </th>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5 text-right">
-                    {lang === 'th' ? 'ความน่าจะเป็น' : 'Probability'}
+                    {msg('behindTheGame:probability2')}
                   </th>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5 text-right">
-                    {lang === 'th' ? 'อัตราจ่าย (รวมทุน)' : 'Multiplier (incl. stake)'}
+                    {msg('behindTheGame:multiplierInclStake')}
                   </th>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5 text-right">
-                    {lang === 'th' ? 'ความน่าจะเป็น × อัตราจ่าย' : 'Probability × Multiplier'}
+                    {msg('behindTheGame:probabilityMultiplier')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {payTableRows.map((row) => {
-                  const isPartialReturn =
-                    row.entry.multiplier > 0 && row.entry.multiplier < 100;
+                  const isPartialReturn = row.entry.multiplier > 0 && row.entry.multiplier < 100;
                   const isNetWin = row.entry.multiplier > 100;
                   return (
                     <tr
@@ -646,13 +611,12 @@ export default function BehindTheGamePage() {
                         <span>{getOutcomeLabel(row.entry.outcome, lang)}</span>
                         {isPartialReturn && (
                           <span className="ml-2 inline-block rounded bg-ms-bg px-1.5 py-0.5 text-[11px] font-normal text-ms-loss">
-                            {lang === 'th' ? 'ได้คืนบางส่วน (ยังขาดทุน)' : 'Partial return (loss)'}
+                            {msg('behindTheGame:partialReturnLoss')}
                           </span>
                         )}
                       </th>
                       <td className="px-3 py-2 text-right text-ms-muted">
-                        {formatNumber(row.entry.ways, lang, 0)} /{' '}
-                        {formatNumber(totalWays, lang, 0)}
+                        {formatNumber(row.entry.ways, lang, 0)} / {formatNumber(totalWays, lang, 0)}
                       </td>
                       <td className="px-3 py-2 text-right text-ms-text">
                         {formatPercent(row.probability, lang, 4)}
@@ -678,9 +642,7 @@ export default function BehindTheGamePage() {
               <tfoot className="bg-ms-bg font-semibold text-ms-text">
                 <tr className="border-t border-ms-border">
                   <th scope="row" className="px-3 py-2.5 text-left">
-                    {lang === 'th'
-                      ? 'รวมทั้งหมด (อัตราผลตอบแทนตามทฤษฎี / RTP)'
-                      : 'Total (Exact Theoretical RTP)'}
+                    {msg('behindTheGame:totalExactTheoreticalRtp')}
                   </th>
                   <td className="px-3 py-2.5 text-right">
                     {formatNumber(totalWays, lang, 0)} / {formatNumber(totalWays, lang, 0)}
@@ -704,14 +666,10 @@ export default function BehindTheGamePage() {
       >
         <div>
           <h2 id="ev-heading" className="font-heading text-lg font-semibold text-ms-gold">
-            {lang === 'th'
-              ? '3. ความได้เปรียบของเจ้ามือและค่าคาดหมาย (House Edge & EV)'
-              : '3. House Edge and Expected Value (EV)'}
+            {msg('behindTheGame:n3HouseEdgeAndExpectedValueEv')}
           </h2>
           <p className="mt-1 text-sm text-ms-text">
-            {lang === 'th'
-              ? 'ลองปรับเครดิตต่อรอบเพื่อดูค่าคาดหมายเฉลี่ยต่อรอบ และยอดขาดทุนคาดหมายเมื่อเล่น 100 รอบ และ 1,000 รอบ'
-              : 'Adjust the wager per trial to see the average expected value per trial and the expected net loss over 100 and 1,000 trials.'}
+            {msg('behindTheGame:adjustTheWagerPerTrialToSee')}
           </p>
         </div>
 
@@ -720,7 +678,7 @@ export default function BehindTheGamePage() {
             htmlFor="behind-wager-input"
             className="mb-1 block text-xs font-medium text-ms-muted"
           >
-            {lang === 'th' ? 'เครดิตต่อรอบ (เครดิตจำลอง)' : 'Wager per trial (credits)'}
+            {msg('behindTheGame:wagerPerTrialCredits')}
           </label>
           <input
             id="behind-wager-input"
@@ -738,21 +696,21 @@ export default function BehindTheGamePage() {
         <dl className="grid grid-cols-1 gap-3 tabular-nums sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
             <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ค่าคาดหมายต่อรอบ (EV)' : 'Expected value per trial (EV)'}
+              {msg('behindTheGame:expectedValuePerTrialEv')}
             </dt>
             <dd className="mt-1 text-base font-semibold text-ms-loss">
               {formatCredits(Math.round(evPerTrialMinor), lang, { signed: true })}
             </dd>
             <p className="mt-0.5 text-[11px] text-ms-muted">
-              {lang === 'th'
-                ? `ขาดทุนเฉลี่ย ${formatNumber(Math.abs(evPerTrialMinor / 100), lang, 4, 2)} เครดิตต่อรอบ`
-                : `Average loss of ${formatNumber(Math.abs(evPerTrialMinor / 100), lang, 4, 2)} credits/trial`}
+              {msg('behindTheGame:averageLossOfCreditsTrial', {
+                evPerTrialMinor: formatNumber(Math.abs(evPerTrialMinor / 100), lang, 4, 2),
+              })}
             </p>
           </div>
 
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
             <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ขาดทุนคาดหมายใน 100 รอบ' : 'Expected loss per 100 trials'}
+              {msg('behindTheGame:expectedLossPer100Trials')}
             </dt>
             <dd className="mt-1 text-base font-semibold text-ms-loss">
               {formatCredits(Math.round(ev100Minor), lang, { signed: true })}
@@ -761,7 +719,7 @@ export default function BehindTheGamePage() {
 
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
             <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ขาดทุนคาดหมายใน 1,000 รอบ' : 'Expected loss per 1,000 trials'}
+              {msg('behindTheGame:expectedLossPer1000Trials')}
             </dt>
             <dd className="mt-1 text-base font-semibold text-ms-loss">
               {formatCredits(Math.round(ev1000Minor), lang, { signed: true })}
@@ -769,39 +727,29 @@ export default function BehindTheGamePage() {
           </div>
 
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ความได้เปรียบของเจ้ามือ' : 'House edge'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('behindTheGame:houseEdge2')}</dt>
             <dd className="mt-1 text-base font-semibold text-ms-loss">
               {formatPercent(metrics.houseEdge, lang, 4)}
             </dd>
           </div>
 
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ความถี่ที่ออกรางวัล (Hit frequency)' : 'Hit frequency'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('behindTheGame:hitFrequency2')}</dt>
             <dd className="mt-1 text-base font-semibold text-ms-text">
               {formatPercent(metrics.hitFrequency, lang, 2)}
             </dd>
             <p className="mt-0.5 text-[11px] text-ms-muted">
-              {lang === 'th'
-                ? 'รวมรอบที่ได้คืนบางส่วนซึ่งยังขาดทุนสุทธิ'
-                : 'Includes partial returns that are still net losses'}
+              {msg('behindTheGame:includesPartialReturnsThatAreStillNet')}
             </p>
           </div>
 
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ความถี่ที่กำไรสุทธิ (Net-win frequency)' : 'Net-win frequency'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('behindTheGame:netWinFrequency2')}</dt>
             <dd className="mt-1 text-base font-semibold text-ms-gain">
               {formatPercent(metrics.netWinFrequency, lang, 2)}
             </dd>
             <p className="mt-0.5 text-[11px] text-ms-muted">
-              {lang === 'th'
-                ? 'เฉพาะรอบที่ได้คืนมากกว่าเครดิตที่ลง (> 1.00x)'
-                : 'Only trials returning strictly more than the wager (> 1.00x)'}
+              {msg('behindTheGame:onlyTrialsReturningStrictlyMoreThanThe')}
             </p>
           </div>
         </dl>
@@ -809,17 +757,13 @@ export default function BehindTheGamePage() {
         {/* Formulas: plain language first, symbols second */}
         <div className="space-y-3 rounded-lg border border-ms-border bg-ms-bg p-4">
           <h3 className="font-heading text-sm font-semibold text-ms-gold">
-            {lang === 'th'
-              ? 'สูตรคำนวณ (ภาษาทั่วไปก่อน แล้วตามด้วยสัญลักษณ์คณิตศาสตร์)'
-              : 'Formulas (Plain language first, mathematical symbols second)'}
+            {msg('behindTheGame:formulasPlainLanguageFirstMathematical')}
           </h3>
           <ul className="space-y-3 text-xs sm:text-sm">
             <li>
               <p className="text-ms-text">
-                <strong>{lang === 'th' ? 'อัตราผลตอบแทนตามทฤษฎี (RTP): ' : 'Return to Player (RTP): '}</strong>
-                {lang === 'th'
-                  ? 'นำความน่าจะเป็นของแต่ละผลลัพธ์มาคูณกับอัตราจ่าย แล้วบวกรวมกันทุกผลลัพธ์'
-                  : 'Multiply each outcome probability by its payout multiplier, then sum all outcomes.'}
+                <strong>{msg('behindTheGame:returnToPlayerRtp')}</strong>
+                {msg('behindTheGame:multiplyEachOutcomeProbabilityByItsPayout')}
               </p>
               <p className="mt-0.5 font-mono text-xs text-ms-muted">
                 RTP = Σ (p_i × m_i) = {formatPercent(metrics.rtp, lang, 4)}
@@ -827,10 +771,8 @@ export default function BehindTheGamePage() {
             </li>
             <li>
               <p className="text-ms-text">
-                <strong>{lang === 'th' ? 'ความได้เปรียบของเจ้ามือ: ' : 'House edge: '}</strong>
-                {lang === 'th'
-                  ? 'นำ 100% ลบด้วยอัตราผลตอบแทนตามทฤษฎี (RTP) ส่วนต่างนี้คือสัดส่วนเฉลี่ยที่เจ้ามือได้เปรียบในระยะยาว'
-                  : 'Subtract the theoretical RTP from 100%. This remainder is the house advantage over time.'}
+                <strong>{msg('behindTheGame:houseEdge3')}</strong>
+                {msg('behindTheGame:subtractTheTheoreticalRtpFrom100This')}
               </p>
               <p className="mt-0.5 font-mono text-xs text-ms-muted">
                 House Edge = 1 − RTP = 1 − {formatNumber(metrics.rtp, lang, 6, 4)} ={' '}
@@ -839,28 +781,21 @@ export default function BehindTheGamePage() {
             </li>
             <li>
               <p className="text-ms-text">
-                <strong>{lang === 'th' ? 'ค่าคาดหมายต่อรอบ: ' : 'Expected value per trial: '}</strong>
-                {lang === 'th'
-                  ? 'นำเครดิตต่อรอบคูณกับ (RTP ลบ 1) ค่าที่ได้ติดลบหมายถึงยอดขาดทุนเฉลี่ยในแต่ละรอบ'
-                  : 'Multiply the wager by (RTP minus 1). A negative value means an average loss per trial.'}
+                <strong>{msg('behindTheGame:expectedValuePerTrial')}</strong>
+                {msg('behindTheGame:multiplyTheWagerByRtpMinus1')}
               </p>
               <p className="mt-0.5 font-mono text-xs text-ms-muted">
                 EV = W × (RTP − 1) = {formatNumber(parsedWagerCredits, lang, 2)} × (
                 {formatNumber(metrics.rtp, lang, 4, 4)} − 1) ={' '}
-                {formatNumber(evPerTrialMinor / 100, lang, 4, 2)}{' '}
-                {lang === 'th' ? 'เครดิต' : 'credits'}
+                {formatNumber(evPerTrialMinor / 100, lang, 4, 2)} {msg('behindTheGame:credits')}
               </p>
             </li>
             <li>
               <p className="text-ms-text">
-                <strong>{lang === 'th' ? 'ผลสุทธิคาดหมายใน N รอบ: ' : 'Expected net over N trials: '}</strong>
-                {lang === 'th'
-                  ? 'นำจำนวนรอบทั้งหมดคูณกับค่าคาดหมายต่อรอบ ยิ่งเล่นหลายรอบ ยอดขาดทุนคาดหมายยิ่งเพิ่มขึ้น'
-                  : 'Multiply the number of trials by the expected value per trial. More trials increase the expected loss.'}
+                <strong>{msg('behindTheGame:expectedNetOverNTrials')}</strong>
+                {msg('behindTheGame:multiplyTheNumberOfTrialsByThe')}
               </p>
-              <p className="mt-0.5 font-mono text-xs text-ms-muted">
-                E[Net_N] = N × EV
-              </p>
+              <p className="mt-0.5 font-mono text-xs text-ms-muted">E[Net_N] = N × EV</p>
             </li>
           </ul>
         </div>
@@ -870,32 +805,25 @@ export default function BehindTheGamePage() {
       <section aria-labelledby="volatility-heading" className="space-y-4">
         <div>
           <h2 id="volatility-heading" className="font-heading text-lg font-semibold text-ms-gold">
-            {lang === 'th'
-              ? '4. ความผันผวนเปรียบเทียบระหว่างสถานการณ์จำลอง'
-              : '4. Volatility Across Public Scenarios'}
+            {msg('behindTheGame:n4VolatilityAcrossPublicScenarios')}
           </h2>
           <p className="mt-1 text-sm text-ms-text">
             {effectiveSelection.modelId === 'slot'
-              ? lang === 'th'
-                ? 'ส่วนเบี่ยงเบนมาตรฐานต่อ 1 เครดิตที่ลง บอกระดับการแกว่งของผลลัพธ์ เกมที่ผันผวนสูงมีโอกาสออกรางวัลน้อยกว่าแต่รางวัลใหญ่กว่า ทำให้ยอดเครดิตแกว่งแรงกว่า แม้ RTP จะใกล้เคียงกัน'
-                : 'Standard deviation per unit wagered measures how wide outcomes swing. Higher-volatility games hit less often with larger prizes, creating sharper swings even when RTP is similar.'
-              : lang === 'th'
-                ? `เปรียบเทียบความผันผวนของตารางอัตราจ่ายหวยทั้ง 2 แบบ สำหรับประเภท "${LOTTERY_BET_LABELS[effectiveSelection.bet.type].nameTh}"`
-                : `Comparing volatility across both public lottery pay tables for "${LOTTERY_BET_LABELS[effectiveSelection.bet.type].nameEn}".`}
+              ? msg('behindTheGame:standardDeviationPerUnitWageredMeasuresHow')
+              : msg('behindTheGame:comparingVolatilityAcrossBothPublicLottery', {
+                  name:
+                    lang === 'th'
+                      ? LOTTERY_BET_LABELS[effectiveSelection.bet.type].nameTh
+                      : LOTTERY_BET_LABELS[effectiveSelection.bet.type].nameEn,
+                })}
           </p>
         </div>
 
         <Chart
-          title={
-            lang === 'th'
-              ? 'ส่วนเบี่ยงเบนมาตรฐานต่อ 1 เครดิตที่ลง (ความผันผวน)'
-              : 'Standard Deviation per Unit Wagered (Volatility)'
-          }
-          summary={
-            lang === 'th'
-              ? `เปรียบเทียบ ${volatilityComparison.length} สถานการณ์จำลอง โดยสถานการณ์ที่เลือกอยู่คือสีทอง`
-              : `Comparing ${volatilityComparison.length} public scenarios; the currently selected scenario is highlighted in gold.`
-          }
+          title={msg('behindTheGame:standardDeviationPerUnitWageredVolatility')}
+          summary={msg('behindTheGame:comparingPublicScenariosTheCurrently', {
+            volatilityComparisonTotal: volatilityComparison.length,
+          })}
           option={volatilityChartOption}
           tableHeaders={volatilityTableHeaders}
           tableRows={volatilityTableRows}
@@ -904,29 +832,29 @@ export default function BehindTheGamePage() {
 
         <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
           <h3 className="mb-3 font-heading text-base font-semibold text-ms-text">
-            {lang === 'th' ? 'ตารางเปรียบเทียบค่าทางทฤษฎีทุกสถานการณ์' : 'Scenario Comparison Table'}
+            {msg('behindTheGame:scenarioComparisonTable')}
           </h3>
           <div className="overflow-x-auto rounded-lg border border-ms-border">
             <table className="w-full min-w-[640px] border-collapse text-left text-xs tabular-nums sm:text-sm">
               <thead className="bg-ms-bg text-ms-muted">
                 <tr>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5">
-                    {lang === 'th' ? 'สถานการณ์จำลอง' : 'Scenario'}
+                    {msg('behindTheGame:scenario')}
                   </th>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5 text-right">
                     RTP
                   </th>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5 text-right">
-                    {lang === 'th' ? 'ความได้เปรียบเจ้ามือ' : 'House edge'}
+                    {msg('behindTheGame:houseEdge4')}
                   </th>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5 text-right">
-                    {lang === 'th' ? 'ส่วนเบี่ยงเบนมาตรฐาน' : 'Std. deviation'}
+                    {msg('behindTheGame:stdDeviation')}
                   </th>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5 text-right">
-                    {lang === 'th' ? 'ความถี่ออกรางวัล' : 'Hit frequency'}
+                    {msg('behindTheGame:hitFrequency3')}
                   </th>
                   <th scope="col" className="border-b border-ms-border px-3 py-2.5 text-right">
-                    {lang === 'th' ? 'ความถี่กำไรสุทธิ' : 'Net-win frequency'}
+                    {msg('behindTheGame:netWinFrequency3')}
                   </th>
                 </tr>
               </thead>
@@ -942,7 +870,7 @@ export default function BehindTheGamePage() {
                       <span>{item.name}</span>
                       {item.isSelected && (
                         <span className="ml-2 inline-block rounded border border-ms-border px-1.5 py-0.5 text-[11px] font-medium text-ms-gold">
-                          {lang === 'th' ? 'เลือกอยู่' : 'Selected'}
+                          {msg('behindTheGame:selected')}
                         </span>
                       )}
                     </th>

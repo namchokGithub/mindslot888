@@ -3,9 +3,11 @@ import { simulationService } from '@/services/simulation';
 import { useSettingsStore } from '@/stores/settings';
 import { useSimulationStore } from '@/stores/simulation';
 import { formatNumber, formatPercent } from '@/shared/utils/format';
+import { getMessages } from '@/app/i18n/messages';
 
 export function RunControls() {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const run = useSimulationStore((s) => s.run);
 
   const isRunning = run.status === 'running';
@@ -13,13 +15,9 @@ export function RunControls() {
 
   const statusAnnouncement =
     run.status === 'done'
-      ? lang === 'th'
-        ? 'การจำลองเสร็จสิ้นแล้ว'
-        : 'Simulation completed.'
+      ? msg('shared:simulationCompleted')
       : run.status === 'cancelled'
-        ? lang === 'th'
-          ? 'ยกเลิกการจำลองแล้ว'
-          : 'Simulation cancelled.'
+        ? msg('shared:simulationCancelled')
         : run.status === 'error'
           ? run.message
           : '';
@@ -34,17 +32,12 @@ export function RunControls() {
         <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
           <div className="mb-2 flex items-center justify-between text-xs tabular-nums">
             <span className="font-medium text-ms-text">
-              {isPaused
-                ? lang === 'th'
-                  ? 'หยุดชั่วคราว'
-                  : 'Paused'
-                : lang === 'th'
-                  ? 'กำลังจำลอง...'
-                  : 'Running simulation...'}
+              {isPaused ? msg('shared:paused') : msg('shared:runningSimulation')}
             </span>
             <span className="text-ms-muted">
               {formatNumber(run.progress.completed, lang, 0)} /{' '}
-              {formatNumber(run.progress.total, lang, 0)} ({formatPercent(run.progress.ratio, lang, 0)})
+              {formatNumber(run.progress.total, lang, 0)} (
+              {formatPercent(run.progress.ratio, lang, 0)})
             </span>
           </div>
 
@@ -69,7 +62,7 @@ export function RunControls() {
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-4 text-sm font-medium text-ms-text"
               >
                 <Pause className="size-4" />
-                <span>{lang === 'th' ? 'หยุดชั่วคราว' : 'Pause'}</span>
+                <span>{msg('shared:pause')}</span>
               </button>
             ) : (
               <button
@@ -78,7 +71,7 @@ export function RunControls() {
                 className="btn-primary-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-sm font-semibold"
               >
                 <Play className="size-4" />
-                <span>{lang === 'th' ? 'ทำต่อ' : 'Resume'}</span>
+                <span>{msg('shared:resume')}</span>
               </button>
             )}
 
@@ -88,14 +81,17 @@ export function RunControls() {
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-loss px-4 text-sm font-medium text-ms-loss"
             >
               <Square className="size-4" />
-              <span>{lang === 'th' ? 'ยกเลิก' : 'Cancel'}</span>
+              <span>{msg('shared:cancel')}</span>
             </button>
           </div>
         </div>
       )}
 
       {run.status === 'error' && (
-        <div role="alert" className="rounded-xl border border-ms-loss bg-ms-surface p-3 text-sm text-ms-loss">
+        <div
+          role="alert"
+          className="rounded-xl border border-ms-loss bg-ms-surface p-3 text-sm text-ms-loss"
+        >
           {run.message}
         </div>
       )}

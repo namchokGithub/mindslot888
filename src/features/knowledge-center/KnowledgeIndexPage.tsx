@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowRight,
@@ -11,6 +11,8 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import { Placeholder } from '@/shared/components/Placeholder';
 import { THAILAND_MENTAL_HEALTH_HOTLINE } from '@/shared/constants/help';
 import { useSettingsStore } from '@/stores/settings';
@@ -23,12 +25,10 @@ import {
 
 export default function KnowledgeIndexPage() {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const [glossaryQuery, setGlossaryQuery] = useState('');
 
-  useEffect(() => {
-    document.title =
-      lang === 'th' ? 'คลังความรู้ — MindsLot888' : 'Knowledge Center — MindsLot888';
-  }, [lang]);
+  usePageTitle(msg('titles:knowledge'));
 
   const filteredGlossary = useMemo(() => {
     const query = glossaryQuery.trim().toLowerCase();
@@ -52,49 +52,44 @@ export default function KnowledgeIndexPage() {
       <header className="space-y-3">
         <div className="space-y-1.5">
           <h1 className="font-heading text-2xl font-semibold text-ms-gold sm:text-3xl">
-            {lang === 'th' ? 'คลังความรู้' : 'Knowledge Center'}
+            {msg('knowledgeCenter:knowledgeCenter')}
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-ms-muted">
-            {lang === 'th'
-              ? 'คำอธิบายภาษาที่เข้าใจง่ายเกี่ยวกับกลไกคณิตศาสตร์ของเกมพนัน คำศัพท์พื้นฐาน ความเข้าใจผิดที่พบบ่อย แหล่งอ้างอิงที่ตรวจสอบได้ และช่องทางขอความช่วยเหลือ'
-              : 'Plain-language guides to the math behind gambling games, core glossary terms, common misconceptions, verified references, and support resources.'}
+            {msg('knowledgeCenter:plainLanguageGuidesToTheMathBehind')}
           </p>
         </div>
 
         {/* Section quick navigation */}
-        <nav
-          aria-label={lang === 'th' ? 'ข้ามไปยังหัวข้อในหน้านี้' : 'Jump to section'}
-          className="flex flex-wrap gap-2"
-        >
+        <nav aria-label={msg('knowledgeCenter:jumpToSection')} className="flex flex-wrap gap-2">
           <a
             href="#articles"
             className="inline-flex min-h-[44px] items-center rounded-lg border border-ms-border-control bg-ms-surface px-3.5 py-2 text-sm font-medium text-ms-text hover:border-ms-gold-highlight"
           >
-            {lang === 'th' ? 'บทความแนวคิด' : 'Articles'}
+            {msg('knowledgeCenter:articles')}
           </a>
           <a
             href="#glossary"
             className="inline-flex min-h-[44px] items-center rounded-lg border border-ms-border-control bg-ms-surface px-3.5 py-2 text-sm font-medium text-ms-text hover:border-ms-gold-highlight"
           >
-            {lang === 'th' ? 'คำศัพท์ (12 คำ)' : 'Glossary (12)'}
+            {msg('knowledgeCenter:glossary12')}
           </a>
           <a
             href="#myths-and-facts"
             className="inline-flex min-h-[44px] items-center rounded-lg border border-ms-border-control bg-ms-surface px-3.5 py-2 text-sm font-medium text-ms-text hover:border-ms-gold-highlight"
           >
-            {lang === 'th' ? 'ความเข้าใจผิดกับข้อเท็จจริง' : 'Myths & Facts'}
+            {msg('knowledgeCenter:mythsFacts')}
           </a>
           <a
             href="#references"
             className="inline-flex min-h-[44px] items-center rounded-lg border border-ms-border-control bg-ms-surface px-3.5 py-2 text-sm font-medium text-ms-text hover:border-ms-gold-highlight"
           >
-            {lang === 'th' ? 'แหล่งอ้างอิง' : 'References'}
+            {msg('knowledgeCenter:references')}
           </a>
           <a
             href="#support"
             className="inline-flex min-h-[44px] items-center rounded-lg border border-ms-border-control bg-ms-surface px-3.5 py-2 text-sm font-medium text-ms-text hover:border-ms-gold-highlight"
           >
-            {lang === 'th' ? 'ขอความช่วยเหลือ' : 'Get help'}
+            {msg('knowledgeCenter:getHelp')}
           </a>
         </nav>
       </header>
@@ -107,7 +102,7 @@ export default function KnowledgeIndexPage() {
             id="knowledge-articles-heading"
             className="font-heading text-xl font-semibold text-ms-gold"
           >
-            {lang === 'th' ? 'บทความแนวคิดพื้นฐาน' : 'Concept Articles'}
+            {msg('knowledgeCenter:conceptArticles')}
           </h2>
         </div>
 
@@ -139,7 +134,7 @@ export default function KnowledgeIndexPage() {
                     to={`/knowledge/${article.slug}`}
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-ms-border-control bg-ms-bg px-4 py-2 text-sm font-semibold text-ms-text hover:border-ms-gold-highlight"
                   >
-                    <span>{lang === 'th' ? 'อ่านบทความ' : 'Read article'}</span>
+                    <span>{msg('knowledgeCenter:readArticle')}</span>
                     <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                   </Link>
                 </div>
@@ -159,19 +154,17 @@ export default function KnowledgeIndexPage() {
                 id="knowledge-glossary-heading"
                 className="font-heading text-xl font-semibold text-ms-gold"
               >
-                {lang === 'th' ? 'คำศัพท์สำคัญ' : 'Glossary'}
+                {msg('knowledgeCenter:glossary')}
               </h2>
             </div>
             <p className="text-sm text-ms-muted">
-              {lang === 'th'
-                ? 'ค้นหาได้ทั้งภาษาไทยและภาษาอังกฤษ เช่น RTP, RNG หรือ ความผันผวน'
-                : 'Search in Thai or English, such as RTP, RNG, volatility, or turnover.'}
+              {msg('knowledgeCenter:searchInThaiOrEnglishSuchAs')}
             </p>
           </div>
 
           <div className="w-full sm:max-w-xs">
             <label htmlFor="glossary-search" className="sr-only">
-              {lang === 'th' ? 'ค้นหาคำศัพท์' : 'Search glossary terms'}
+              {msg('knowledgeCenter:searchGlossaryTerms')}
             </label>
             <div className="relative flex items-center">
               <Search
@@ -183,14 +176,14 @@ export default function KnowledgeIndexPage() {
                 type="search"
                 value={glossaryQuery}
                 onChange={(e) => setGlossaryQuery(e.target.value)}
-                placeholder={lang === 'th' ? 'กรองคำศัพท์...' : 'Filter glossary...'}
+                placeholder={msg('knowledgeCenter:filterGlossary')}
                 className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-surface py-2 pr-11 pl-9 text-sm text-ms-text placeholder:text-ms-muted"
               />
               {glossaryQuery.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setGlossaryQuery('')}
-                  aria-label={lang === 'th' ? 'ล้างคำค้นหา' : 'Clear search'}
+                  aria-label={msg('knowledgeCenter:clearSearch')}
                   className="absolute right-0 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ms-muted hover:text-ms-text"
                 >
                   <X className="size-4" aria-hidden="true" />
@@ -201,17 +194,16 @@ export default function KnowledgeIndexPage() {
         </div>
 
         <p className="text-xs text-ms-muted tabular-nums" aria-live="polite">
-          {lang === 'th'
-            ? `แสดง ${filteredGlossary.length} จาก ${GLOSSARY_TERMS.length} คำศัพท์`
-            : `Showing ${filteredGlossary.length} of ${GLOSSARY_TERMS.length} terms`}
+          {msg('knowledgeCenter:showingOfTerms', {
+            filteredGlossaryTotal: filteredGlossary.length,
+            termsTotal: GLOSSARY_TERMS.length,
+          })}
         </p>
 
         {filteredGlossary.length === 0 ? (
           <div className="rounded-xl border border-ms-border bg-ms-surface p-6 text-center">
             <p className="text-sm text-ms-muted">
-              {lang === 'th'
-                ? 'ไม่พบคำศัพท์ที่ตรงกับคำค้นหานี้ ลองใช้คำสั้นลงหรือล้างตัวกรอง'
-                : 'No glossary terms match that search. Try a shorter keyword or clear the filter.'}
+              {msg('knowledgeCenter:noGlossaryTermsMatchThatSearchTry')}
             </p>
           </div>
         ) : (
@@ -233,7 +225,7 @@ export default function KnowledgeIndexPage() {
                   <p>{lang === 'th' ? item.definitionTh : item.definitionEn}</p>
                   <p className="rounded-lg bg-ms-bg px-3 py-2 text-xs leading-relaxed text-ms-muted">
                     <span className="font-semibold text-ms-gold">
-                      {lang === 'th' ? 'ตัวอย่าง: ' : 'Example: '}
+                      {msg('knowledgeCenter:example')}
                     </span>
                     {lang === 'th' ? item.exampleTh : item.exampleEn}
                   </p>
@@ -245,11 +237,7 @@ export default function KnowledgeIndexPage() {
       </section>
 
       {/* 3. Myths & Facts */}
-      <section
-        id="myths-and-facts"
-        aria-labelledby="knowledge-myths-heading"
-        className="space-y-4"
-      >
+      <section id="myths-and-facts" aria-labelledby="knowledge-myths-heading" className="space-y-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <ShieldAlert className="size-5 shrink-0 text-ms-gold" aria-hidden="true" />
@@ -257,13 +245,11 @@ export default function KnowledgeIndexPage() {
               id="knowledge-myths-heading"
               className="font-heading text-xl font-semibold text-ms-gold"
             >
-              {lang === 'th' ? 'ความเข้าใจผิดกับข้อเท็จจริง' : 'Myths & Facts'}
+              {msg('knowledgeCenter:mythsFacts')}
             </h2>
           </div>
           <p className="text-sm text-ms-muted">
-            {lang === 'th'
-              ? '6 ความเข้าใจผิดที่พบบ่อยเกี่ยวกับเกมสุ่มและอัตราต่อรอง พร้อมข้อเท็จจริงที่ตรวจสอบได้ผ่านการจำลอง'
-              : 'Six common misconceptions about random games and odds, paired with plain-language facts you can test in the labs.'}
+            {msg('knowledgeCenter:sixCommonMisconceptionsAboutRandomGamesAnd')}
           </p>
         </div>
 
@@ -276,9 +262,7 @@ export default function KnowledgeIndexPage() {
               <div className="space-y-3">
                 <div className="space-y-1">
                   <span className="inline-block rounded-md border border-ms-loss/40 bg-ms-bg px-2 py-0.5 text-xs font-semibold text-ms-loss">
-                    {lang === 'th'
-                      ? `ความเข้าใจผิด #${index + 1}`
-                      : `Misconception #${index + 1}`}
+                    {msg('knowledgeCenter:misconception', { index: index + 1 })}
                   </span>
                   <h3 className="font-heading text-base font-semibold text-ms-text">
                     {lang === 'th' ? pair.mythTh : pair.mythEn}
@@ -287,7 +271,7 @@ export default function KnowledgeIndexPage() {
 
                 <div className="space-y-1 rounded-lg border border-ms-gain/30 bg-ms-bg p-3">
                   <span className="block text-xs font-semibold text-ms-gain">
-                    {lang === 'th' ? 'ข้อเท็จจริง' : 'Fact'}
+                    {msg('knowledgeCenter:fact')}
                   </span>
                   <p className="text-sm leading-relaxed text-ms-text">
                     {lang === 'th' ? pair.factTh : pair.factEn}
@@ -316,21 +300,16 @@ export default function KnowledgeIndexPage() {
             id="knowledge-references-heading"
             className="font-heading text-xl font-semibold text-ms-gold"
           >
-            {lang === 'th' ? 'แหล่งอ้างอิงที่ตรวจสอบแล้ว' : 'Verified References'}
+            {msg('knowledgeCenter:verifiedReferences')}
           </h2>
           <p className="text-sm text-ms-muted">
-            {lang === 'th'
-              ? 'แหล่งข้อมูลด้านล่างคือมาตรฐานทางเทคนิคและงานวิจัยที่ตรวจสอบแล้ว หัวข้อที่ไม่มีลิงก์อ้างอิงเฉพาะเป็นการอธิบายแนวคิดทางคณิตศาสตร์และการศึกษาทั่วไป'
-              : 'The sources below are verified technical standards and peer-reviewed studies. Topics without a listed source explain general mathematical or educational concepts.'}
+            {msg('knowledgeCenter:theSourcesBelowAreVerifiedTechnical')}
           </p>
         </div>
 
         <ul className="space-y-2.5">
           {VERIFIED_REFERENCES.map((ref) => (
-            <li
-              key={ref.id}
-              className="rounded-xl border border-ms-border bg-ms-surface p-4"
-            >
+            <li key={ref.id} className="rounded-xl border border-ms-border bg-ms-surface p-4">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <p className="text-sm font-semibold text-ms-text">
@@ -346,7 +325,7 @@ export default function KnowledgeIndexPage() {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3.5 py-2 text-xs font-semibold text-ms-gold hover:border-ms-gold-highlight"
                 >
-                  <span>{lang === 'th' ? 'เปิดแหล่งอ้างอิง' : 'Open source'}</span>
+                  <span>{msg('knowledgeCenter:openSource')}</span>
                   <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
                 </a>
               </div>
@@ -371,14 +350,10 @@ export default function KnowledgeIndexPage() {
               id="knowledge-support-heading"
               className="font-heading text-xl font-semibold text-ms-gold-highlight"
             >
-              {lang === 'th'
-                ? 'การตระหนักรู้ผลกระทบและขอความช่วยเหลือ'
-                : 'Harm Awareness & Support'}
+              {msg('knowledgeCenter:harmAwarenessSupport')}
             </h2>
             <p className="text-sm leading-relaxed text-ms-text">
-              {lang === 'th'
-                ? 'หากคุณหรือคนในครอบครัวกำลังกังวลเรื่องผลกระทบจากการพนัน ทั้งด้านการเงิน เวลา หรือความเครียด สามารถพูดคุยกับผู้ให้คำปรึกษาได้โดยไม่มีการตัดสิน'
-                : 'If you or someone in your family is worried about how gambling is affecting money, time, or stress, confidential and non-judgmental support is available.'}
+              {msg('knowledgeCenter:ifYouOrSomeoneInYourFamily')}
             </p>
           </div>
         </div>
@@ -390,9 +365,9 @@ export default function KnowledgeIndexPage() {
               : THAILAND_MENTAL_HEALTH_HOTLINE.nameEn}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-[#C9B896]">
-            {lang === 'th'
-              ? `รายงานข่าวในประเทศไทยระบุว่าให้บริการปรึกษาฟรีตลอด 24 ชั่วโมง รวมถึงคำปรึกษาเกี่ยวกับปัญหาการพนัน (ตรวจสอบข้อมูลล่าสุดเมื่อ ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked} กรุณายืนยันเวลาให้บริการปัจจุบันอีกครั้ง)`
-              : `Thai news reports describe this service as free, open 24 hours, and offering advice about gambling. (Last checked ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked}; please confirm current hours.)`}
+            {msg('knowledgeCenter:thaiNewsReportsDescribeThisServiceAs2', {
+              lastChecked: THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked,
+            })}
           </p>
 
           <div className="mt-4 flex flex-wrap gap-3">
@@ -402,9 +377,7 @@ export default function KnowledgeIndexPage() {
             >
               <Phone className="size-4 shrink-0" aria-hidden="true" />
               <span>
-                {lang === 'th'
-                  ? `โทร ${THAILAND_MENTAL_HEALTH_HOTLINE.number}`
-                  : `Call ${THAILAND_MENTAL_HEALTH_HOTLINE.number}`}
+                {msg('knowledgeCenter:call', { number: THAILAND_MENTAL_HEALTH_HOTLINE.number })}
               </span>
             </a>
 
@@ -413,11 +386,7 @@ export default function KnowledgeIndexPage() {
                 to={`/knowledge/${supportArticle.slug}`}
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#8A6D3B] bg-[#380E20] px-4 py-2.5 text-sm font-semibold text-[#FFF4DC] hover:border-[#F5D98A]"
               >
-                <span>
-                  {lang === 'th'
-                    ? 'อ่านแนวทางสังเกตสัญญาณและการคุยกับครอบครัว'
-                    : 'Read warning signs & family conversation guide'}
-                </span>
+                <span>{msg('knowledgeCenter:readWarningSignsFamilyConversationGuide')}</span>
                 <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
               </Link>
             )}

@@ -17,6 +17,8 @@ import {
   Sparkles,
   Ticket,
 } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import type { ExperimentRecord, MinorUnits } from '@/engine';
 import { experimentService } from '@/services/experiment';
 import { Placeholder } from '@/shared/components/Placeholder';
@@ -33,6 +35,9 @@ import {
   SLOT_STANDARD_METRICS,
   SLOT_STANDARD_PARTIAL_RETURN_RATE,
 } from './gameCatalog';
+
+const inThai = getMessages('th');
+const inEnglish = getMessages('en');
 
 interface HeroSlide {
   id: string;
@@ -52,47 +57,41 @@ const HERO_SLIDES: readonly HeroSlide[] = [
   {
     id: 'try',
     assetId: 'hero-try',
-    titleTh: 'ลองทดลองโดยไม่ใช้เงินจริง',
-    titleEn: 'Try it without real money',
-    subtitleTh:
-      'ทดลองเล่นสล็อตและหวยด้วยเครดิตจำลองทีละครั้งหรือนับแสนรอบ เพื่อสังเกตผลลัพธ์จริงด้วยตัวคุณเอง',
-    subtitleEn:
-      'Run single or large-batch slot and lottery experiments with virtual credits to observe outcomes firsthand.',
-    ctaTh: 'เปิดห้องทดลองสล็อต',
-    ctaEn: 'Open Slot Lab',
+    titleTh: inThai('home:tryItWithoutRealMoney'),
+    titleEn: inEnglish('home:tryItWithoutRealMoney'),
+    subtitleTh: inThai('home:runSingleOrLargeBatchSlotAnd'),
+    subtitleEn: inEnglish('home:runSingleOrLargeBatchSlotAnd'),
+    ctaTh: inThai('home:openSlotLab'),
+    ctaEn: inEnglish('home:openSlotLab'),
     to: '/lab/slot',
-    placeholderLabelTh: 'ทดลองโดยไม่ใช้เงินจริง',
-    placeholderLabelEn: 'Try without real money',
+    placeholderLabelTh: inThai('home:tryWithoutRealMoney'),
+    placeholderLabelEn: inEnglish('home:tryWithoutRealMoney'),
   },
   {
     id: 'odds',
     assetId: 'hero-odds',
-    titleTh: 'ดูอัตราต่อรองเบื้องหลังเกม',
-    titleEn: 'See the odds behind the game',
-    subtitleTh:
-      'เปิดดูโครงสร้างวงล้อ ตารางจ่ายรางวัล RTP และความได้เปรียบของเจ้ามือที่คำนวณจากแบบจำลองโดยตรง',
-    subtitleEn:
-      'Inspect reel weights, pay tables, theoretical RTP, and house edge calculated directly from the model.',
-    ctaTh: 'ดูเบื้องหลังเกม',
-    ctaEn: 'Open Behind the Game',
+    titleTh: inThai('home:seeTheOddsBehindTheGame'),
+    titleEn: inEnglish('home:seeTheOddsBehindTheGame'),
+    subtitleTh: inThai('home:inspectReelWeightsPayTablesTheoreticalRtp'),
+    subtitleEn: inEnglish('home:inspectReelWeightsPayTablesTheoreticalRtp'),
+    ctaTh: inThai('home:openBehindTheGame'),
+    ctaEn: inEnglish('home:openBehindTheGame'),
     to: '/behind/slot',
-    placeholderLabelTh: 'อัตราต่อรองเบื้องหลังเกม',
-    placeholderLabelEn: 'Odds behind the game',
+    placeholderLabelTh: inThai('home:oddsBehindTheGame'),
+    placeholderLabelEn: inEnglish('home:oddsBehindTheGame'),
   },
   {
     id: 'cost',
     assetId: 'hero-cost',
-    titleTh: 'ในหนึ่งปีอาจเสียไปเท่าไร?',
-    titleEn: 'What does it cost in a year?',
-    subtitleTh:
-      'ประเมินยอดหมุนเวียน ค่าคาดหมายการขาดทุน และเวลาที่ใช้ในหนึ่งปีจากตัวเลขที่คุณกำหนดเอง',
-    subtitleEn:
-      'Estimate annual turnover, expected net loss, and time spent using your own assumptions.',
-    ctaTh: 'คำนวณผลกระทบทางการเงินและเวลา',
-    ctaEn: 'Open Impact Calculator',
+    titleTh: inThai('home:whatDoesItCostInAYear'),
+    titleEn: inEnglish('home:whatDoesItCostInAYear'),
+    subtitleTh: inThai('home:estimateAnnualTurnoverExpectedNetLossAnd'),
+    subtitleEn: inEnglish('home:estimateAnnualTurnoverExpectedNetLossAnd'),
+    ctaTh: inThai('home:openImpactCalculator'),
+    ctaEn: inEnglish('home:openImpactCalculator'),
     to: '/impact',
-    placeholderLabelTh: 'ผลกระทบต่อเงินและเวลาในหนึ่งปี',
-    placeholderLabelEn: 'Annual financial and time impact',
+    placeholderLabelTh: inThai('home:annualFinancialAndTimeImpact'),
+    placeholderLabelEn: inEnglish('home:annualFinancialAndTimeImpact'),
   },
 ];
 
@@ -119,9 +118,12 @@ function summarizeRecord(record: ExperimentRecord, lang: 'th' | 'en'): LatestSum
       const netMinor = firstRun ? firstRun.summary.net : 0;
       const trials = firstRun ? firstRun.summary.trials : 0;
       const kindMap = {
-        single: { th: 'ทดลองทีละครั้ง', en: 'Single trials' },
-        batch: { th: 'จำลองแบบชุด', en: 'Batch simulation' },
-        comparison: { th: 'เปรียบเทียบระยะยาว', en: 'Long-term comparison' },
+        single: { th: inThai('home:singleTrials'), en: inEnglish('home:singleTrials') },
+        batch: { th: inThai('home:batchSimulation'), en: inEnglish('home:batchSimulation') },
+        comparison: {
+          th: inThai('home:longTermComparison'),
+          en: inEnglish('home:longTermComparison'),
+        },
       }[record.kind];
       return {
         id: record.id,
@@ -130,8 +132,8 @@ function summarizeRecord(record: ExperimentRecord, lang: 'th' | 'en'): LatestSum
         kindLabelTh: kindMap.th,
         kindLabelEn: kindMap.en,
         netMinor,
-        detailTh: `${formatNumber(trials, lang, 0)} รอบ`,
-        detailEn: `${formatNumber(trials, lang, 0)} trials`,
+        detailTh: inThai('home:trials', { trials: formatNumber(trials, lang, 0) }),
+        detailEn: inEnglish('home:trials', { trials: formatNumber(trials, lang, 0) }),
         isPopulationMean: false,
       };
     }
@@ -141,11 +143,11 @@ function summarizeRecord(record: ExperimentRecord, lang: 'th' | 'en'): LatestSum
         id: record.id,
         title: record.title,
         createdAt: record.createdAt,
-        kindLabelTh: 'ห้องทดลองความยุติธรรม',
-        kindLabelEn: 'Fairness Lab',
+        kindLabelTh: inThai('home:fairnessLab'),
+        kindLabelEn: inEnglish('home:fairnessLab'),
         netMinor: summary.net,
-        detailTh: `${formatNumber(summary.trials, lang, 0)} รอบ`,
-        detailEn: `${formatNumber(summary.trials, lang, 0)} trials`,
+        detailTh: inThai('home:trials', { trials: formatNumber(summary.trials, lang, 0) }),
+        detailEn: inEnglish('home:trials', { trials: formatNumber(summary.trials, lang, 0) }),
         isPopulationMean: false,
       };
     }
@@ -155,11 +157,15 @@ function summarizeRecord(record: ExperimentRecord, lang: 'th' | 'en'): LatestSum
         id: record.id,
         title: record.title,
         createdAt: record.createdAt,
-        kindLabelTh: 'จำลองกลุ่มผู้เล่น',
-        kindLabelEn: 'Population simulation',
+        kindLabelTh: inThai('home:populationSimulation'),
+        kindLabelEn: inEnglish('home:populationSimulation'),
         netMinor: meanNetMinor,
-        detailTh: `${formatNumber(record.players, lang, 0)} ผู้เล่นจำลอง`,
-        detailEn: `${formatNumber(record.players, lang, 0)} simulated players`,
+        detailTh: inThai('home:simulatedPlayers', {
+          players: formatNumber(record.players, lang, 0),
+        }),
+        detailEn: inEnglish('home:simulatedPlayers', {
+          players: formatNumber(record.players, lang, 0),
+        }),
         isPopulationMean: true,
       };
     }
@@ -189,6 +195,7 @@ function useIsDesktopBanner(): boolean {
 
 export default function HomePage() {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const reducedMotion = useReducedMotion();
   const isDesktopBanner = useIsDesktopBanner();
 
@@ -200,9 +207,7 @@ export default function HomePage() {
   const [historyLoading, setHistoryLoading] = useState(true);
   const [storageUnavailable, setStorageUnavailable] = useState(false);
 
-  useEffect(() => {
-    document.title = lang === 'th' ? 'หน้าแรก — MindsLot888' : 'Home — MindsLot888';
-  }, [lang]);
+  usePageTitle(msg('titles:home'));
 
   // Auto-advance carousel every 8 seconds unless reduced motion, paused, or user interacted
   const shouldAutoAdvance = !reducedMotion && !isPaused && !userStopped;
@@ -270,38 +275,38 @@ export default function HomePage() {
   const categories = [
     {
       to: '/lab/slot',
-      labelTh: 'สล็อต',
-      labelEn: 'Slot',
+      labelTh: inThai('home:slot'),
+      labelEn: inEnglish('home:slot'),
       icon: <FlaskConical className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
       to: '/lab/lottery',
-      labelTh: 'หวย',
-      labelEn: 'Lottery',
+      labelTh: inThai('home:lottery'),
+      labelEn: inEnglish('home:lottery'),
       icon: <Ticket className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
       to: '/fairness',
-      labelTh: 'ความยุติธรรม',
-      labelEn: 'Fairness',
+      labelTh: inThai('home:fairness'),
+      labelEn: inEnglish('home:fairness'),
       icon: <Scale className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
       to: '/psychology',
-      labelTh: 'จิตวิทยา',
-      labelEn: 'Psychology',
+      labelTh: inThai('home:psychology'),
+      labelEn: inEnglish('home:psychology'),
       icon: <Brain className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
       to: '/impact',
-      labelTh: 'ผลกระทบ',
-      labelEn: 'Impact',
+      labelTh: inThai('home:impact'),
+      labelEn: inEnglish('home:impact'),
       icon: <Calculator className="size-5 text-ms-gold" aria-hidden="true" />,
     },
     {
       to: '/knowledge',
-      labelTh: 'คลังความรู้',
-      labelEn: 'Knowledge',
+      labelTh: inThai('home:knowledge'),
+      labelEn: inEnglish('home:knowledge'),
       icon: <BookOpen className="size-5 text-ms-gold" aria-hidden="true" />,
     },
   ];
@@ -310,35 +315,55 @@ export default function HomePage() {
     {
       id: 'partial-return',
       stat: `${formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1)} / ${formatPercent(SLOT_STANDARD_PARTIAL_RETURN_RATE, lang, 1)}`,
-      titleTh: 'ออกรางวัลบ่อย แต่ส่วนใหญ่ยังขาดทุน',
-      titleEn: 'Frequent hits, mostly net losses',
-      bodyTh: `ในสล็อตมาตรฐาน (สมมติ) มีการจ่ายคืน ${formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1)} ของรอบ แต่ ${formatPercent(SLOT_STANDARD_PARTIAL_RETURN_RATE, lang, 1)} เป็นการคืนเพียงครึ่งเดียวของเครดิตที่ลง ซึ่งยังคงเป็นการขาดทุนสุทธิ`,
-      bodyEn: `In the hypothetical Standard Slot, ${formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1)} of spins return something, yet ${formatPercent(SLOT_STANDARD_PARTIAL_RETURN_RATE, lang, 1)} return only half the wager — still a net loss.`,
+      titleTh: inThai('home:frequentHitsMostlyNetLosses'),
+      titleEn: inEnglish('home:frequentHitsMostlyNetLosses'),
+      bodyTh: inThai('home:inTheHypotheticalStandardSlotOfSpins', {
+        hitFrequency: formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1),
+        partialReturnRate: formatPercent(SLOT_STANDARD_PARTIAL_RETURN_RATE, lang, 1),
+      }),
+      bodyEn: inEnglish('home:inTheHypotheticalStandardSlotOfSpins', {
+        hitFrequency: formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1),
+        partialReturnRate: formatPercent(SLOT_STANDARD_PARTIAL_RETURN_RATE, lang, 1),
+      }),
       to: '/psychology/losses-disguised-as-wins',
-      linkLabelTh: 'ดูบทเรียนขาดทุนที่ดูเหมือนได้',
-      linkLabelEn: 'Explore losses disguised as wins',
+      linkLabelTh: inThai('home:exploreLossesDisguisedAsWins'),
+      linkLabelEn: inEnglish('home:exploreLossesDisguisedAsWins'),
     },
     {
       id: 'same-hit-different-rtp',
       stat: `${formatPercent(SLOT_STANDARD_METRICS.rtp, lang, 2)} vs ${formatPercent(SLOT_LOW_RETURN_METRICS.rtp, lang, 2)}`,
-      titleTh: 'ความถี่ออกรางวัลเท่ากัน แต่ผลตอบแทนต่างกันมาก',
-      titleEn: 'Same hit rate, very different RTP',
-      bodyTh: `สล็อตมาตรฐาน (RTP ${formatPercent(SLOT_STANDARD_METRICS.rtp, lang, 2)}) และสล็อตผลตอบแทนต่ำ (RTP ${formatPercent(SLOT_LOW_RETURN_METRICS.rtp, lang, 2)}) ออกรางวัลถี่เท่ากันทุกประการที่ ${formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1)} แตกต่างเพียงอัตราจ่ายรางวัลใหญ่`,
-      bodyEn: `Standard Slot (${formatPercent(SLOT_STANDARD_METRICS.rtp, lang, 2)} RTP) and Low-Return Slot (${formatPercent(SLOT_LOW_RETURN_METRICS.rtp, lang, 2)} RTP) hit at the exact same ${formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1)} rate — only top payouts differ.`,
+      titleTh: inThai('home:sameHitRateVeryDifferentRtp'),
+      titleEn: inEnglish('home:sameHitRateVeryDifferentRtp'),
+      bodyTh: inThai('home:standardSlotRtpAndLowReturnSlot', {
+        rtp: formatPercent(SLOT_STANDARD_METRICS.rtp, lang, 2),
+        rtp2: formatPercent(SLOT_LOW_RETURN_METRICS.rtp, lang, 2),
+        hitFrequency: formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1),
+      }),
+      bodyEn: inEnglish('home:standardSlotRtpAndLowReturnSlot', {
+        rtp: formatPercent(SLOT_STANDARD_METRICS.rtp, lang, 2),
+        rtp2: formatPercent(SLOT_LOW_RETURN_METRICS.rtp, lang, 2),
+        hitFrequency: formatPercent(SLOT_STANDARD_METRICS.hitFrequency, lang, 1),
+      }),
       to: '/behind/slot',
-      linkLabelTh: 'เปรียบเทียบในเบื้องหลังเกม',
-      linkLabelEn: 'Compare in Behind the Game',
+      linkLabelTh: inThai('home:compareInBehindTheGame'),
+      linkLabelEn: inEnglish('home:compareInBehindTheGame'),
     },
     {
       id: 'low-volatility-edge',
       stat: `${formatPercent(SLOT_LOW_VOL_METRICS.houseEdge, lang, 2)}`,
-      titleTh: 'ผันผวนต่ำกว่า ไม่ได้ลบความได้เปรียบเจ้ามือ',
-      titleEn: 'Lower volatility still keeps the house edge',
-      bodyTh: `สล็อตผันผวนต่ำ (RTP ${formatPercent(SLOT_LOW_VOL_METRICS.rtp, lang, 2)}) ทำให้ยอดแกว่งแคบลงและคืนเครดิตบ่อยขึ้น แต่ความได้เปรียบของเจ้ามือ ${formatPercent(SLOT_LOW_VOL_METRICS.houseEdge, lang, 2)} ยังคงทำงานในทุกจำนวนรอบที่เพิ่มขึ้น`,
-      bodyEn: `Low-Volatility Slot (${formatPercent(SLOT_LOW_VOL_METRICS.rtp, lang, 2)} RTP) creates smaller swings and more frequent returns, yet its ${formatPercent(SLOT_LOW_VOL_METRICS.houseEdge, lang, 2)} house edge still compounds over time.`,
+      titleTh: inThai('home:lowerVolatilityStillKeepsTheHouseEdge'),
+      titleEn: inEnglish('home:lowerVolatilityStillKeepsTheHouseEdge'),
+      bodyTh: inThai('home:lowVolatilitySlotRtpCreatesSmallerSwings', {
+        rtp: formatPercent(SLOT_LOW_VOL_METRICS.rtp, lang, 2),
+        houseEdge: formatPercent(SLOT_LOW_VOL_METRICS.houseEdge, lang, 2),
+      }),
+      bodyEn: inEnglish('home:lowVolatilitySlotRtpCreatesSmallerSwings', {
+        rtp: formatPercent(SLOT_LOW_VOL_METRICS.rtp, lang, 2),
+        houseEdge: formatPercent(SLOT_LOW_VOL_METRICS.houseEdge, lang, 2),
+      }),
       to: '/long-term',
-      linkLabelTh: 'ดูผลลัพธ์ระยะยาว',
-      linkLabelEn: 'See long-term simulation',
+      linkLabelTh: inThai('home:seeLongTermSimulation'),
+      linkLabelEn: inEnglish('home:seeLongTermSimulation'),
     },
   ];
 
@@ -349,21 +374,17 @@ export default function HomePage() {
       {/* Page heading */}
       <header className="space-y-1">
         <h1 className="font-heading text-2xl font-semibold text-ms-gold sm:text-3xl">
-          {lang === 'th'
-            ? 'ห้องทดลองทำความเข้าใจกลไกการพนัน'
-            : 'Interactive Gambling Mechanics Lab'}
+          {msg('home:interactiveGamblingMechanicsLab')}
         </h1>
         <p className="max-w-2xl text-sm text-ms-muted sm:text-base">
-          {lang === 'th'
-            ? 'ทดลองด้วยเครดิตจำลอง เปิดดูตัวเลขเบื้องหลัง และทำความเข้าใจผลลัพธ์ในระยะยาวโดยไม่ใช้เงินจริง'
-            : 'Experiment with virtual credits, reveal the math behind each game, and understand long-term outcomes with no real money.'}
+          {msg('home:experimentWithVirtualCreditsRevealTheMath')}
         </p>
       </header>
 
       {/* Hero carousel */}
       <section
         aria-roledescription="carousel"
-        aria-label={lang === 'th' ? 'หัวข้อแนะนำ' : 'Featured highlights'}
+        aria-label={msg('home:featuredHighlights')}
         className="overflow-hidden rounded-xl border border-ms-border bg-ms-surface"
       >
         <div className="p-3 sm:p-4">
@@ -401,7 +422,11 @@ export default function HomePage() {
 
           {/* Carousel controls */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#49351C] pt-3">
-            <div className="flex items-center gap-1" role="tablist" aria-label={lang === 'th' ? 'เลือกสไลด์' : 'Choose slide'}>
+            <div
+              className="flex items-center gap-1"
+              role="tablist"
+              aria-label={msg('home:chooseSlide')}
+            >
               {HERO_SLIDES.map((slide, idx) => {
                 const active = idx === slideIndex;
                 return (
@@ -410,11 +435,10 @@ export default function HomePage() {
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    aria-label={
-                      lang === 'th'
-                        ? `สไลด์ ${idx + 1}: ${slide.titleTh}`
-                        : `Slide ${idx + 1}: ${slide.titleEn}`
-                    }
+                    aria-label={msg('home:slide', {
+                      idx: idx + 1,
+                      title: lang === 'th' ? slide.titleTh : slide.titleEn,
+                    })}
                     onClick={() => handleSelectSlide(idx)}
                     className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg"
                   >
@@ -431,13 +455,13 @@ export default function HomePage() {
             <div className="flex items-center gap-2">
               {reducedMotion && (
                 <span className="text-xs text-[#C9B896]">
-                  {lang === 'th' ? 'ปิดการเลื่อนอัตโนมัติ (ลดการเคลื่อนไหว)' : 'Auto-advance off (reduced motion)'}
+                  {msg('home:autoAdvanceOffReducedMotion')}
                 </span>
               )}
               <button
                 type="button"
                 onClick={handlePrevSlide}
-                aria-label={lang === 'th' ? 'สไลด์ก่อนหน้า' : 'Previous slide'}
+                aria-label={msg('home:previousSlide')}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#8A6D3B] bg-[#1A1510]/60 text-[#FFF4DC] hover:border-[#F5D98A]"
               >
                 <ChevronLeft className="size-5" aria-hidden="true" />
@@ -445,7 +469,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={handleNextSlide}
-                aria-label={lang === 'th' ? 'สไลด์ถัดไป' : 'Next slide'}
+                aria-label={msg('home:nextSlide')}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#8A6D3B] bg-[#1A1510]/60 text-[#FFF4DC] hover:border-[#F5D98A]"
               >
                 <ChevronRight className="size-5" aria-hidden="true" />
@@ -455,13 +479,7 @@ export default function HomePage() {
                 onClick={handleTogglePause}
                 disabled={reducedMotion}
                 aria-label={
-                  shouldAutoAdvance
-                    ? lang === 'th'
-                      ? 'หยุดเลื่อนอัตโนมัติ'
-                      : 'Pause auto-advance'
-                    : lang === 'th'
-                      ? 'เล่นสไลด์อัตโนมัติ'
-                      : 'Resume auto-advance'
+                  shouldAutoAdvance ? msg('home:pauseAutoAdvance') : msg('home:resumeAutoAdvance')
                 }
                 aria-pressed={!shouldAutoAdvance}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#8A6D3B] bg-[#1A1510]/60 text-[#FFF4DC] hover:border-[#F5D98A] disabled:cursor-not-allowed disabled:opacity-50"
@@ -483,7 +501,7 @@ export default function HomePage() {
           id="home-categories-heading"
           className="font-heading text-lg font-semibold text-ms-gold"
         >
-          {lang === 'th' ? 'หมวดหมู่การเรียนรู้' : 'Explore by category'}
+          {msg('home:exploreByCategory')}
         </h2>
         <div className="flex gap-2.5 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-6">
           {categories.map((cat) => (
@@ -504,19 +522,17 @@ export default function HomePage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="home-games-heading" className="font-heading text-lg font-semibold text-ms-gold">
-              {lang === 'th' ? 'แบบจำลองเกมทั้งหมด' : 'Simulations & Game Covers'}
+              {msg('home:simulationsGameCovers')}
             </h2>
             <p className="text-xs text-ms-muted">
-              {lang === 'th'
-                ? 'สถานการณ์สมมติ ไม่ได้อ้างอิงเว็บไซต์จริง'
-                : 'Hypothetical scenario. Not based on a real website.'}
+              {msg('home:hypotheticalScenarioNotBasedOnAReal')}
             </p>
           </div>
           <Link
             to="/lab"
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-surface px-3.5 text-sm font-medium text-ms-text hover:border-ms-gold-highlight"
           >
-            <span>{lang === 'th' ? 'ไปที่รวมเกมจำลอง' : 'Open Game Lobby'}</span>
+            <span>{msg('home:openGameLobby')}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
@@ -538,10 +554,13 @@ export default function HomePage() {
                 </h3>
                 <div className="space-y-0.5 text-xs tabular-nums text-ms-muted">
                   <div>
-                    RTP: <span className="font-semibold text-ms-text">{formatPercent(game.metrics.rtp, lang, 2)}</span>
+                    RTP:{' '}
+                    <span className="font-semibold text-ms-text">
+                      {formatPercent(game.metrics.rtp, lang, 2)}
+                    </span>
                   </div>
                   <div>
-                    {lang === 'th' ? 'เจ้ามือได้เปรียบ' : 'House edge'}:{' '}
+                    {msg('home:houseEdge')}:{' '}
                     <span className="font-semibold text-ms-loss">
                       {formatPercent(game.metrics.houseEdge, lang, 2)}
                     </span>
@@ -565,9 +584,7 @@ export default function HomePage() {
                 <h3 className="font-heading text-sm font-semibold text-ms-text">
                   {lang === 'th' ? game.nameTh : game.nameEn}
                 </h3>
-                <span className="text-xs text-ms-muted">
-                  {lang === 'th' ? 'จะเพิ่มในภายหลัง' : 'Coming later'}
-                </span>
+                <span className="text-xs text-ms-muted">{msg('home:comingLater')}</span>
               </div>
             </article>
           ))}
@@ -582,7 +599,7 @@ export default function HomePage() {
             id="home-highlights-heading"
             className="font-heading text-lg font-semibold text-ms-gold"
           >
-            {lang === 'th' ? 'ข้อเท็จจริงสำคัญจากแบบจำลอง' : 'Key Findings from the Models'}
+            {msg('home:keyFindingsFromTheModels')}
           </h2>
         </div>
 
@@ -629,7 +646,7 @@ export default function HomePage() {
               id="home-latest-heading"
               className="font-heading text-lg font-semibold text-ms-gold"
             >
-              {lang === 'th' ? 'การทดลองล่าสุดของคุณ' : 'Your Latest Experiment'}
+              {msg('home:yourLatestExperiment')}
             </h2>
           </div>
           {latestView && (
@@ -637,16 +654,14 @@ export default function HomePage() {
               to="/history"
               className="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-ms-muted hover:text-ms-gold"
             >
-              <span>{lang === 'th' ? 'ดูประวัติทั้งหมด' : 'All history'}</span>
+              <span>{msg('home:allHistory')}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           )}
         </div>
 
         {historyLoading ? (
-          <p className="text-sm text-ms-muted">
-            {lang === 'th' ? 'กำลังโหลดข้อมูลจากเบราว์เซอร์...' : 'Loading local history...'}
-          </p>
+          <p className="text-sm text-ms-muted">{msg('home:loadingLocalHistory')}</p>
         ) : latestView ? (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
@@ -673,20 +688,12 @@ export default function HomePage() {
                   }
                 >
                   {latestView.isPopulationMean
-                    ? lang === 'th'
-                      ? 'ผลสุทธิเฉลี่ย '
-                      : 'Mean net '
+                    ? msg('home:meanNet')
                     : latestView.netMinor < 0
-                      ? lang === 'th'
-                        ? 'ขาดทุนสุทธิ '
-                        : 'Net loss '
+                      ? msg('home:netLoss')
                       : latestView.netMinor > 0
-                        ? lang === 'th'
-                          ? 'กำไรสุทธิ '
-                          : 'Net gain '
-                        : lang === 'th'
-                          ? 'เท่าทุน '
-                          : 'Break even '}
+                        ? msg('home:netGain')
+                        : msg('home:breakEven')}
                   {formatCredits(latestView.netMinor, lang, { signed: true })}
                 </span>
               </p>
@@ -696,7 +703,7 @@ export default function HomePage() {
               to={`/history/${latestView.id}`}
               className="btn-primary-gold inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold"
             >
-              <span>{lang === 'th' ? 'ดูรายงานการทดลอง' : 'View experiment report'}</span>
+              <span>{msg('home:viewExperimentReport')}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
@@ -704,18 +711,12 @@ export default function HomePage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <p className="text-sm font-medium text-ms-text">
-                {lang === 'th'
-                  ? 'ยังไม่มีประวัติการทดลองที่บันทึกไว้ในอุปกรณ์นี้'
-                  : 'No saved experiments on this device yet'}
+                {msg('home:noSavedExperimentsOnThisDeviceYet')}
               </p>
               <p className="text-xs text-ms-muted">
                 {storageUnavailable
-                  ? lang === 'th'
-                    ? 'เบราว์เซอร์นี้ไม่รองรับการจัดเก็บข้อมูลถาวร แต่คุณยังสามารถทดลองใช้งานได้ตามปกติ'
-                    : 'Local storage is unavailable in this browser, but you can still run simulations.'
-                  : lang === 'th'
-                    ? 'เริ่มทดลองสล็อตมาตรฐานด้วยเครดิตจำลอง เพื่อดูผลลัพธ์และบันทึกไว้เปรียบเทียบภายหลัง'
-                    : 'Start with the default Standard Slot experiment using virtual credits to observe and save results.'}
+                  ? msg('home:localStorageIsUnavailableInThisBrowser')
+                  : msg('home:startWithTheDefaultStandardSlotExperiment')}
               </p>
             </div>
 
@@ -723,9 +724,7 @@ export default function HomePage() {
               to="/lab/slot"
               className="btn-primary-gold inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
             >
-              <span>
-                {lang === 'th' ? 'เริ่มทดลองสล็อต (ค่าเริ่มต้น)' : 'Start default Slot experiment'}
-              </span>
+              <span>{msg('home:startDefaultSlotExperiment')}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
@@ -733,18 +732,19 @@ export default function HomePage() {
       </section>
 
       {/* Help resources and project info */}
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label={lang === 'th' ? 'ความช่วยเหลือและข้อมูลโครงการ' : 'Help resources and project information'}>
+      <section
+        className="grid grid-cols-1 gap-4 md:grid-cols-2"
+        aria-label={msg('home:helpResourcesAndProjectInformation')}
+      >
         <div className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5">
           <div className="flex items-center gap-2">
             <Phone className="size-5 text-ms-gold" aria-hidden="true" />
             <h2 className="font-heading text-base font-semibold text-ms-gold">
-              {lang === 'th' ? 'ขอความช่วยเหลือ' : 'Get help'}
+              {msg('home:getHelp')}
             </h2>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-ms-muted">
-            {lang === 'th'
-              ? 'หากการพนันเริ่มส่งผลกระทบต่อการเงิน ความสัมพันธ์ หรือความสบายใจของคุณหรือคนใกล้ตัว สามารถพูดคุยกับผู้เชี่ยวชาญได้โดยไม่เสียค่าใช้จ่าย'
-              : 'If gambling is affecting finances, relationships, or peace of mind for you or someone close to you, free and confidential support is available.'}
+            {msg('home:ifGamblingIsAffectingFinancesRelationships')}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <a
@@ -760,9 +760,9 @@ export default function HomePage() {
             </a>
           </div>
           <p className="mt-2.5 text-xs text-ms-muted">
-            {lang === 'th'
-              ? `ตรวจสอบข้อมูลล่าสุดเมื่อ ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked} กรุณาตรวจสอบเวลาให้บริการล่าสุดอีกครั้ง`
-              : `Last checked ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked}. Please confirm current operating hours.`}
+            {msg('home:lastCheckedPleaseConfirmCurrentOperating', {
+              lastChecked: THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked,
+            })}
           </p>
         </div>
 
@@ -770,20 +770,18 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
             <Info className="size-5 text-ms-gold" aria-hidden="true" />
             <h2 className="font-heading text-base font-semibold text-ms-gold">
-              {lang === 'th' ? 'เกี่ยวกับ MindsLot888' : 'About MindsLot888'}
+              {msg('home:aboutMindslot888')}
             </h2>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-ms-muted">
-            {lang === 'th'
-              ? 'MindsLot888 เป็นเว็บแอปเพื่อการศึกษาที่ทำงานบนอุปกรณ์ของคุณทั้งหมด (Local-first) ไม่มีการใช้เงินจริง ไม่ต้องสมัครสมาชิก ไม่ส่งข้อมูลไปเซิร์ฟเวอร์ภายนอก และทุกแบบจำลองเป็นสถานการณ์สมมติเพื่ออธิบายกลไกทางคณิตศาสตร์เท่านั้น'
-              : 'MindsLot888 is a free, local-first educational web app. It never uses real money, requires no account, sends no data to external servers, and uses hypothetical mathematical models to explain how gambling works.'}
+            {msg('home:mindslot888IsAFreeLocalFirstEducational')}
           </p>
           <div className="mt-3">
             <Link
               to="/knowledge"
               className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-ms-gold hover:underline"
             >
-              <span>{lang === 'th' ? 'อ่านคลังความรู้และแหล่งอ้างอิง' : 'Read Knowledge Center & references'}</span>
+              <span>{msg('home:readKnowledgeCenterReferences')}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>

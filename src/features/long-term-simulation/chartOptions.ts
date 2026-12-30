@@ -7,6 +7,7 @@ import {
   formatPercent,
   minorToCredits,
 } from '@/shared/utils/format';
+import { getMessages } from '@/app/i18n/messages';
 
 export interface ChartPayload {
   option: EChartsCoreOption;
@@ -91,6 +92,7 @@ export function buildRtpConvergenceChart(
   lang: AppLanguage,
   theme: 'dark' | 'light',
 ): ChartPayload {
+  const msg = getMessages(lang);
   const palette = getPalette(theme);
   const points = downsample(
     summary.rtpTimeline.filter((p) => p.trial > 0),
@@ -99,13 +101,11 @@ export function buildRtpConvergenceChart(
   const data = points.map((p) => [p.trial, Number((p.observedRtp * 100).toFixed(4))]);
   const theoryPct = Number((theoreticalRtp * 100).toFixed(4));
 
-  const xName = lang === 'th' ? 'จำนวนรอบ (สเกลลอการิทึม)' : 'Trials (log scale)';
-  const yName = lang === 'th' ? 'RTP ที่เกิดขึ้นจริง (%)' : 'Observed RTP (%)';
-  const seriesName = lang === 'th' ? 'RTP ที่เกิดขึ้นจริง' : 'Observed RTP';
+  const xName = msg('longTerm:trialsLogScale');
+  const yName = msg('longTerm:observedRtp3');
+  const seriesName = msg('longTerm:observedRtp');
   const theoryLabel =
-    lang === 'th'
-      ? `RTP ตามทฤษฎี (${formatPercent(theoreticalRtp, lang, 2)})`
-      : `Theoretical RTP (${formatPercent(theoreticalRtp, lang, 2)})`;
+    msg('longTerm:theoreticalRtp2', { theoreticalRtp: formatPercent(theoreticalRtp, lang, 2) });
 
   const option: EChartsCoreOption = {
     tooltip: {
@@ -165,9 +165,7 @@ export function buildRtpConvergenceChart(
 
   const tableSample = downsample(points, 25);
   const tableHeaders =
-    lang === 'th'
-      ? ['รอบที่', 'RTP ที่เกิดขึ้นจริง (%)', 'RTP ตามทฤษฎี (%)', 'ส่วนต่าง (%)']
-      : ['Trial', 'Observed RTP (%)', 'Theoretical RTP (%)', 'Difference (%)'];
+    [msg('longTerm:trial'), msg('longTerm:observedRtp3'), msg('longTerm:theoreticalRtp3'), msg('longTerm:difference')];
   const tableRows = tableSample.map((p) => {
     const diff = (p.observedRtp - theoreticalRtp) * 100;
     const sign = diff > 0 ? '+' : '';
@@ -190,6 +188,7 @@ export function buildCumulativeNetChart(
   lang: AppLanguage,
   theme: 'dark' | 'light',
 ): ChartPayload {
+  const msg = getMessages(lang);
   const palette = getPalette(theme);
   const points = downsample(summary.timeline, 501);
   const wagerCredits = minorToCredits(wager);
@@ -203,10 +202,10 @@ export function buildCumulativeNetChart(
     Number((-p.trial * wagerCredits * houseEdge).toFixed(2)),
   ]);
 
-  const xName = lang === 'th' ? 'จำนวนรอบ' : 'Trials';
-  const yName = lang === 'th' ? 'ผลสุทธิสะสม (เครดิตจำลอง)' : 'Cumulative net (credits)';
-  const actualLabel = lang === 'th' ? 'ผลสุทธิจริง' : 'Actual net';
-  const expectedLabel = lang === 'th' ? 'ผลสุทธิคาดหมายตามทฤษฎี' : 'Expected net';
+  const xName = msg('longTerm:trials2');
+  const yName = msg('longTerm:cumulativeNetCredits');
+  const actualLabel = msg('longTerm:actualNet');
+  const expectedLabel = msg('longTerm:expectedNet2');
 
   const option: EChartsCoreOption = {
     tooltip: {
@@ -214,7 +213,7 @@ export function buildCumulativeNetChart(
       valueFormatter: (value: unknown) =>
         typeof value === 'number'
           ? `${value > 0 ? '+' : ''}${formatNumber(value, lang, 2)} ${
-              lang === 'th' ? 'เครดิตจำลอง' : 'credits'
+              msg('longTerm:credits')
             }`
           : String(value ?? ''),
     },
@@ -265,9 +264,7 @@ export function buildCumulativeNetChart(
 
   const tableSample = downsample(points, 25);
   const tableHeaders =
-    lang === 'th'
-      ? ['รอบที่', 'ผลสุทธิจริง (เครดิตจำลอง)', 'ผลสุทธิคาดหมาย (เครดิตจำลอง)']
-      : ['Trial', 'Actual net (credits)', 'Expected net (credits)'];
+    [msg('longTerm:trial'), msg('longTerm:actualNetCredits'), msg('longTerm:expectedNetCredits')];
   const tableRows = tableSample.map((p) => {
     const actualMinor = p.balance - initialBalance;
     const expectedMinor = Math.round(-p.trial * wager * houseEdge);
@@ -286,11 +283,10 @@ export function buildOutcomeDistributionChart(
   lang: AppLanguage,
   theme: 'dark' | 'light',
 ): ChartPayload {
+  const msg = getMessages(lang);
   const palette = getPalette(theme);
   const categories =
-    lang === 'th'
-      ? ['กำไรสุทธิ', 'เท่าทุน', 'ได้คืนบางส่วน (ขาดทุน)', 'เสียเต็ม']
-      : ['Net win', 'Break even', 'Partial return (loss)', 'Total loss'];
+    [msg('longTerm:netWin'), msg('longTerm:breakEven'), msg('longTerm:partialReturnLoss'), msg('longTerm:totalLoss')];
 
   const counts = [
     summary.netWinTrials,
@@ -309,13 +305,13 @@ export function buildOutcomeDistributionChart(
       textStyle: { color: palette.text },
       valueFormatter: (value: unknown) =>
         typeof value === 'number'
-          ? `${formatNumber(value, lang, 0)} ${lang === 'th' ? 'รอบ' : 'trials'}`
+          ? `${formatNumber(value, lang, 0)} ${msg('longTerm:trials3')}`
           : String(value ?? ''),
     },
     grid: { left: 68, right: 20, top: 28, bottom: 48 },
     xAxis: {
       type: 'category',
-      name: lang === 'th' ? 'ประเภทผลลัพธ์ต่อรอบ' : 'Trial outcome category',
+      name: msg('longTerm:trialOutcomeCategory'),
       nameLocation: 'middle',
       nameGap: 30,
       nameTextStyle: { color: palette.muted, fontSize: 11 },
@@ -325,7 +321,7 @@ export function buildOutcomeDistributionChart(
     },
     yAxis: {
       type: 'value',
-      name: lang === 'th' ? 'จำนวนรอบ (รอบ)' : 'Count (trials)',
+      name: msg('longTerm:countTrials'),
       nameTextStyle: { color: palette.muted, fontSize: 11 },
       axisLabel: {
         color: palette.muted,
@@ -335,7 +331,7 @@ export function buildOutcomeDistributionChart(
     },
     series: [
       {
-        name: lang === 'th' ? 'จำนวนรอบ' : 'Trials',
+        name: msg('longTerm:trials2'),
         type: 'bar',
         barMaxWidth: 56,
         data: counts.map((value, idx) => ({
@@ -348,9 +344,7 @@ export function buildOutcomeDistributionChart(
 
   const total = Math.max(1, summary.trials);
   const tableHeaders =
-    lang === 'th'
-      ? ['ประเภทผลลัพธ์', 'จำนวนรอบ', 'สัดส่วน (%)']
-      : ['Outcome category', 'Trials', 'Share (%)'];
+    [msg('longTerm:outcomeCategory'), msg('longTerm:trials2'), msg('longTerm:share')];
   const tableRows = categories.map((cat, idx) => [
     cat,
     formatNumber(counts[idx]!, lang, 0),
@@ -365,9 +359,10 @@ export function buildComparisonRtpChart(
   lang: AppLanguage,
   theme: 'dark' | 'light',
 ): ChartPayload {
+  const msg = getMessages(lang);
   const palette = getPalette(theme);
-  const xName = lang === 'th' ? 'จำนวนรอบ (สเกลลอการิทึม)' : 'Trials (log scale)';
-  const yName = lang === 'th' ? 'RTP ที่เกิดขึ้นจริง (%)' : 'Observed RTP (%)';
+  const xName = msg('longTerm:trialsLogScale');
+  const yName = msg('longTerm:observedRtp3');
 
   const series = results.map((arm, idx) => {
     const color = palette.series[idx % palette.series.length]!;
@@ -421,9 +416,7 @@ export function buildComparisonRtpChart(
   };
 
   const tableHeaders =
-    lang === 'th'
-      ? ['สถานการณ์', 'จำนวนรอบ', 'RTP ที่เกิดขึ้นจริง (%)']
-      : ['Scenario', 'Trials', 'Observed RTP (%)'];
+    [msg('longTerm:scenario'), msg('longTerm:trials2'), msg('longTerm:observedRtp3')];
   const tableRows = results.map((arm) => [
     arm.label,
     formatNumber(arm.summary.trials, lang, 0),
@@ -438,9 +431,10 @@ export function buildComparisonNetChart(
   lang: AppLanguage,
   theme: 'dark' | 'light',
 ): ChartPayload {
+  const msg = getMessages(lang);
   const palette = getPalette(theme);
-  const xName = lang === 'th' ? 'จำนวนรอบ' : 'Trials';
-  const yName = lang === 'th' ? 'ผลสุทธิสะสม (เครดิตจำลอง)' : 'Cumulative net (credits)';
+  const xName = msg('longTerm:trials2');
+  const yName = msg('longTerm:cumulativeNetCredits');
 
   const series = results.map((arm, idx) => {
     const color = palette.series[idx % palette.series.length]!;
@@ -462,7 +456,7 @@ export function buildComparisonNetChart(
       valueFormatter: (value: unknown) =>
         typeof value === 'number'
           ? `${value > 0 ? '+' : ''}${formatNumber(value, lang, 2)} ${
-              lang === 'th' ? 'เครดิตจำลอง' : 'credits'
+              msg('longTerm:credits')
             }`
           : String(value ?? ''),
     },
@@ -495,9 +489,7 @@ export function buildComparisonNetChart(
   };
 
   const tableHeaders =
-    lang === 'th'
-      ? ['สถานการณ์', 'เครดิตที่ลงรวม', 'เครดิตที่ได้คืนรวม', 'ผลสุทธิ']
-      : ['Scenario', 'Total wagered', 'Total paid', 'Net'];
+    [msg('longTerm:scenario'), msg('longTerm:totalWagered'), msg('longTerm:totalPaid'), msg('longTerm:net')];
   const tableRows = results.map((arm) => [
     arm.label,
     formatCredits(arm.summary.totalWagered, lang),
@@ -514,25 +506,24 @@ export function buildBankrollTimelineChart(
   lang: AppLanguage,
   theme: 'dark' | 'light',
 ): ChartPayload {
+  const msg = getMessages(lang);
   const palette = getPalette(theme);
   const points = downsample(summary.timeline, 501);
   const data = points.map((p) => [p.trial, Number(minorToCredits(p.balance).toFixed(2))]);
   const initialCredits = minorToCredits(initialBalance);
 
-  const xName = lang === 'th' ? 'จำนวนรอบ' : 'Trials';
-  const yName = lang === 'th' ? 'ยอดเครดิตจำลองคงเหลือ (เครดิต)' : 'Virtual balance (credits)';
-  const balanceLabel = lang === 'th' ? 'ยอดเครดิตจำลอง' : 'Virtual balance';
+  const xName = msg('longTerm:trials2');
+  const yName = msg('longTerm:virtualBalanceCredits');
+  const balanceLabel = msg('longTerm:virtualBalance');
   const startLabel =
-    lang === 'th'
-      ? `เครดิตเริ่มต้น (${formatCredits(initialBalance, lang, { showUnit: false })})`
-      : `Starting balance (${formatCredits(initialBalance, lang, { showUnit: false })})`;
+    msg('longTerm:startingBalance', { initialBalance: formatCredits(initialBalance, lang, { showUnit: false }) });
 
   const option: EChartsCoreOption = {
     tooltip: {
       ...baseTooltip(palette),
       valueFormatter: (value: unknown) =>
         typeof value === 'number'
-          ? `${formatNumber(value, lang, 2)} ${lang === 'th' ? 'เครดิตจำลอง' : 'credits'}`
+          ? `${formatNumber(value, lang, 2)} ${msg('longTerm:credits')}`
           : String(value ?? ''),
     },
     legend: baseLegend(palette),
@@ -586,9 +577,7 @@ export function buildBankrollTimelineChart(
 
   const tableSample = downsample(points, 25);
   const tableHeaders =
-    lang === 'th'
-      ? ['รอบที่', 'ยอดเครดิตจำลองคงเหลือ', 'ผลสุทธิเทียบเริ่มต้น']
-      : ['Trial', 'Remaining balance', 'Net vs start'];
+    [msg('longTerm:trial'), msg('longTerm:remainingBalance'), msg('longTerm:netVsStart')];
   const tableRows = tableSample.map((p) => [
     formatNumber(p.trial, lang, 0),
     formatCredits(p.balance, lang),

@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Eye, PhoneCall } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import { THAILAND_MENTAL_HEALTH_HOTLINE } from '@/shared/constants/help';
 import { useSettingsStore } from '@/stores/settings';
 import { PsychologyTopicDemo } from './demos';
@@ -9,39 +10,26 @@ import { PSYCHOLOGY_TOPICS, getPsychologyTopic } from './topics';
 export default function PsychologyTopicPage() {
   const { topicId } = useParams<{ topicId: string }>();
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const topic = getPsychologyTopic(topicId);
 
-  useEffect(() => {
-    if (topic) {
-      document.title =
-        lang === 'th'
-          ? `${topic.title.th} — ห้องทดลองจิตวิทยา — MindsLot888`
-          : `${topic.title.en} — Psychology Lab — MindsLot888`;
-    } else {
-      document.title =
-        lang === 'th'
-          ? 'ไม่พบหัวข้อ — ห้องทดลองจิตวิทยา — MindsLot888'
-          : 'Topic Not Found — Psychology Lab — MindsLot888';
-    }
-  }, [lang, topic]);
+  usePageTitle(topic ? topic.title[lang] : msg('titles:topicNotFound'));
 
   if (!topic) {
     return (
       <div className="space-y-4">
         <h1 className="font-heading text-2xl font-semibold text-ms-text">
-          {lang === 'th' ? 'ไม่พบหัวข้อจิตวิทยาที่ต้องการ' : 'Psychology topic not found'}
+          {msg('psychologyLab:psychologyTopicNotFound')}
         </h1>
         <p className="text-sm text-ms-muted">
-          {lang === 'th'
-            ? 'ลิงก์นี้อาจไม่ถูกต้อง ลองเลือกหัวข้อจากหน้ารวมห้องทดลองจิตวิทยา'
-            : 'This topic link is not recognized. Please choose a topic from the Psychology Lab index.'}
+          {msg('psychologyLab:thisTopicLinkIsNotRecognizedPlease')}
         </p>
         <Link
           to="/psychology"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-4 text-sm font-medium text-ms-text hover:border-ms-gold"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>{lang === 'th' ? 'กลับไปหน้าห้องทดลองจิตวิทยา' : 'Back to Psychology Lab'}</span>
+          <span>{msg('psychologyLab:backToPsychologyLab')}</span>
         </Link>
       </div>
     );
@@ -62,10 +50,10 @@ export default function PsychologyTopicPage() {
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-3 text-sm font-medium text-ms-text hover:border-ms-gold"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>{lang === 'th' ? 'ห้องทดลองจิตวิทยา' : 'Psychology Lab'}</span>
+          <span>{msg('psychologyLab:psychologyLab')}</span>
         </Link>
         <span className="text-xs text-ms-muted tabular-nums">
-          {lang === 'th' ? `หัวข้อที่ ${topic.order} จาก 9` : `Topic ${topic.order} of 9`}
+          {msg('psychologyLab:topicOf92', { order: topic.order })}
         </span>
       </div>
 
@@ -78,7 +66,7 @@ export default function PsychologyTopicPage() {
 
       <section className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5 space-y-2">
         <h2 className="font-heading text-base font-semibold text-ms-gold">
-          {lang === 'th' ? 'สถานการณ์ตัวอย่าง' : 'Scenario'}
+          {msg('psychologyLab:scenario')}
         </h2>
         <p className="text-sm leading-relaxed text-ms-text">{topic.scenario[lang]}</p>
       </section>
@@ -86,12 +74,10 @@ export default function PsychologyTopicPage() {
       <section className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5 space-y-4">
         <div className="space-y-1">
           <h2 className="font-heading text-base font-semibold text-ms-gold">
-            {lang === 'th' ? 'การสาธิตเชิงโต้ตอบ' : 'Interactive demonstration'}
+            {msg('psychologyLab:interactiveDemonstration')}
           </h2>
           <p className="text-xs text-ms-muted">
-            {lang === 'th'
-              ? 'คำนวณด้วยเอนจินจำลองแบบเครดิตจำลอง จบในครั้งเดียวโดยไม่มีรางวัลซ้ำ'
-              : 'Calculated by the simulation engine using virtual credits. Ends after one demonstration with no repeat reward.'}
+            {msg('psychologyLab:calculatedByTheSimulationEngineUsing')}
           </p>
         </div>
         <PsychologyTopicDemo key={topic.topicId} topicId={topic.topicId} />
@@ -101,7 +87,7 @@ export default function PsychologyTopicPage() {
         <div className="flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-ms-gold" aria-hidden="true" />
           <h2 className="font-heading text-base font-semibold text-ms-gold">
-            {lang === 'th' ? 'แนวคิดจากงานวิจัย' : 'Research idea'}
+            {msg('psychologyLab:researchIdea')}
           </h2>
         </div>
         <p className="text-sm leading-relaxed text-ms-text">{topic.researchIdea[lang]}</p>
@@ -122,7 +108,7 @@ export default function PsychologyTopicPage() {
         <div className="flex items-center gap-2">
           <Eye className="h-4 w-4 text-ms-gold-highlight" aria-hidden="true" />
           <h2 className="font-heading text-base font-semibold text-ms-gold-highlight">
-            {lang === 'th' ? 'สิ่งที่ควรสังเกต' : 'What to notice'}
+            {msg('psychologyLab:whatToNotice')}
           </h2>
         </div>
         <p className="text-sm leading-relaxed text-ms-text">{topic.whatToNotice[lang]}</p>
@@ -132,14 +118,16 @@ export default function PsychologyTopicPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-ms-text">
-              {lang === 'th'
-                ? 'หากรู้สึกกังวลเรื่องการพนันหรืออยากพูดคุยกับผู้เชี่ยวชาญ'
-                : 'If gambling is causing stress or you want someone to talk to'}
+              {msg('psychologyLab:ifGamblingIsCausingStressOrYou')}
             </p>
             <p className="text-xs text-ms-muted">
-              {lang === 'th'
-                ? `${THAILAND_MENTAL_HEALTH_HOTLINE.nameTh} — ฟรี โปรดตรวจสอบเวลาให้บริการล่าสุด (ตรวจสอบเมื่อ ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked})`
-                : `${THAILAND_MENTAL_HEALTH_HOTLINE.nameEn} — free support; please confirm current hours (checked ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked}).`}
+              {msg('psychologyLab:freeSupportPleaseConfirmCurrentHours', {
+                name:
+                  lang === 'th'
+                    ? THAILAND_MENTAL_HEALTH_HOTLINE.nameTh
+                    : THAILAND_MENTAL_HEALTH_HOTLINE.nameEn,
+                lastChecked: THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked,
+              })}
             </p>
           </div>
           <a
@@ -148,16 +136,14 @@ export default function PsychologyTopicPage() {
           >
             <PhoneCall className="h-4 w-4" aria-hidden="true" />
             <span>
-              {lang === 'th'
-                ? `โทร ${THAILAND_MENTAL_HEALTH_HOTLINE.number}`
-                : `Call ${THAILAND_MENTAL_HEALTH_HOTLINE.number}`}
+              {msg('psychologyLab:call', { number: THAILAND_MENTAL_HEALTH_HOTLINE.number })}
             </span>
           </a>
         </div>
       </aside>
 
       <nav
-        aria-label={lang === 'th' ? 'นำทางระหว่างหัวข้อ' : 'Topic navigation'}
+        aria-label={msg('psychologyLab:topicNavigation')}
         className="flex flex-wrap items-center justify-between gap-3 border-t border-ms-border pt-4"
       >
         {prevTopic ? (

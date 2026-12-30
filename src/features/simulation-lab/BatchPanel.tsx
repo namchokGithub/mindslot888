@@ -4,6 +4,7 @@ import { RunControls } from '@/shared/components/RunControls';
 import { formatNumber } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
 import { useSimulationStore } from '@/stores/simulation';
+import { getMessages } from '@/app/i18n/messages';
 
 const BATCH_PRESETS = [100, 1_000, 10_000, 100_000, 1_000_000] as const;
 
@@ -23,6 +24,7 @@ export function BatchPanel({
   onStartBatch,
 }: BatchPanelProps) {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const run = useSimulationStore((s) => s.run);
   const isBusy = run.status === 'running' || run.status === 'paused';
 
@@ -33,18 +35,16 @@ export function BatchPanel({
     >
       <div className="space-y-1">
         <h2 id="batch-panel-heading" className="font-heading text-base font-semibold text-ms-gold">
-          {lang === 'th' ? 'การจำลองแบบชุด (Batch)' : 'Batch simulation'}
+          {msg('simulationLab:batchSimulation')}
         </h2>
         <p className="text-xs text-ms-muted">
-          {lang === 'th'
-            ? 'เลือกจำนวนรอบเพื่อสังเกตผลรวมระยะยาว ระบบจะบันทึกผลลัพธ์ลงในประวัติบนอุปกรณ์นี้อัตโนมัติ'
-            : 'Choose a trial count to observe long-run behavior. Completed runs are saved automatically to local history.'}
+          {msg('simulationLab:chooseATrialCountToObserveLong')}
         </p>
       </div>
 
       <div>
         <div className="mb-1.5 text-xs font-medium text-ms-muted">
-          {lang === 'th' ? 'จำนวนรอบที่แนะนำ' : 'Preset trial counts'}
+          {msg('simulationLab:presetTrialCounts')}
         </div>
         <div className="flex flex-wrap gap-2">
           {BATCH_PRESETS.map((preset) => {
@@ -76,7 +76,7 @@ export function BatchPanel({
           className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Play className="size-4" aria-hidden="true" />
-          <span>{lang === 'th' ? 'เริ่มการจำลอง' : 'Start simulation'}</span>
+          <span>{msg('simulationLab:startSimulation')}</span>
         </button>
 
         {lastSavedRecordId && !isBusy && (
@@ -84,7 +84,7 @@ export function BatchPanel({
             to={`/history/${lastSavedRecordId}`}
             className="inline-flex min-h-[44px] items-center text-xs font-medium text-ms-gold underline-offset-4 hover:underline"
           >
-            {lang === 'th' ? 'เปิดรายงานที่บันทึกไว้' : 'Open saved report'}
+            {msg('simulationLab:openSavedReport')}
           </Link>
         )}
       </div>

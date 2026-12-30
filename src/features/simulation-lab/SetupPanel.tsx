@@ -10,6 +10,7 @@ import {
 import { ScenarioPicker } from '@/shared/components/ScenarioPicker';
 import { formatDateTime, formatPercent } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
+import { getMessages } from '@/app/i18n/messages';
 
 export interface SetupFormState {
   game: GameSelection;
@@ -50,6 +51,7 @@ export function SetupPanel({
   onDeleteSetup,
 }: SetupPanelProps) {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const [setupName, setSetupName] = useState('');
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [showSavedList, setShowSavedList] = useState(false);
@@ -66,20 +68,16 @@ export function SetupPanel({
 
   async function handleSaveClick() {
     const trimmed = setupName.trim();
-    const fallbackName =
-      lang === 'th'
-        ? `${modelId === 'slot' ? 'สล็อต' : 'หวย'} (${form.trials} รอบ)`
-        : `${modelId === 'slot' ? 'Slot' : 'Lottery'} (${form.trials} trials)`;
+    const fallbackName = msg('simulationLab:trials', {
+      value: modelId === 'slot' ? msg('simulationLab:slot') : msg('simulationLab:lottery'),
+      trials: form.trials,
+    });
     const ok = await onSaveSetup(trimmed || fallbackName);
     if (ok) {
       setSetupName('');
-      setSaveMessage(lang === 'th' ? 'บันทึกการตั้งค่าแล้ว' : 'Setup saved');
+      setSaveMessage(msg('simulationLab:setupSaved'));
     } else {
-      setSaveMessage(
-        lang === 'th'
-          ? 'ไม่สามารถบันทึกได้ กรุณาตรวจสอบค่าที่กรอก'
-          : 'Could not save setup. Check your inputs.',
-      );
+      setSaveMessage(msg('simulationLab:couldNotSaveSetupCheckYourInputs'));
     }
   }
 
@@ -90,10 +88,10 @@ export function SetupPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="setup-panel-heading" className="font-heading text-base font-semibold text-ms-gold">
-          {lang === 'th' ? 'ตั้งค่าการทดลอง' : 'Experiment setup'}
+          {msg('simulationLab:experimentSetup')}
         </h2>
 
-        <nav aria-label={lang === 'th' ? 'สลับเกม' : 'Switch game'} className="flex gap-1.5">
+        <nav aria-label={msg('simulationLab:switchGame')} className="flex gap-1.5">
           <Link
             to="/lab/slot"
             className={`inline-flex min-h-[44px] items-center rounded-lg border px-3 text-xs font-medium transition-colors ${
@@ -103,7 +101,7 @@ export function SetupPanel({
             }`}
             aria-current={modelId === 'slot' ? 'page' : undefined}
           >
-            {lang === 'th' ? 'สล็อต' : 'Slot'}
+            {msg('simulationLab:slot')}
           </Link>
           <Link
             to="/lab/lottery"
@@ -114,7 +112,7 @@ export function SetupPanel({
             }`}
             aria-current={modelId === 'lottery' ? 'page' : undefined}
           >
-            {lang === 'th' ? 'หวย' : 'Lottery'}
+            {msg('simulationLab:lottery')}
           </Link>
         </nav>
       </div>
@@ -132,7 +130,7 @@ export function SetupPanel({
             htmlFor="lab-initial-balance"
             className="mb-1 block text-xs font-medium text-ms-muted"
           >
-            {lang === 'th' ? 'เครดิตจำลองเริ่มต้น' : 'Initial virtual balance (credits)'}
+            {msg('simulationLab:initialVirtualBalanceCredits')}
           </label>
           <input
             id="lab-initial-balance"
@@ -149,7 +147,7 @@ export function SetupPanel({
 
         <div>
           <label htmlFor="lab-wager" className="mb-1 block text-xs font-medium text-ms-muted">
-            {lang === 'th' ? 'เครดิตต่อรอบ' : 'Wager per trial (credits)'}
+            {msg('simulationLab:wagerPerTrialCredits')}
           </label>
           <input
             id="lab-wager"
@@ -167,7 +165,7 @@ export function SetupPanel({
 
       <div>
         <label htmlFor="lab-seed" className="mb-1 block text-xs font-medium text-ms-muted">
-          {lang === 'th' ? 'ค่า Seed สำหรับตัวสุ่ม (RNG)' : 'RNG seed'}
+          {msg('simulationLab:rngSeed')}
         </label>
         <div className="flex gap-2">
           <input
@@ -186,19 +184,17 @@ export function SetupPanel({
             className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-xs font-medium text-ms-text hover:border-ms-gold disabled:opacity-50"
           >
             <Shuffle className="size-4" aria-hidden="true" />
-            <span>{lang === 'th' ? 'สุ่มใหม่' : 'Randomize'}</span>
+            <span>{msg('simulationLab:randomize')}</span>
           </button>
         </div>
         <p className="mt-1 text-[11px] leading-relaxed text-ms-muted">
-          {lang === 'th'
-            ? 'ตัวสุ่มแบบกำหนดค่าได้ (deterministic) ใช้เพื่อทำซ้ำผลทดลองจาก seed เดิมได้ตรงกัน ไม่ใช่ตัวสุ่มระดับความปลอดภัยทางวิทยาการรหัสลับ'
-            : 'Deterministic RNG for reproducible experiments: the same seed repeats the same outcomes. Not cryptographically secure.'}
+          {msg('simulationLab:deterministicRngForReproducibleExperiments')}
         </p>
       </div>
 
       <div>
         <label htmlFor="lab-trials" className="mb-1 block text-xs font-medium text-ms-muted">
-          {lang === 'th' ? 'จำนวนรอบสำหรับการจำลองแบบชุด' : 'Batch trials'}
+          {msg('simulationLab:batchTrials')}
         </label>
         <input
           id="lab-trials"
@@ -215,7 +211,7 @@ export function SetupPanel({
 
       <fieldset className="space-y-3 rounded-lg border border-ms-border bg-ms-bg p-3">
         <legend className="px-1 text-xs font-medium text-ms-muted">
-          {lang === 'th' ? 'เงื่อนไขการหยุด' : 'Stop conditions'}
+          {msg('simulationLab:stopConditions')}
         </legend>
 
         <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-ms-text">
@@ -226,21 +222,13 @@ export function SetupPanel({
             onChange={(e) => onFormChange({ ...form, stopWhenDepleted: e.target.checked })}
             className="size-4 accent-[#D4AF37]"
           />
-          <span>
-            {lang === 'th'
-              ? 'หยุดเมื่อเครดิตไม่พอสำหรับรอบถัดไป'
-              : 'Stop when balance cannot cover next wager'}
-          </span>
+          <span>{msg('simulationLab:stopWhenBalanceCannotCoverNextWager')}</span>
         </label>
 
         {!form.stopWhenDepleted && (
           <div className="flex items-start gap-2 rounded-lg border border-ms-info/50 bg-ms-surface px-3 py-2 text-xs text-ms-info">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>
-              {lang === 'th'
-                ? 'ไม่จำกัดเครดิต ใช้เพื่อวัดผล (ยอดเครดิตสามารถติดลบได้เพื่อดูค่าเฉลี่ยระยะยาว)'
-                : 'Unlimited credit, for measurement (balance may go below zero to measure long-run averages).'}
-            </span>
+            <span>{msg('simulationLab:unlimitedCreditForMeasurementBalanceMayGo')}</span>
           </div>
         )}
 
@@ -250,7 +238,7 @@ export function SetupPanel({
               htmlFor="lab-profit-target"
               className="mb-1 block text-xs font-medium text-ms-muted"
             >
-              {lang === 'th' ? 'เป้ากำไรสุทธิ (เครดิต, ไม่บังคับ)' : 'Profit target (credits, optional)'}
+              {msg('simulationLab:profitTargetCreditsOptional')}
             </label>
             <input
               id="lab-profit-target"
@@ -258,7 +246,7 @@ export function SetupPanel({
               min={1}
               step={1}
               disabled={disabled}
-              placeholder={lang === 'th' ? 'ไม่กำหนด' : 'None'}
+              placeholder={msg('simulationLab:none')}
               value={form.profitTargetCredits}
               onChange={(e) => onFormChange({ ...form, profitTargetCredits: e.target.value })}
               className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-surface px-3 text-sm tabular-nums text-ms-text"
@@ -270,9 +258,7 @@ export function SetupPanel({
               htmlFor="lab-loss-limit"
               className="mb-1 block text-xs font-medium text-ms-muted"
             >
-              {lang === 'th'
-                ? 'ขีดจำกัดขาดทุนสุทธิ (เครดิต, ไม่บังคับ)'
-                : 'Loss limit (credits, optional)'}
+              {msg('simulationLab:lossLimitCreditsOptional')}
             </label>
             <input
               id="lab-loss-limit"
@@ -280,7 +266,7 @@ export function SetupPanel({
               min={1}
               step={1}
               disabled={disabled}
-              placeholder={lang === 'th' ? 'ไม่กำหนด' : 'None'}
+              placeholder={msg('simulationLab:none')}
               value={form.lossLimitCredits}
               onChange={(e) => onFormChange({ ...form, lossLimitCredits: e.target.value })}
               className="min-h-[44px] w-full rounded-lg border border-ms-border-control bg-ms-surface px-3 text-sm tabular-nums text-ms-text"
@@ -301,20 +287,15 @@ export function SetupPanel({
       {/* Assumptions and hypothetical disclosure */}
       <div className="space-y-1.5 rounded-lg border border-ms-border bg-ms-bg p-3 text-xs text-ms-muted">
         <p className="font-semibold text-ms-gold">
-          {lang === 'th'
-            ? 'สถานการณ์สมมติ ไม่ได้อ้างอิงเว็บไซต์จริง'
-            : 'Hypothetical scenario. Not based on a real website.'}
+          {msg('simulationLab:hypotheticalScenarioNotBasedOnAReal')}
         </p>
-        <p>
-          {lang === 'th'
-            ? 'ข้อสมมติฐาน: ใช้เครดิตจำลองเท่านั้น กติกาและตารางจ่ายคงที่ตลอดการทดลอง และทุกรอบเป็นอิสระต่อกัน'
-            : 'Assumptions: Virtual credits only, fixed pay table and weights throughout the run, and independent trials.'}
-        </p>
+        <p>{msg('simulationLab:assumptionsVirtualCreditsOnlyFixedPayTable')}</p>
         {metrics && (
           <p className="tabular-nums">
-            {lang === 'th'
-              ? `ความถี่ที่ออกรางวัล: ${formatPercent(metrics.hitFrequency, lang, 2)} · รอบที่กำไรสุทธิจริง: ${formatPercent(metrics.netWinFrequency, lang, 2)}`
-              : `Hit frequency: ${formatPercent(metrics.hitFrequency, lang, 2)} · Net-win frequency: ${formatPercent(metrics.netWinFrequency, lang, 2)}`}
+            {msg('simulationLab:hitFrequencyNetWinFrequency', {
+              hitFrequency: formatPercent(metrics.hitFrequency, lang, 2),
+              netWinFrequency: formatPercent(metrics.netWinFrequency, lang, 2),
+            })}
           </p>
         )}
       </div>
@@ -323,7 +304,7 @@ export function SetupPanel({
       <div className="space-y-2 border-t border-ms-border pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-medium text-ms-muted">
-            {lang === 'th' ? 'การตั้งค่าที่บันทึกไว้' : 'Saved setups'}
+            {msg('simulationLab:savedSetups')}
           </span>
           <button
             type="button"
@@ -332,23 +313,23 @@ export function SetupPanel({
           >
             <FolderOpen className="size-4" aria-hidden="true" />
             <span>
-              {lang === 'th'
-                ? `ดูรายการ (${modelSavedConfigs.length})`
-                : `Saved setups (${modelSavedConfigs.length})`}
+              {msg('simulationLab:savedSetups2', {
+                modelSavedConfigsTotal: modelSavedConfigs.length,
+              })}
             </span>
           </button>
         </div>
 
         <div className="flex gap-2">
           <label htmlFor="lab-save-setup-name" className="sr-only">
-            {lang === 'th' ? 'ชื่อการตั้งค่า' : 'Setup name'}
+            {msg('simulationLab:setupName')}
           </label>
           <input
             id="lab-save-setup-name"
             type="text"
             maxLength={120}
             disabled={disabled}
-            placeholder={lang === 'th' ? 'ตั้งชื่อชุดการตั้งค่า...' : 'Name this setup...'}
+            placeholder={msg('simulationLab:nameThisSetup')}
             value={setupName}
             onChange={(e) => {
               setSetupName(e.target.value);
@@ -363,16 +344,14 @@ export function SetupPanel({
             className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-xs font-medium text-ms-text hover:border-ms-gold disabled:opacity-50"
           >
             <BookmarkPlus className="size-4" aria-hidden="true" />
-            <span>{lang === 'th' ? 'บันทึกการตั้งค่า' : 'Save setup'}</span>
+            <span>{msg('simulationLab:saveSetup')}</span>
           </button>
         </div>
 
         {saveMessage && <p className="text-xs text-ms-info">{saveMessage}</p>}
         {storageUnavailable && (
           <p className="text-xs text-ms-loss">
-            {lang === 'th'
-              ? 'พื้นที่จัดเก็บในเบราว์เซอร์ไม่พร้อมใช้งาน ข้อมูลที่บันทึกอาจไม่ถูกเก็บไว้'
-              : 'Browser storage is unavailable. Saved setups will not persist.'}
+            {msg('simulationLab:browserStorageIsUnavailableSavedSetupsWill')}
           </p>
         )}
 
@@ -380,9 +359,7 @@ export function SetupPanel({
           <div className="rounded-lg border border-ms-border bg-ms-bg p-2">
             {modelSavedConfigs.length === 0 ? (
               <p className="px-2 py-3 text-center text-xs text-ms-muted">
-                {lang === 'th'
-                  ? 'ยังไม่มีการตั้งค่าที่บันทึกไว้สำหรับเกมนี้'
-                  : 'No saved setups for this game yet.'}
+                {msg('simulationLab:noSavedSetupsForThisGameYet')}
               </p>
             ) : (
               <ul className="divide-y divide-ms-border">
@@ -405,9 +382,7 @@ export function SetupPanel({
                     </button>
                     <button
                       type="button"
-                      aria-label={
-                        lang === 'th' ? `ลบ ${item.name}` : `Delete ${item.name}`
-                      }
+                      aria-label={msg('simulationLab:delete', { name: item.name })}
                       onClick={() => void onDeleteSetup(item.id)}
                       className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-ms-muted hover:text-ms-loss"
                     >

@@ -1,0 +1,86 @@
+import type { TranslationResources } from '../th';
+
+export const population: TranslationResources['population'] = {
+  trialsPerPlayerMustBeAWhole: 'Trials per player must be a whole number between 1 and 1,000.',
+  initialBalanceMustBeBetween1And:
+    'Initial balance must be between 1 and 1,000,000 virtual credits.',
+  wagerPerTrialMustBeAWhole:
+    'Wager per trial must be a whole number between 1 and 1,000 virtual credits.',
+  pleaseEnterASeedBetween1And: 'Please enter a seed between 1 and 64 characters.',
+  invalidConfigurationPleaseCheckTheSelected:
+    'Invalid configuration. Please check the selected lottery number or inputs.',
+  populationPlayersTrials: 'Population {{players}} players × {{parsedTrials}} trials',
+  netRangeToCreditsBrPlayers:
+    'Net range: {{fromLabel}} to {{toLabel}} credits<br/>Players: {{countLabel}}',
+  netOutcomeVirtualCredits: 'Net outcome (virtual credits)',
+  playersCount: 'Players (count)',
+  players: 'Players',
+  netOutcomeRangeCredits: 'Net outcome range (credits)',
+  players2: 'Players',
+  share: 'Share',
+  player: 'Player #{{index}}',
+  initial: 'Initial ({{initialCredits}})',
+  brTrialBrVirtualBalanceCredits:
+    '{{seriesName}}<br/>Trial: {{trial}}<br/>Virtual balance: {{balance}} credits',
+  trialNumberTrials: 'Trial number (trials)',
+  virtualBalanceCredits: 'Virtual balance (credits)',
+  samplePlayer: 'Sample player',
+  trialsRun: 'Trials run',
+  finalBalanceCredits: 'Final balance (credits)',
+  netOutcomeCredits: 'Net outcome (credits)',
+  populationSimulation: 'Population Simulation',
+  hypotheticalScenarioNotBasedOnAReal: 'Hypothetical scenario. Not based on a real website.',
+  simulate100To10000IndependentPlayers:
+    'Simulate 100 to 10,000 independent players under the same rules to see how many finish ahead, finish behind, or run out of credits, alongside total house profit.',
+  populationSimulationSetup: 'Population simulation setup',
+  simulationSetup: 'Simulation setup',
+  numberOfPlayers: 'Number of players',
+  trialsPerPlayer11000: 'Trials per player (1 – 1,000)',
+  initialVirtualBalance: 'Initial virtual balance',
+  wagerPerTrial: 'Wager per trial',
+  seedForReproducibleRuns: 'Seed (for reproducible runs)',
+  randomizeSeed: 'Randomize seed',
+  random: 'Random',
+  stopWhenBalanceCannotCoverTheNext: 'Stop when balance cannot cover the next wager',
+  startSimulation: 'Start simulation',
+  populationSimulationResults: 'Population simulation results',
+  chooseAScenarioAndPressStartSimulation: 'Choose a scenario and press "Start simulation"',
+  eachSimulatedPlayerReceivesAnIndependent:
+    'Each simulated player receives an independent random stream derived from the same seed so every run is reproducible.',
+  assumptionsForThisRun: 'Assumptions for this run',
+  scenario: 'Scenario: ',
+  players3: 'Players: ',
+  trialsPlayer: 'Trials/player: ',
+  initial2: 'Initial: ',
+  wager: 'Wager: ',
+  houseEdge: 'House edge: ',
+  finishedAhead: 'Finished ahead',
+  finishedEven: 'Finished even',
+  finishedBehind: 'Finished behind',
+  depletedBalance: 'Depleted balance',
+  meanNetPerPlayer: 'Mean net per player',
+  averageNetGain: 'Average net gain',
+  averageNetLoss: 'Average net loss',
+  breakEven: 'Break even',
+  medianNetP50: 'Median net (p50)',
+  halfOfPlayersFinishedAboveThis: 'Half of players finished above this',
+  halfOfPlayersFinishedAtOrBelow: 'Half of players finished at or below this',
+  totalHouseProfitSimulated: 'Total house profit (simulated)',
+  netPositiveForTheHouseInThis: 'Net positive for the house in this run',
+  temporaryHouseDeficitFromShortRunVariance: 'Temporary house deficit from short-run variance',
+  netOutcomePercentiles: 'Net outcome percentiles',
+  credits: 'credits',
+  whatThisResultShows: 'What this result shows',
+  inThisShortRunMoreThanHalf:
+    'In this short run, more than half of the players ({{aheadPlayers}} of {{players}}, or {{aheadPlayers2}}) finished ahead by chance, while {{behindPlayers}} ({{behindPlayers2}}) finished behind. Seeing many players ahead in a small number of trials can happen by chance, especially in high-payout settings.',
+  inThisRunOfPlayersFinishedBehind:
+    'In this run, {{behindPlayers}} of {{players}} players ({{behindPlayers2}}) finished behind and {{depletedPlayers}} ({{depletedPlayers2}}) ran out of virtual credits. Even so, {{aheadPlayers}} players ({{aheadPlayers2}}) still finished ahead by chance.',
+  inEverydayLifeThePlayersWhoFinish:
+    'In everyday life, the players who finish ahead by chance are the people others hear about most often (survivorship visibility), while losses stay quiet. Across every scenario here, the expected house profit is positive and grows directly with the total amount wagered.',
+  distributionOfPlayerNetOutcomes: 'Distribution of player net outcomes',
+  histogramOfNetOutcomesAcrossPlayersBins:
+    'Histogram of net outcomes across {{players}} players ({{histogramTotal}} bins). Mean net {{meanNet}}, median net {{medianNet}}.',
+  sampleBalancePathsFirstPlayers: 'Sample balance paths (first {{samplePathsTotal}} players)',
+  virtualBalanceTrajectoriesOverTrialsForThe:
+    'Virtual balance trajectories over trials for the first {{samplePathsTotal}} players, compared against the dashed initial balance line at {{initialBalance}}.',
+};

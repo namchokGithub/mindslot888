@@ -1,0 +1,98 @@
+import type { TranslationResources } from '../th';
+
+export const home: TranslationResources['home'] = {
+  tryItWithoutRealMoney: 'Try it without real money',
+  runSingleOrLargeBatchSlotAnd:
+    'Run single or large-batch slot and lottery experiments with virtual credits to observe outcomes firsthand.',
+  openSlotLab: 'Open Slot Lab',
+  tryWithoutRealMoney: 'Try without real money',
+  seeTheOddsBehindTheGame: 'See the odds behind the game',
+  inspectReelWeightsPayTablesTheoreticalRtp:
+    'Inspect reel weights, pay tables, theoretical RTP, and house edge calculated directly from the model.',
+  openBehindTheGame: 'Open Behind the Game',
+  oddsBehindTheGame: 'Odds behind the game',
+  whatDoesItCostInAYear: 'What does it cost in a year?',
+  estimateAnnualTurnoverExpectedNetLossAnd:
+    'Estimate annual turnover, expected net loss, and time spent using your own assumptions.',
+  openImpactCalculator: 'Open Impact Calculator',
+  annualFinancialAndTimeImpact: 'Annual financial and time impact',
+  singleTrials: 'Single trials',
+  batchSimulation: 'Batch simulation',
+  longTermComparison: 'Long-term comparison',
+  trials: '{{trials}} trials',
+  fairnessLab: 'Fairness Lab',
+  populationSimulation: 'Population simulation',
+  simulatedPlayers: '{{players}} simulated players',
+  slot: 'Slot',
+  lottery: 'Lottery',
+  fairness: 'Fairness',
+  psychology: 'Psychology',
+  impact: 'Impact',
+  knowledge: 'Knowledge',
+  frequentHitsMostlyNetLosses: 'Frequent hits, mostly net losses',
+  inTheHypotheticalStandardSlotOfSpins:
+    'In the hypothetical Standard Slot, {{hitFrequency}} of spins return something, yet {{partialReturnRate}} return only half the wager — still a net loss.',
+  exploreLossesDisguisedAsWins: 'Explore losses disguised as wins',
+  sameHitRateVeryDifferentRtp: 'Same hit rate, very different RTP',
+  standardSlotRtpAndLowReturnSlot:
+    'Standard Slot ({{rtp}} RTP) and Low-Return Slot ({{rtp2}} RTP) hit at the exact same {{hitFrequency}} rate — only top payouts differ.',
+  compareInBehindTheGame: 'Compare in Behind the Game',
+  lowerVolatilityStillKeepsTheHouseEdge: 'Lower volatility still keeps the house edge',
+  lowVolatilitySlotRtpCreatesSmallerSwings:
+    'Low-Volatility Slot ({{rtp}} RTP) creates smaller swings and more frequent returns, yet its {{houseEdge}} house edge still compounds over time.',
+  seeLongTermSimulation: 'See long-term simulation',
+  interactiveGamblingMechanicsLab: 'Interactive Gambling Mechanics Lab',
+  experimentWithVirtualCreditsRevealTheMath:
+    'Experiment with virtual credits, reveal the math behind each game, and understand long-term outcomes with no real money.',
+  featuredHighlights: 'Featured highlights',
+  chooseSlide: 'Choose slide',
+  slide: 'Slide {{idx}}: {{title}}',
+  autoAdvanceOffReducedMotion: 'Auto-advance off (reduced motion)',
+  previousSlide: 'Previous slide',
+  nextSlide: 'Next slide',
+  pauseAutoAdvance: 'Pause auto-advance',
+  resumeAutoAdvance: 'Resume auto-advance',
+  exploreByCategory: 'Explore by category',
+  simulationsGameCovers: 'Simulations & Game Covers',
+  hypotheticalScenarioNotBasedOnAReal: 'Hypothetical scenario. Not based on a real website.',
+  openGameLobby: 'Open Game Lobby',
+  houseEdge: 'House edge',
+  comingLater: 'Coming later',
+  keyFindingsFromTheModels: 'Key Findings from the Models',
+  yourLatestExperiment: 'Your Latest Experiment',
+  allHistory: 'All history',
+  loadingLocalHistory: 'Loading local history...',
+  meanNet: 'Mean net ',
+  netLoss: 'Net loss ',
+  netGain: 'Net gain ',
+  breakEven: 'Break even ',
+  viewExperimentReport: 'View experiment report',
+  noSavedExperimentsOnThisDeviceYet: 'No saved experiments on this device yet',
+  localStorageIsUnavailableInThisBrowser:
+    'Local storage is unavailable in this browser, but you can still run simulations.',
+  startWithTheDefaultStandardSlotExperiment:
+    'Start with the default Standard Slot experiment using virtual credits to observe and save results.',
+  startDefaultSlotExperiment: 'Start default Slot experiment',
+  helpResourcesAndProjectInformation: 'Help resources and project information',
+  getHelp: 'Get help',
+  ifGamblingIsAffectingFinancesRelationships:
+    'If gambling is affecting finances, relationships, or peace of mind for you or someone close to you, free and confidential support is available.',
+  lastCheckedPleaseConfirmCurrentOperating:
+    'Last checked {{lastChecked}}. Please confirm current operating hours.',
+  aboutMindslot888: 'About MindsLot888',
+  mindslot888IsAFreeLocalFirstEducational:
+    'MindsLot888 is a free, local-first educational web app. It never uses real money, requires no account, sends no data to external servers, and uses hypothetical mathematical models to explain how gambling works.',
+  readKnowledgeCenterReferences: 'Read Knowledge Center & references',
+  all: 'All',
+  gameLobby: 'Game Lobby',
+  chooseAModelToExperimentWithVirtual:
+    'Choose a model to experiment with virtual credits or inspect its underlying odds and pay table.',
+  filterByCategory: 'Filter by category',
+  availableSimulations: 'Available Simulations',
+  returnToPlayerRtp: 'Return to player (RTP)',
+  houseEdge2: 'House edge',
+  experiment: 'Experiment',
+  behindTheGame: 'Behind the Game',
+  hypotheticalScenarioNotBasedOnAReal2:
+    'Hypothetical scenario. Not based on a real website. All models use virtual credits only to illustrate probability and theoretical returns.',
+};

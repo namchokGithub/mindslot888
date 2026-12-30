@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
 import { Dices, Play, Users } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import {
   computeTheoreticalMetrics,
   createModelForSelection,
@@ -37,11 +39,7 @@ interface CompletedPopulationRun {
   players: number;
 }
 
-function formatSignedCreditValue(
-  minor: number,
-  lang: 'th' | 'en',
-  showUnit = true,
-): string {
+function formatSignedCreditValue(minor: number, lang: 'th' | 'en', showUnit = true): string {
   return formatCredits(Math.round(minor), lang, { signed: true, showUnit });
 }
 
@@ -59,6 +57,7 @@ function describeScenario(game: GameSelection, lang: 'th' | 'en'): string {
 
 export default function PopulationPage() {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const theme = useSettingsStore((s) => s.theme);
   const run = useSimulationStore((s) => s.run);
 
@@ -77,12 +76,7 @@ export default function PopulationPage() {
 
   const isBusy = run.status === 'running' || run.status === 'paused';
 
-  useEffect(() => {
-    document.title =
-      lang === 'th'
-        ? 'จำลองผู้เล่นจำนวนมาก — MindsLot888'
-        : 'Population Simulation — MindsLot888';
-  }, [lang]);
+  usePageTitle(msg('titles:population'));
 
   async function handleStart(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,11 +88,7 @@ export default function PopulationPage() {
     const trimmedSeed = seed.trim();
 
     if (!Number.isInteger(parsedTrials) || parsedTrials < 1 || parsedTrials > 1_000) {
-      setValidationError(
-        lang === 'th'
-          ? 'จำนวนรอบต่อผู้เล่นต้องเป็นจำนวนเต็มระหว่าง 1 ถึง 1,000'
-          : 'Trials per player must be a whole number between 1 and 1,000.',
-      );
+      setValidationError(msg('population:trialsPerPlayerMustBeAWhole'));
       return;
     }
 
@@ -107,29 +97,17 @@ export default function PopulationPage() {
       parsedInitialBalance < 1 ||
       parsedInitialBalance > 1_000_000
     ) {
-      setValidationError(
-        lang === 'th'
-          ? 'ยอดเครดิตเริ่มต้นต้องอยู่ระหว่าง 1 ถึง 1,000,000 เครดิตจำลอง'
-          : 'Initial balance must be between 1 and 1,000,000 virtual credits.',
-      );
+      setValidationError(msg('population:initialBalanceMustBeBetween1And'));
       return;
     }
 
     if (!Number.isInteger(parsedWager) || parsedWager < 1 || parsedWager > 1_000) {
-      setValidationError(
-        lang === 'th'
-          ? 'เครดิตต่อรอบต้องเป็นจำนวนเต็มระหว่าง 1 ถึง 1,000 เครดิตจำลอง'
-          : 'Wager per trial must be a whole number between 1 and 1,000 virtual credits.',
-      );
+      setValidationError(msg('population:wagerPerTrialMustBeAWhole'));
       return;
     }
 
     if (trimmedSeed.length === 0 || trimmedSeed.length > 64) {
-      setValidationError(
-        lang === 'th'
-          ? 'กรุณาระบุ Seed ความยาว 1 ถึง 64 ตัวอักษร'
-          : 'Please enter a seed between 1 and 64 characters.',
-      );
+      setValidationError(msg('population:pleaseEnterASeedBetween1And'));
       return;
     }
 
@@ -147,18 +125,14 @@ export default function PopulationPage() {
 
     const validated = experimentConfigSchema.safeParse(candidateConfig);
     if (!validated.success) {
-      setValidationError(
-        lang === 'th'
-          ? 'การตั้งค่าไม่ถูกต้อง กรุณาตรวจสอบเลขที่เลือกหรือค่าพารามิเตอร์อีกครั้ง'
-          : 'Invalid configuration. Please check the selected lottery number or inputs.',
-      );
+      setValidationError(msg('population:invalidConfigurationPleaseCheckTheSelected'));
       return;
     }
 
-    const title =
-      lang === 'th'
-        ? `จำลองผู้เล่น ${formatNumber(players, lang, 0)} คน × ${formatNumber(parsedTrials, lang, 0)} รอบ`
-        : `Population ${formatNumber(players, lang, 0)} players × ${formatNumber(parsedTrials, lang, 0)} trials`;
+    const title = msg('population:populationPlayersTrials', {
+      players: formatNumber(players, lang, 0),
+      parsedTrials: formatNumber(parsedTrials, lang, 0),
+    });
 
     const res = await simulationService.runPopulation(validated.data, players, { title });
     if (res) {
@@ -244,15 +218,13 @@ export default function PopulationPage() {
           const fromLabel = formatSignedCreditValue(bin.from, lang, false);
           const toLabel = formatSignedCreditValue(bin.to, lang, false);
           const countLabel = formatNumber(bin.count, lang, 0);
-          return lang === 'th'
-            ? `ช่วงผลสุทธิ: ${fromLabel} ถึง ${toLabel} เครดิตจำลอง<br/>จำนวนผู้เล่น: ${countLabel} คน`
-            : `Net range: ${fromLabel} to ${toLabel} credits<br/>Players: ${countLabel}`;
+          return msg('population:netRangeToCreditsBrPlayers', { fromLabel, toLabel, countLabel });
         },
       },
       xAxis: {
         type: 'category',
         data: labels,
-        name: lang === 'th' ? 'ผลสุทธิ (เครดิตจำลอง)' : 'Net outcome (virtual credits)',
+        name: msg('population:netOutcomeVirtualCredits'),
         nameLocation: 'middle',
         nameGap: 50,
         axisLabel: {
@@ -264,7 +236,7 @@ export default function PopulationPage() {
       },
       yAxis: {
         type: 'value',
-        name: lang === 'th' ? 'จำนวนผู้เล่น (คน)' : 'Players (count)',
+        name: msg('population:playersCount'),
         nameTextStyle: { color: palette.muted },
         axisLabel: { color: palette.muted },
         splitLine: { lineStyle: { color: palette.grid, opacity: 0.45 } },
@@ -272,17 +244,18 @@ export default function PopulationPage() {
       series: [
         {
           type: 'bar',
-          name: lang === 'th' ? 'ผู้เล่น' : 'Players',
+          name: msg('population:players'),
           data,
           barCategoryGap: '8%',
         },
       ],
     };
 
-    const tableHeaders =
-      lang === 'th'
-        ? ['ช่วงผลสุทธิ (เครดิตจำลอง)', 'จำนวนผู้เล่น (คน)', 'สัดส่วน']
-        : ['Net outcome range (credits)', 'Players', 'Share'];
+    const tableHeaders = [
+      msg('population:netOutcomeRangeCredits'),
+      msg('population:players2'),
+      msg('population:share'),
+    ];
 
     const tableRows = histogram.map((bin) => [
       `${formatSignedCreditValue(bin.from, lang, false)} – ${formatSignedCreditValue(bin.to, lang, false)}`,
@@ -295,7 +268,7 @@ export default function PopulationPage() {
     ]);
 
     return { option, tableHeaders, tableRows };
-  }, [completedRun, lang, palette]);
+  }, [completedRun, lang, palette, msg]);
 
   const samplePathsChart = useMemo(() => {
     if (!completedRun) return null;
@@ -316,14 +289,10 @@ export default function PopulationPage() {
         path.length > 0 ? path[path.length - 1]!.balance : completedRun.config.initialBalance;
       const endedAhead = lastBalance > completedRun.config.initialBalance;
       const endedBehind = lastBalance < completedRun.config.initialBalance;
-      const strokeColor = endedAhead
-        ? palette.gain
-        : endedBehind
-          ? palette.loss
-          : palette.info;
+      const strokeColor = endedAhead ? palette.gain : endedBehind ? palette.loss : palette.info;
 
       return {
-        name: lang === 'th' ? `ผู้เล่น #${index + 1}` : `Player #${index + 1}`,
+        name: msg('population:player', { index: index + 1 }),
         type: 'line',
         data: points,
         showSymbol: false,
@@ -345,10 +314,9 @@ export default function PopulationPage() {
                 label: {
                   color: palette.gold,
                   position: 'insideEndTop',
-                  formatter:
-                    lang === 'th'
-                      ? `ยอดเริ่มต้น (${formatNumber(initialCredits, lang, 0)})`
-                      : `Initial (${formatNumber(initialCredits, lang, 0)})`,
+                  formatter: msg('population:initial', {
+                    initialCredits: formatNumber(initialCredits, lang, 0),
+                  }),
                 },
                 data: [{ yAxis: initialCredits }],
               },
@@ -366,16 +334,18 @@ export default function PopulationPage() {
           const p = params as { seriesName?: string; value?: [number, number] };
           if (!Array.isArray(p.value)) return '';
           const [trial, balance] = p.value;
-          return lang === 'th'
-            ? `${p.seriesName ?? ''}<br/>รอบที่: ${formatNumber(trial, lang, 0)}<br/>ยอดเครดิตจำลอง: ${formatNumber(balance, lang, 2)}`
-            : `${p.seriesName ?? ''}<br/>Trial: ${formatNumber(trial, lang, 0)}<br/>Virtual balance: ${formatNumber(balance, lang, 2)} credits`;
+          return msg('population:brTrialBrVirtualBalanceCredits', {
+            seriesName: p.seriesName ?? '',
+            trial: formatNumber(trial, lang, 0),
+            balance: formatNumber(balance, lang, 2),
+          });
         },
       },
       xAxis: {
         type: 'value',
         min: 0,
         max: completedRun.config.trials,
-        name: lang === 'th' ? 'จำนวนรอบที่เล่น (รอบ)' : 'Trial number (trials)',
+        name: msg('population:trialNumberTrials'),
         nameLocation: 'middle',
         nameGap: 32,
         axisLabel: { color: palette.muted },
@@ -384,7 +354,7 @@ export default function PopulationPage() {
       },
       yAxis: {
         type: 'value',
-        name: lang === 'th' ? 'ยอดเครดิตจำลอง (เครดิต)' : 'Virtual balance (credits)',
+        name: msg('population:virtualBalanceCredits'),
         nameTextStyle: { color: palette.muted },
         axisLabel: { color: palette.muted },
         splitLine: { lineStyle: { color: palette.grid, opacity: 0.45 } },
@@ -392,10 +362,12 @@ export default function PopulationPage() {
       series,
     };
 
-    const tableHeaders =
-      lang === 'th'
-        ? ['ผู้เล่นตัวอย่าง', 'จำนวนรอบที่เล่น', 'ยอดคงเหลือสุดท้าย (เครดิต)', 'ผลสุทธิ (เครดิต)']
-        : ['Sample player', 'Trials run', 'Final balance (credits)', 'Net outcome (credits)'];
+    const tableHeaders = [
+      msg('population:samplePlayer'),
+      msg('population:trialsRun'),
+      msg('population:finalBalanceCredits'),
+      msg('population:netOutcomeCredits'),
+    ];
 
     const tableRows = samplePaths.map((path, index) => {
       const last = path[path.length - 1];
@@ -403,7 +375,7 @@ export default function PopulationPage() {
       const trialsRun = last ? last.trial : 0;
       const net = finalBalance - completedRun.config.initialBalance;
       return [
-        lang === 'th' ? `ผู้เล่น #${index + 1}` : `Player #${index + 1}`,
+        msg('population:player', { index: index + 1 }),
         formatNumber(trialsRun, lang, 0),
         formatCredits(finalBalance, lang, { showUnit: false }),
         formatSignedCreditValue(net, lang, false),
@@ -411,7 +383,7 @@ export default function PopulationPage() {
     });
 
     return { option, tableHeaders, tableRows };
-  }, [completedRun, lang, palette]);
+  }, [completedRun, lang, palette, msg]);
 
   const summary = completedRun?.summary ?? null;
   const moreThanHalfAhead = summary ? summary.aheadPlayers > summary.players / 2 : false;
@@ -421,43 +393,34 @@ export default function PopulationPage() {
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-heading text-2xl font-semibold text-ms-gold sm:text-3xl">
-            {lang === 'th' ? 'จำลองผู้เล่นจำนวนมาก' : 'Population Simulation'}
+            {msg('population:populationSimulation')}
           </h1>
           <span className="inline-flex items-center rounded-full border border-ms-border bg-ms-surface px-3 py-1 text-xs font-medium text-ms-muted">
-            {lang === 'th'
-              ? 'สถานการณ์สมมติ ไม่ได้อ้างอิงเว็บไซต์จริง'
-              : 'Hypothetical scenario. Not based on a real website.'}
+            {msg('population:hypotheticalScenarioNotBasedOnAReal')}
           </span>
         </div>
         <p className="max-w-3xl text-sm text-ms-muted">
-          {lang === 'th'
-            ? 'จำลองผู้เล่นอิสระ 100 ถึง 10,000 คนภายใต้กติกาเดียวกัน เพื่อดูว่ามีกี่คนที่จบด้วยกำไรสุทธิ กี่คนที่ขาดทุนหรือเครดิตหมด และยอดกำไรรวมของเจ้ามือเป็นอย่างไร'
-            : 'Simulate 100 to 10,000 independent players under the same rules to see how many finish ahead, finish behind, or run out of credits, alongside total house profit.'}
+          {msg('population:simulate100To10000IndependentPlayers')}
         </p>
       </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
         {/* Setup panel */}
         <section
-          aria-label={lang === 'th' ? 'ตั้งค่าการจำลองผู้เล่นจำนวนมาก' : 'Population simulation setup'}
+          aria-label={msg('population:populationSimulationSetup')}
           className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5"
         >
           <h2 className="mb-4 flex items-center gap-2 font-heading text-lg font-semibold text-ms-gold">
             <Users className="size-5" aria-hidden="true" />
-            <span>{lang === 'th' ? 'ตั้งค่าการจำลอง' : 'Simulation setup'}</span>
+            <span>{msg('population:simulationSetup')}</span>
           </h2>
 
           <form onSubmit={handleStart} className="space-y-4">
-            <ScenarioPicker
-              value={game}
-              onChange={setGame}
-              allowModelSwitch
-              disabled={isBusy}
-            />
+            <ScenarioPicker value={game} onChange={setGame} allowModelSwitch disabled={isBusy} />
 
             <fieldset className="space-y-1.5">
               <legend className="text-xs font-medium text-ms-muted">
-                {lang === 'th' ? 'จำนวนผู้เล่น (คน)' : 'Number of players'}
+                {msg('population:numberOfPlayers')}
               </legend>
               <div className="grid grid-cols-3 gap-2">
                 {PLAYER_PRESETS.map((preset) => {
@@ -487,7 +450,7 @@ export default function PopulationPage() {
                 htmlFor="pop-trials-input"
                 className="mb-1 block text-xs font-medium text-ms-muted"
               >
-                {lang === 'th' ? 'จำนวนรอบต่อผู้เล่น (1 – 1,000)' : 'Trials per player (1 – 1,000)'}
+                {msg('population:trialsPerPlayer11000')}
               </label>
               <input
                 id="pop-trials-input"
@@ -508,7 +471,7 @@ export default function PopulationPage() {
                   htmlFor="pop-balance-input"
                   className="mb-1 block text-xs font-medium text-ms-muted"
                 >
-                  {lang === 'th' ? 'ยอดเครดิตจำลองเริ่มต้น' : 'Initial virtual balance'}
+                  {msg('population:initialVirtualBalance')}
                 </label>
                 <input
                   id="pop-balance-input"
@@ -528,7 +491,7 @@ export default function PopulationPage() {
                   htmlFor="pop-wager-input"
                   className="mb-1 block text-xs font-medium text-ms-muted"
                 >
-                  {lang === 'th' ? 'เครดิตต่อรอบ' : 'Wager per trial'}
+                  {msg('population:wagerPerTrial')}
                 </label>
                 <input
                   id="pop-wager-input"
@@ -549,7 +512,7 @@ export default function PopulationPage() {
                 htmlFor="pop-seed-input"
                 className="mb-1 block text-xs font-medium text-ms-muted"
               >
-                {lang === 'th' ? 'Seed (ใช้ทำซ้ำผลเดิมได้)' : 'Seed (for reproducible runs)'}
+                {msg('population:seedForReproducibleRuns')}
               </label>
               <div className="flex gap-2">
                 <input
@@ -565,11 +528,11 @@ export default function PopulationPage() {
                   type="button"
                   disabled={isBusy}
                   onClick={() => setSeed(generateDefaultSeed())}
-                  aria-label={lang === 'th' ? 'สุ่ม Seed ใหม่' : 'Randomize seed'}
+                  aria-label={msg('population:randomizeSeed')}
                   className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-xs font-medium text-ms-text"
                 >
                   <Dices className="size-4" aria-hidden="true" />
-                  <span>{lang === 'th' ? 'สุ่ม' : 'Random'}</span>
+                  <span>{msg('population:random')}</span>
                 </button>
               </div>
             </div>
@@ -586,11 +549,7 @@ export default function PopulationPage() {
                 onChange={(e) => setStopWhenDepleted(e.target.checked)}
                 className="size-4 accent-[#D4AF37]"
               />
-              <span>
-                {lang === 'th'
-                  ? 'หยุดเมื่อยอดเครดิตจำลองไม่พอลงรอบถัดไป'
-                  : 'Stop when balance cannot cover the next wager'}
-              </span>
+              <span>{msg('population:stopWhenBalanceCannotCoverTheNext')}</span>
             </label>
 
             {validationError && (
@@ -608,7 +567,7 @@ export default function PopulationPage() {
               className="btn-primary-gold inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:opacity-60"
             >
               <Play className="size-4" aria-hidden="true" />
-              <span>{lang === 'th' ? 'เริ่มการจำลอง' : 'Start simulation'}</span>
+              <span>{msg('population:startSimulation')}</span>
             </button>
           </form>
 
@@ -618,21 +577,14 @@ export default function PopulationPage() {
         </section>
 
         {/* Results panel */}
-        <section
-          aria-label={lang === 'th' ? 'ผลลัพธ์การจำลองผู้เล่นจำนวนมาก' : 'Population simulation results'}
-          className="space-y-6"
-        >
+        <section aria-label={msg('population:populationSimulationResults')} className="space-y-6">
           {!summary || !completedRun || !completedMetrics ? (
             <div className="rounded-xl border border-ms-border bg-ms-surface p-6 text-center">
               <p className="font-heading text-base font-semibold text-ms-gold">
-                {lang === 'th'
-                  ? 'เลือกสถานการณ์และกด "เริ่มการจำลอง"'
-                  : 'Choose a scenario and press "Start simulation"'}
+                {msg('population:chooseAScenarioAndPressStartSimulation')}
               </p>
               <p className="mt-2 text-sm text-ms-muted">
-                {lang === 'th'
-                  ? 'ผู้เล่นแต่ละคนจะใช้สายการสุ่มอิสระจาก Seed เดียวกัน เพื่อให้ตรวจสอบและทำซ้ำได้ทุกครั้ง'
-                  : 'Each simulated player receives an independent random stream derived from the same seed so every run is reproducible.'}
+                {msg('population:eachSimulatedPlayerReceivesAnIndependent')}
               </p>
             </div>
           ) : (
@@ -641,41 +593,37 @@ export default function PopulationPage() {
               <div className="rounded-xl border border-ms-border bg-ms-surface p-4 text-xs text-ms-muted">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong className="text-ms-text">
-                    {lang === 'th' ? 'สมมติฐานของรอบจำลองนี้' : 'Assumptions for this run'}
+                    {msg('population:assumptionsForThisRun')}
                   </strong>
-                  <span>
-                    {lang === 'th'
-                      ? 'สถานการณ์สมมติ ไม่ได้อ้างอิงเว็บไซต์จริง'
-                      : 'Hypothetical scenario. Not based on a real website.'}
-                  </span>
+                  <span>{msg('population:hypotheticalScenarioNotBasedOnAReal')}</span>
                 </div>
                 <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 tabular-nums">
                   <div>
-                    <dt className="inline">{lang === 'th' ? 'เกม: ' : 'Scenario: '}</dt>
+                    <dt className="inline">{msg('population:scenario')}</dt>
                     <dd className="inline text-ms-text">
                       {describeScenario(completedRun.config.game, lang)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="inline">{lang === 'th' ? 'ผู้เล่น: ' : 'Players: '}</dt>
+                    <dt className="inline">{msg('population:players3')}</dt>
                     <dd className="inline text-ms-text">
                       {formatNumber(completedRun.players, lang, 0)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="inline">{lang === 'th' ? 'รอบ/คน: ' : 'Trials/player: '}</dt>
+                    <dt className="inline">{msg('population:trialsPlayer')}</dt>
                     <dd className="inline text-ms-text">
                       {formatNumber(completedRun.config.trials, lang, 0)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="inline">{lang === 'th' ? 'เริ่มต้น: ' : 'Initial: '}</dt>
+                    <dt className="inline">{msg('population:initial2')}</dt>
                     <dd className="inline text-ms-text">
                       {formatCredits(completedRun.config.initialBalance, lang)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="inline">{lang === 'th' ? 'ต่อรอบ: ' : 'Wager: '}</dt>
+                    <dt className="inline">{msg('population:wager')}</dt>
                     <dd className="inline text-ms-text">
                       {formatCredits(completedRun.config.wager, lang)}
                     </dd>
@@ -687,9 +635,7 @@ export default function PopulationPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="inline">
-                      {lang === 'th' ? 'ความได้เปรียบของเจ้ามือ: ' : 'House edge: '}
-                    </dt>
+                    <dt className="inline">{msg('population:houseEdge')}</dt>
                     <dd className="inline text-ms-loss">
                       {formatPercent(completedMetrics.houseEdge, lang, 2)}
                     </dd>
@@ -704,9 +650,7 @@ export default function PopulationPage() {
               {/* Player outcome counts */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4 tabular-nums">
-                  <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'จบด้วยกำไรสุทธิ' : 'Finished ahead'}
-                  </p>
+                  <p className="text-xs text-ms-muted">{msg('population:finishedAhead')}</p>
                   <p className="mt-1 font-heading text-xl font-semibold text-ms-gain">
                     {formatNumber(summary.aheadPlayers, lang, 0)}
                   </p>
@@ -716,9 +660,7 @@ export default function PopulationPage() {
                 </div>
 
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4 tabular-nums">
-                  <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'จบเท่าทุน' : 'Finished even'}
-                  </p>
+                  <p className="text-xs text-ms-muted">{msg('population:finishedEven')}</p>
                   <p className="mt-1 font-heading text-xl font-semibold text-ms-info">
                     {formatNumber(summary.evenPlayers, lang, 0)}
                   </p>
@@ -728,9 +670,7 @@ export default function PopulationPage() {
                 </div>
 
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4 tabular-nums">
-                  <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'จบด้วยขาดทุนสุทธิ' : 'Finished behind'}
-                  </p>
+                  <p className="text-xs text-ms-muted">{msg('population:finishedBehind')}</p>
                   <p className="mt-1 font-heading text-xl font-semibold text-ms-loss">
                     {formatNumber(summary.behindPlayers, lang, 0)}
                   </p>
@@ -740,9 +680,7 @@ export default function PopulationPage() {
                 </div>
 
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4 tabular-nums">
-                  <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'เครดิตจำลองหมด' : 'Depleted balance'}
-                  </p>
+                  <p className="text-xs text-ms-muted">{msg('population:depletedBalance')}</p>
                   <p className="mt-1 font-heading text-xl font-semibold text-ms-loss">
                     {formatNumber(summary.depletedPlayers, lang, 0)}
                   </p>
@@ -755,9 +693,7 @@ export default function PopulationPage() {
               {/* Net stats & house profit */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4 tabular-nums">
-                  <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'ผลสุทธิเฉลี่ยต่อคน' : 'Mean net per player'}
-                  </p>
+                  <p className="text-xs text-ms-muted">{msg('population:meanNetPerPlayer')}</p>
                   <p
                     className={`mt-1 font-heading text-lg font-semibold ${
                       summary.meanNet > 0
@@ -771,23 +707,15 @@ export default function PopulationPage() {
                   </p>
                   <p className="text-xs text-ms-muted">
                     {summary.meanNet > 0
-                      ? lang === 'th'
-                        ? 'กำไรสุทธิเฉลี่ย'
-                        : 'Average net gain'
+                      ? msg('population:averageNetGain')
                       : summary.meanNet < 0
-                        ? lang === 'th'
-                          ? 'ขาดทุนสุทธิเฉลี่ย'
-                          : 'Average net loss'
-                        : lang === 'th'
-                          ? 'เท่าทุน'
-                          : 'Break even'}
+                        ? msg('population:averageNetLoss')
+                        : msg('population:breakEven')}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4 tabular-nums">
-                  <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'ค่ามัธยฐานผลสุทธิ (p50)' : 'Median net (p50)'}
-                  </p>
+                  <p className="text-xs text-ms-muted">{msg('population:medianNetP50')}</p>
                   <p
                     className={`mt-1 font-heading text-lg font-semibold ${
                       summary.medianNet > 0
@@ -801,18 +729,14 @@ export default function PopulationPage() {
                   </p>
                   <p className="text-xs text-ms-muted">
                     {summary.medianNet > 0
-                      ? lang === 'th'
-                        ? 'ผู้เล่นกึ่งหนึ่งได้มากกว่านี้'
-                        : 'Half of players finished above this'
-                      : lang === 'th'
-                        ? 'ผู้เล่นกึ่งหนึ่งขาดทุนเท่านี้หรือมากกว่า'
-                        : 'Half of players finished at or below this'}
+                      ? msg('population:halfOfPlayersFinishedAboveThis')
+                      : msg('population:halfOfPlayersFinishedAtOrBelow')}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-ms-border bg-ms-surface p-4 tabular-nums">
                   <p className="text-xs text-ms-muted">
-                    {lang === 'th' ? 'กำไรรวมของเจ้ามือ (จำลอง)' : 'Total house profit (simulated)'}
+                    {msg('population:totalHouseProfitSimulated')}
                   </p>
                   <p
                     className={`mt-1 font-heading text-lg font-semibold ${
@@ -827,12 +751,8 @@ export default function PopulationPage() {
                   </p>
                   <p className="text-xs text-ms-muted">
                     {summary.houseProfit >= 0
-                      ? lang === 'th'
-                        ? 'เจ้ามือได้เปรียบสุทธิในรอบนี้'
-                        : 'Net positive for the house in this run'
-                      : lang === 'th'
-                        ? 'เจ้ามือติดลบชั่วคราวจากความผันผวนระยะสั้น'
-                        : 'Temporary house deficit from short-run variance'}
+                      ? msg('population:netPositiveForTheHouseInThis')
+                      : msg('population:temporaryHouseDeficitFromShortRunVariance')}
                   </p>
                 </div>
               </div>
@@ -840,7 +760,7 @@ export default function PopulationPage() {
               {/* Percentiles */}
               <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                 <h2 className="font-heading text-base font-semibold text-ms-gold">
-                  {lang === 'th' ? 'เปอร์เซ็นไทล์ของผลสุทธิผู้เล่น' : 'Net outcome percentiles'}
+                  {msg('population:netOutcomePercentiles')}
                 </h2>
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
                   {(['p5', 'p25', 'p50', 'p75', 'p95'] as const).map((key) => {
@@ -853,18 +773,12 @@ export default function PopulationPage() {
                         <p className="text-xs font-medium uppercase text-ms-muted">{key}</p>
                         <p
                           className={`mt-1 text-sm font-semibold ${
-                            value > 0
-                              ? 'text-ms-gain'
-                              : value < 0
-                                ? 'text-ms-loss'
-                                : 'text-ms-text'
+                            value > 0 ? 'text-ms-gain' : value < 0 ? 'text-ms-loss' : 'text-ms-text'
                           }`}
                         >
                           {formatSignedCreditValue(value, lang, false)}
                         </p>
-                        <p className="text-[11px] text-ms-muted">
-                          {lang === 'th' ? 'เครดิต' : 'credits'}
-                        </p>
+                        <p className="text-[11px] text-ms-muted">{msg('population:credits')}</p>
                       </div>
                     );
                   })}
@@ -874,43 +788,66 @@ export default function PopulationPage() {
               {/* Dynamic explanation from actual result (Section 11.7) */}
               <article className="surface-accent rounded-xl border border-ms-border p-4 sm:p-5">
                 <h2 className="font-heading text-base font-semibold text-ms-gold-highlight">
-                  {lang === 'th' ? 'สิ่งที่ผลลัพธ์นี้บอกเรา' : 'What this result shows'}
+                  {msg('population:whatThisResultShows')}
                 </h2>
                 <div className="mt-2 space-y-2 text-sm leading-relaxed text-ms-text">
                   {moreThanHalfAhead ? (
                     <p>
-                      {lang === 'th'
-                        ? `ในการจำลองระยะสั้นครั้งนี้ มีผู้เล่นมากกว่าครึ่ง (${formatNumber(summary.aheadPlayers, lang, 0)} จาก ${formatNumber(summary.players, lang, 0)} คน หรือ ${formatPercent(summary.aheadPlayers / summary.players, lang, 1)}) จบด้วยกำไรสุทธิจากความบังเอิญ ขณะที่ ${formatNumber(summary.behindPlayers, lang, 0)} คน (${formatPercent(summary.behindPlayers / summary.players, lang, 1)}) จบด้วยขาดทุนสุทธิ การที่ผู้เล่นจำนวนมากมีกำไรในจำนวนรอบน้อย ๆ เกิดขึ้นได้ตามความน่าจะเป็น โดยเฉพาะในเกมที่รางวัลใหญ่เกิดน้อยแต่จ่ายสูงเมื่อถูก`
-                        : `In this short run, more than half of the players (${formatNumber(summary.aheadPlayers, lang, 0)} of ${formatNumber(summary.players, lang, 0)}, or ${formatPercent(summary.aheadPlayers / summary.players, lang, 1)}) finished ahead by chance, while ${formatNumber(summary.behindPlayers, lang, 0)} (${formatPercent(summary.behindPlayers / summary.players, lang, 1)}) finished behind. Seeing many players ahead in a small number of trials can happen by chance, especially in high-payout settings.`}
+                      {msg('population:inThisShortRunMoreThanHalf', {
+                        aheadPlayers: formatNumber(summary.aheadPlayers, lang, 0),
+                        players: formatNumber(summary.players, lang, 0),
+                        aheadPlayers2: formatPercent(
+                          summary.aheadPlayers / summary.players,
+                          lang,
+                          1,
+                        ),
+                        behindPlayers: formatNumber(summary.behindPlayers, lang, 0),
+                        behindPlayers2: formatPercent(
+                          summary.behindPlayers / summary.players,
+                          lang,
+                          1,
+                        ),
+                      })}
                     </p>
                   ) : (
                     <p>
-                      {lang === 'th'
-                        ? `ในการจำลองครั้งนี้ ผู้เล่น ${formatNumber(summary.behindPlayers, lang, 0)} จาก ${formatNumber(summary.players, lang, 0)} คน (${formatPercent(summary.behindPlayers / summary.players, lang, 1)}) จบด้วยขาดทุนสุทธิ และ ${formatNumber(summary.depletedPlayers, lang, 0)} คน (${formatPercent(summary.depletedPlayers / summary.players, lang, 1)}) เครดิตจำลองหมด อย่างไรก็ตาม ยังมีผู้เล่น ${formatNumber(summary.aheadPlayers, lang, 0)} คน (${formatPercent(summary.aheadPlayers / summary.players, lang, 1)}) ที่จบด้วยกำไรสุทธิจากความบังเอิญ`
-                        : `In this run, ${formatNumber(summary.behindPlayers, lang, 0)} of ${formatNumber(summary.players, lang, 0)} players (${formatPercent(summary.behindPlayers / summary.players, lang, 1)}) finished behind and ${formatNumber(summary.depletedPlayers, lang, 0)} (${formatPercent(summary.depletedPlayers / summary.players, lang, 1)}) ran out of virtual credits. Even so, ${formatNumber(summary.aheadPlayers, lang, 0)} players (${formatPercent(summary.aheadPlayers / summary.players, lang, 1)}) still finished ahead by chance.`}
+                      {msg('population:inThisRunOfPlayersFinishedBehind', {
+                        behindPlayers: formatNumber(summary.behindPlayers, lang, 0),
+                        players: formatNumber(summary.players, lang, 0),
+                        behindPlayers2: formatPercent(
+                          summary.behindPlayers / summary.players,
+                          lang,
+                          1,
+                        ),
+                        depletedPlayers: formatNumber(summary.depletedPlayers, lang, 0),
+                        depletedPlayers2: formatPercent(
+                          summary.depletedPlayers / summary.players,
+                          lang,
+                          1,
+                        ),
+                        aheadPlayers: formatNumber(summary.aheadPlayers, lang, 0),
+                        aheadPlayers2: formatPercent(
+                          summary.aheadPlayers / summary.players,
+                          lang,
+                          1,
+                        ),
+                      })}
                     </p>
                   )}
-                  <p>
-                    {lang === 'th'
-                      ? 'ในชีวิตจริง คนที่จบด้วยกำไรมักเป็นกลุ่มที่ถูกพูดถึงหรือแชร์เรื่องราวมากที่สุด ทำให้เรามองเห็นผู้ชนะได้ชัดกว่าผู้ที่ขาดทุน (อคติจากการมองเห็นเฉพาะผู้รอด) ทั้งที่ความได้เปรียบของเจ้ามือตามทฤษฎีเป็นบวกในทุกสถานการณ์ และกำไรคาดหมายของเจ้ามือจะเพิ่มขึ้นตามยอดเครดิตที่ถูกวางเดิมพันรวมทั้งหมด'
-                      : 'In everyday life, the players who finish ahead by chance are the people others hear about most often (survivorship visibility), while losses stay quiet. Across every scenario here, the expected house profit is positive and grows directly with the total amount wagered.'}
-                  </p>
+                  <p>{msg('population:inEverydayLifeThePlayersWhoFinish')}</p>
                 </div>
               </article>
 
               {/* Histogram Chart */}
               {histogramChart && (
                 <Chart
-                  title={
-                    lang === 'th'
-                      ? 'การกระจายผลสุทธิของผู้เล่นทั้งหมด'
-                      : 'Distribution of player net outcomes'
-                  }
-                  summary={
-                    lang === 'th'
-                      ? `ฮิสโตแกรมแสดงจำนวนผู้เล่นในแต่ละช่วงผลสุทธิ (${summary.histogram.length} ช่วง) จากผู้เล่นทั้งหมด ${formatNumber(summary.players, lang, 0)} คน ค่าเฉลี่ย ${formatSignedCreditValue(summary.meanNet, lang)} ค่ามัธยฐาน ${formatSignedCreditValue(summary.medianNet, lang)}`
-                      : `Histogram of net outcomes across ${formatNumber(summary.players, lang, 0)} players (${summary.histogram.length} bins). Mean net ${formatSignedCreditValue(summary.meanNet, lang)}, median net ${formatSignedCreditValue(summary.medianNet, lang)}.`
-                  }
+                  title={msg('population:distributionOfPlayerNetOutcomes')}
+                  summary={msg('population:histogramOfNetOutcomesAcrossPlayersBins', {
+                    histogramTotal: summary.histogram.length,
+                    players: formatNumber(summary.players, lang, 0),
+                    meanNet: formatSignedCreditValue(summary.meanNet, lang),
+                    medianNet: formatSignedCreditValue(summary.medianNet, lang),
+                  })}
                   option={histogramChart.option}
                   height={300}
                   tableHeaders={histogramChart.tableHeaders}
@@ -921,16 +858,13 @@ export default function PopulationPage() {
               {/* Sample Balance Paths Chart */}
               {samplePathsChart && (
                 <Chart
-                  title={
-                    lang === 'th'
-                      ? `เส้นทางยอดเครดิตจำลองของผู้เล่นตัวอย่าง ${summary.samplePaths.length} คนแรก`
-                      : `Sample balance paths (first ${summary.samplePaths.length} players)`
-                  }
-                  summary={
-                    lang === 'th'
-                      ? `เส้นกราฟแสดงยอดเครดิตจำลองตามจำนวนรอบของผู้เล่น ${summary.samplePaths.length} คนแรก เทียบกับเส้นประยอดเริ่มต้น ${formatCredits(completedRun.config.initialBalance, lang)}`
-                      : `Virtual balance trajectories over trials for the first ${summary.samplePaths.length} players, compared against the dashed initial balance line at ${formatCredits(completedRun.config.initialBalance, lang)}.`
-                  }
+                  title={msg('population:sampleBalancePathsFirstPlayers', {
+                    samplePathsTotal: summary.samplePaths.length,
+                  })}
+                  summary={msg('population:virtualBalanceTrajectoriesOverTrialsForThe', {
+                    samplePathsTotal: summary.samplePaths.length,
+                    initialBalance: formatCredits(completedRun.config.initialBalance, lang),
+                  })}
                   option={samplePathsChart.option}
                   height={320}
                   tableHeaders={samplePathsChart.tableHeaders}

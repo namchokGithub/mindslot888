@@ -1,73 +1,102 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Check,
-  Filter,
-  History,
-  Pencil,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, Filter, History, Pencil, Trash2, X } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import type { ExperimentRecord } from '@/engine';
 import type { AppLanguage } from '@/app/i18n/setup';
 import { experimentService } from '@/services/experiment';
 import { FAIRNESS_SCENARIO_LABELS } from '@/shared/constants/scenarios';
-import {
-  formatCredits,
-  formatDateTime,
-  formatNumber,
-  formatPercent,
-} from '@/shared/utils/format';
+import { formatCredits, formatDateTime, formatNumber, formatPercent } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
+
+const inThai = getMessages('th');
+const inEnglish = getMessages('en');
 
 type KindFilter = 'all' | ExperimentRecord['kind'];
 type ModelFilter = 'all' | 'slot' | 'lottery';
 
 const KIND_OPTIONS: readonly { value: KindFilter; th: string; en: string }[] = [
-  { value: 'all', th: 'ทุกประเภท', en: 'All kinds' },
-  { value: 'single', th: 'ทดลองทีละรอบ', en: 'Single trials' },
-  { value: 'batch', th: 'ทดลองหลายรอบ', en: 'Batch run' },
-  { value: 'comparison', th: 'เปรียบเทียบระยะยาว', en: 'Comparison' },
-  { value: 'fairness', th: 'ห้องตรวจความยุติธรรม', en: 'Fairness Lab' },
-  { value: 'population', th: 'จำลองผู้เล่นหลายคน', en: 'Population' },
+  {
+    value: 'all',
+    th: inThai('experimentHistory:allKinds'),
+    en: inEnglish('experimentHistory:allKinds'),
+  },
+  {
+    value: 'single',
+    th: inThai('experimentHistory:singleTrials'),
+    en: inEnglish('experimentHistory:singleTrials'),
+  },
+  {
+    value: 'batch',
+    th: inThai('experimentHistory:batchRun'),
+    en: inEnglish('experimentHistory:batchRun'),
+  },
+  {
+    value: 'comparison',
+    th: inThai('experimentHistory:comparison'),
+    en: inEnglish('experimentHistory:comparison'),
+  },
+  {
+    value: 'fairness',
+    th: inThai('experimentHistory:fairnessLab'),
+    en: inEnglish('experimentHistory:fairnessLab'),
+  },
+  {
+    value: 'population',
+    th: inThai('experimentHistory:population'),
+    en: inEnglish('experimentHistory:population'),
+  },
 ];
 
 const MODEL_OPTIONS: readonly { value: ModelFilter; th: string; en: string }[] = [
-  { value: 'all', th: 'ทุกเกม', en: 'All models' },
-  { value: 'slot', th: 'สล็อต', en: 'Slot' },
-  { value: 'lottery', th: 'หวย', en: 'Lottery' },
+  {
+    value: 'all',
+    th: inThai('experimentHistory:allModels'),
+    en: inEnglish('experimentHistory:allModels'),
+  },
+  { value: 'slot', th: inThai('experimentHistory:slot'), en: inEnglish('experimentHistory:slot') },
+  {
+    value: 'lottery',
+    th: inThai('experimentHistory:lottery'),
+    en: inEnglish('experimentHistory:lottery'),
+  },
 ];
 
 const KIND_BADGE_LABELS: Record<ExperimentRecord['kind'], { th: string; en: string }> = {
-  single: { th: 'ทีละรอบ', en: 'Single' },
-  batch: { th: 'หลายรอบ', en: 'Batch' },
-  comparison: { th: 'เปรียบเทียบ', en: 'Comparison' },
-  fairness: { th: 'ความยุติธรรม', en: 'Fairness' },
-  population: { th: 'ผู้เล่นหลายคน', en: 'Population' },
+  single: { th: inThai('experimentHistory:single'), en: inEnglish('experimentHistory:single') },
+  batch: { th: inThai('experimentHistory:batch'), en: inEnglish('experimentHistory:batch') },
+  comparison: {
+    th: inThai('experimentHistory:comparison2'),
+    en: inEnglish('experimentHistory:comparison2'),
+  },
+  fairness: {
+    th: inThai('experimentHistory:fairness'),
+    en: inEnglish('experimentHistory:fairness'),
+  },
+  population: {
+    th: inThai('experimentHistory:population2'),
+    en: inEnglish('experimentHistory:population2'),
+  },
 };
 
 function getRecordModelLabel(record: ExperimentRecord, lang: AppLanguage): string {
+  const msg = getMessages(lang);
   if (record.kind === 'fairness') {
     const isLottery = record.config.fairnessId === 'biased-drum';
-    return isLottery ? (lang === 'th' ? 'หวย' : 'Lottery') : lang === 'th' ? 'สล็อต' : 'Slot';
+    return isLottery ? msg('experimentHistory:lottery') : msg('experimentHistory:slot');
   }
   if (record.kind === 'population') {
     return record.config.game.modelId === 'lottery'
-      ? lang === 'th'
-        ? 'หวย'
-        : 'Lottery'
-      : lang === 'th'
-        ? 'สล็อต'
-        : 'Slot';
+      ? msg('experimentHistory:lottery')
+      : msg('experimentHistory:slot');
   }
   const models = new Set(record.runs.map((r) => r.config.game.modelId));
   if (models.size > 1) {
-    return lang === 'th' ? 'สล็อต & หวย' : 'Slot & Lottery';
+    return msg('experimentHistory:slotLottery');
   }
   const only = record.runs[0]?.config.game.modelId;
-  return only === 'lottery' ? (lang === 'th' ? 'หวย' : 'Lottery') : lang === 'th' ? 'สล็อต' : 'Slot';
+  return only === 'lottery' ? msg('experimentHistory:lottery') : msg('experimentHistory:slot');
 }
 
 function getNetColorClass(value: number): string {
@@ -84,23 +113,24 @@ interface RecordKeyMetrics {
 }
 
 function getRecordKeyMetrics(record: ExperimentRecord, lang: AppLanguage): RecordKeyMetrics {
+  const msg = getMessages(lang);
   if (record.kind === 'fairness') {
     const scenarioLabel = FAIRNESS_SCENARIO_LABELS[record.config.fairnessId];
     return {
-      primaryLabel: lang === 'th' ? 'ผลสุทธิ (เกมที่ทดลอง)' : 'Net (tested game)',
+      primaryLabel: msg('experimentHistory:netTestedGame'),
       primaryValue: formatCredits(record.result.actual.net, lang, { signed: true }),
       primaryClass: getNetColorClass(record.result.actual.net),
       secondaryItems: [
         {
-          label: lang === 'th' ? 'สถานการณ์' : 'Scenario',
+          label: msg('experimentHistory:scenario'),
           value: lang === 'th' ? scenarioLabel.nameTh : scenarioLabel.nameEn,
         },
         {
-          label: lang === 'th' ? 'จำนวนรอบ' : 'Trials',
+          label: msg('experimentHistory:trials'),
           value: formatNumber(record.result.actual.trials, lang, 0),
         },
         {
-          label: lang === 'th' ? 'RTP ที่สังเกตได้' : 'Observed RTP',
+          label: msg('experimentHistory:observedRtp'),
           value:
             record.result.actual.observedRtp === null
               ? '—'
@@ -112,7 +142,7 @@ function getRecordKeyMetrics(record: ExperimentRecord, lang: AppLanguage): Recor
 
   if (record.kind === 'population') {
     return {
-      primaryLabel: lang === 'th' ? 'กำไรสุทธิเจ้ามือ' : 'House profit',
+      primaryLabel: msg('experimentHistory:houseProfit'),
       primaryValue: formatCredits(record.summary.houseProfit, lang, { signed: true }),
       primaryClass:
         record.summary.houseProfit > 0
@@ -122,15 +152,15 @@ function getRecordKeyMetrics(record: ExperimentRecord, lang: AppLanguage): Recor
             : 'text-ms-text',
       secondaryItems: [
         {
-          label: lang === 'th' ? 'ผู้เล่น' : 'Players',
+          label: msg('experimentHistory:players'),
           value: formatNumber(record.players, lang, 0),
         },
         {
-          label: lang === 'th' ? 'จบกำไร / ขาดทุน' : 'Ahead / Behind',
+          label: msg('experimentHistory:aheadBehind'),
           value: `${formatNumber(record.summary.aheadPlayers, lang, 0)} / ${formatNumber(record.summary.behindPlayers, lang, 0)}`,
         },
         {
-          label: lang === 'th' ? 'เครดิตหมด' : 'Depleted',
+          label: msg('experimentHistory:depleted'),
           value: formatNumber(record.summary.depletedPlayers, lang, 0),
         },
       ],
@@ -143,7 +173,7 @@ function getRecordKeyMetrics(record: ExperimentRecord, lang: AppLanguage): Recor
     const minNet = nets.length > 0 ? Math.min(...nets) : 0;
     const maxNet = nets.length > 0 ? Math.max(...nets) : 0;
     return {
-      primaryLabel: lang === 'th' ? 'ช่วงผลสุทธิ' : 'Net range',
+      primaryLabel: msg('experimentHistory:netRange'),
       primaryValue:
         minNet === maxNet
           ? formatCredits(minNet, lang, { signed: true })
@@ -151,11 +181,11 @@ function getRecordKeyMetrics(record: ExperimentRecord, lang: AppLanguage): Recor
       primaryClass: maxNet < 0 ? 'text-ms-loss' : minNet > 0 ? 'text-ms-gain' : 'text-ms-text',
       secondaryItems: [
         {
-          label: lang === 'th' ? 'ชุดที่เทียบ' : 'Runs compared',
+          label: msg('experimentHistory:runsCompared'),
           value: formatNumber(record.runs.length, lang, 0),
         },
         {
-          label: lang === 'th' ? 'รอบรวมทั้งหมด' : 'Total trials',
+          label: msg('experimentHistory:totalTrials'),
           value: formatNumber(totalTrials, lang, 0),
         },
       ],
@@ -165,7 +195,7 @@ function getRecordKeyMetrics(record: ExperimentRecord, lang: AppLanguage): Recor
   const firstRun = record.runs[0];
   if (!firstRun) {
     return {
-      primaryLabel: lang === 'th' ? 'ผลสุทธิ' : 'Net',
+      primaryLabel: msg('experimentHistory:net'),
       primaryValue: '—',
       primaryClass: 'text-ms-text',
       secondaryItems: [],
@@ -175,25 +205,19 @@ function getRecordKeyMetrics(record: ExperimentRecord, lang: AppLanguage): Recor
   return {
     primaryLabel:
       firstRun.summary.net < 0
-        ? lang === 'th'
-          ? 'ขาดทุนสุทธิ'
-          : 'Net loss'
+        ? msg('experimentHistory:netLoss')
         : firstRun.summary.net > 0
-          ? lang === 'th'
-            ? 'กำไรสุทธิ'
-            : 'Net gain'
-          : lang === 'th'
-            ? 'ผลสุทธิ'
-            : 'Net',
+          ? msg('experimentHistory:netGain')
+          : msg('experimentHistory:net'),
     primaryValue: formatCredits(firstRun.summary.net, lang, { signed: true }),
     primaryClass: getNetColorClass(firstRun.summary.net),
     secondaryItems: [
       {
-        label: lang === 'th' ? 'จำนวนรอบ' : 'Trials',
+        label: msg('experimentHistory:trials'),
         value: formatNumber(firstRun.summary.trials, lang, 0),
       },
       {
-        label: lang === 'th' ? 'RTP ที่สังเกตได้' : 'Observed RTP',
+        label: msg('experimentHistory:observedRtp'),
         value:
           firstRun.summary.observedRtp === null
             ? '—'
@@ -209,6 +233,7 @@ function getRecordKeyMetrics(record: ExperimentRecord, lang: AppLanguage): Recor
 
 export default function HistoryPage() {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
 
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
   const [modelFilter, setModelFilter] = useState<ModelFilter>('all');
@@ -226,12 +251,7 @@ export default function HistoryPage() {
   const [pendingDelete, setPendingDelete] = useState<ExperimentRecord | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
-  useEffect(() => {
-    document.title =
-      lang === 'th'
-        ? 'ประวัติการทดลอง — MindsLot888'
-        : 'Experiment History — MindsLot888';
-  }, [lang]);
+  usePageTitle(msg('titles:history'));
 
   useEffect(() => {
     let cancelled = false;
@@ -314,13 +334,11 @@ export default function HistoryPage() {
         <div className="flex items-center gap-2 text-ms-gold">
           <History className="size-6" aria-hidden="true" />
           <h1 className="font-heading text-2xl font-bold text-ms-gold sm:text-3xl">
-            {lang === 'th' ? 'ประวัติการทดลอง' : 'Experiment History'}
+            {msg('experimentHistory:experimentHistory')}
           </h1>
         </div>
         <p className="max-w-3xl text-sm leading-relaxed text-ms-muted">
-          {lang === 'th'
-            ? 'ดูรายการผลการทดลองที่บันทึกไว้ในเบราว์เซอร์นี้ เปลี่ยนชื่อ เปิดดูรายงานฉบับเต็ม หรือทดลองซ้ำด้วย seed เดิม ข้อมูลทั้งหมดเก็บไว้ในเครื่องของคุณเท่านั้น'
-            : 'Review experiments saved in this browser, rename them, open detailed reports, or re-run with the same seed. All data stays local to this browser.'}
+          {msg('experimentHistory:reviewExperimentsSavedInThisBrowserRename')}
         </p>
       </header>
 
@@ -333,14 +351,10 @@ export default function HistoryPage() {
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-ms-loss" aria-hidden="true" />
           <div>
             <p className="font-semibold text-ms-loss">
-              {lang === 'th'
-                ? 'ไม่สามารถเข้าถึงพื้นที่จัดเก็บในเบราว์เซอร์ได้'
-                : 'Browser storage is unavailable'}
+              {msg('experimentHistory:browserStorageIsUnavailable')}
             </p>
             <p className="mt-1 text-xs text-ms-muted">
-              {lang === 'th'
-                ? 'เบราว์เซอร์อาจอยู่ในโหมดส่วนตัวหรือปิดการใช้งาน IndexedDB การทดลองยังคงทำงานได้แต่จะไม่สามารถบันทึกหรือโหลดประวัติได้'
-                : 'Your browser may be in private mode or have IndexedDB disabled. Simulations still run, but history cannot be saved or loaded.'}
+              {msg('experimentHistory:yourBrowserMayBeInPrivateMode')}
             </p>
           </div>
         </div>
@@ -354,27 +368,27 @@ export default function HistoryPage() {
         >
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-ms-gold" aria-hidden="true" />
           <p className="text-xs leading-relaxed text-ms-muted">
-            {lang === 'th'
-              ? `ข้ามรายการที่ไม่ถูกต้องหรือไม่สมบูรณ์จำนวน ${formatNumber(skippedCount, lang, 0)} รายการระหว่างโหลดประวัติ`
-              : `Skipped ${formatNumber(skippedCount, lang, 0)} invalid or corrupted record(s) while loading history.`}
+            {msg('experimentHistory:skippedInvalidOrCorruptedRecordSWhile', {
+              skippedCount: formatNumber(skippedCount, lang, 0),
+            })}
           </p>
         </div>
       )}
 
       {/* Filter bar */}
       <section
-        aria-label={lang === 'th' ? 'ตัวกรองประวัติการทดลอง' : 'Filter experiment history'}
+        aria-label={msg('experimentHistory:filterExperimentHistory')}
         className="rounded-xl border border-ms-border bg-ms-surface p-4"
       >
         <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-ms-gold">
           <Filter className="size-4" aria-hidden="true" />
-          <span>{lang === 'th' ? 'กรองรายการ' : 'Filters'}</span>
+          <span>{msg('experimentHistory:filters')}</span>
         </div>
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1.5">
             <span className="block text-xs text-ms-muted">
-              {lang === 'th' ? 'ประเภทการทดลอง' : 'Experiment kind'}
+              {msg('experimentHistory:experimentKind')}
             </span>
             <div className="flex flex-wrap gap-2">
               {KIND_OPTIONS.map((opt) => {
@@ -400,7 +414,7 @@ export default function HistoryPage() {
 
           <div className="space-y-1.5">
             <span className="block text-xs text-ms-muted">
-              {lang === 'th' ? 'โมเดลเกม' : 'Game model'}
+              {msg('experimentHistory:gameModel')}
             </span>
             <div className="flex flex-wrap gap-2">
               {MODEL_OPTIONS.map((opt) => {
@@ -429,27 +443,19 @@ export default function HistoryPage() {
       {/* Content */}
       {loading ? (
         <div className="rounded-xl border border-ms-border bg-ms-surface p-8 text-center text-sm text-ms-muted">
-          {lang === 'th' ? 'กำลังโหลดประวัติการทดลอง...' : 'Loading experiment history...'}
+          {msg('experimentHistory:loadingExperimentHistory')}
         </div>
       ) : records.length === 0 ? (
         <section className="rounded-xl border border-ms-border bg-ms-surface p-8 text-center">
           <p className="font-heading text-lg font-semibold text-ms-gold">
             {hasActiveFilter
-              ? lang === 'th'
-                ? 'ไม่พบการทดลองที่ตรงกับตัวกรอง'
-                : 'No experiments match these filters'
-              : lang === 'th'
-                ? 'ยังไม่มีประวัติการทดลองที่บันทึกไว้'
-                : 'No saved experiments yet'}
+              ? msg('experimentHistory:noExperimentsMatchTheseFilters')
+              : msg('experimentHistory:noSavedExperimentsYet')}
           </p>
           <p className="mx-auto mt-2 max-w-md text-sm text-ms-muted">
             {hasActiveFilter
-              ? lang === 'th'
-                ? 'ลองเปลี่ยนประเภทหรือโมเดลเกม หรือล้างตัวกรองเพื่อดูรายการทั้งหมด'
-                : 'Try changing the kind or model filter, or clear filters to view all saved experiments.'
-              : lang === 'th'
-                ? 'เริ่มทดลองในห้องทดลองจำลอง แล้วบันทึกผลหรือรันแบบหลายรอบเพื่อดูรายงานและเปรียบเทียบที่นี่'
-                : 'Run an experiment in the Simulation Lab and save or complete a batch run to view reports here.'}
+              ? msg('experimentHistory:tryChangingTheKindOrModelFilter')
+              : msg('experimentHistory:runAnExperimentInTheSimulationLab')}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             {hasActiveFilter && (
@@ -461,14 +467,14 @@ export default function HistoryPage() {
                 }}
                 className="min-h-[44px] rounded-lg border border-ms-border-control bg-ms-bg px-4 text-sm font-medium text-ms-text hover:border-ms-gold"
               >
-                {lang === 'th' ? 'ล้างตัวกรอง' : 'Clear filters'}
+                {msg('experimentHistory:clearFilters')}
               </button>
             )}
             <Link
               to="/lab/slot"
               className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 text-sm font-semibold"
             >
-              <span>{lang === 'th' ? 'ไปที่ห้องทดลองสล็อต' : 'Open Slot Simulation Lab'}</span>
+              <span>{msg('experimentHistory:openSlotSimulationLab')}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
@@ -506,7 +512,7 @@ export default function HistoryPage() {
                         className="flex flex-wrap items-center gap-2 pt-1"
                       >
                         <label htmlFor={`rename-${record.id}`} className="sr-only">
-                          {lang === 'th' ? 'ชื่อการทดลองใหม่' : 'New experiment title'}
+                          {msg('experimentHistory:newExperimentTitle')}
                         </label>
                         <input
                           id={`rename-${record.id}`}
@@ -527,7 +533,7 @@ export default function HistoryPage() {
                           className="btn-primary-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold disabled:opacity-50"
                         >
                           <Check className="size-4" aria-hidden="true" />
-                          <span>{lang === 'th' ? 'บันทึก' : 'Save'}</span>
+                          <span>{msg('experimentHistory:save')}</span>
                         </button>
                         <button
                           type="button"
@@ -536,7 +542,7 @@ export default function HistoryPage() {
                           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3.5 text-xs font-medium text-ms-text"
                         >
                           <X className="size-4" aria-hidden="true" />
-                          <span>{lang === 'th' ? 'ยกเลิก' : 'Cancel'}</span>
+                          <span>{msg('experimentHistory:cancel')}</span>
                         </button>
                       </form>
                     ) : (
@@ -573,7 +579,7 @@ export default function HistoryPage() {
                       to={`/history/${record.id}`}
                       className="btn-primary-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-semibold"
                     >
-                      <span>{lang === 'th' ? 'ดูรายงาน' : 'View report'}</span>
+                      <span>{msg('experimentHistory:viewReport')}</span>
                       <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
 
@@ -584,7 +590,7 @@ export default function HistoryPage() {
                         className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3.5 text-xs font-medium text-ms-text hover:border-ms-gold"
                       >
                         <Pencil className="size-4" aria-hidden="true" />
-                        <span>{lang === 'th' ? 'เปลี่ยนชื่อ' : 'Rename'}</span>
+                        <span>{msg('experimentHistory:rename')}</span>
                       </button>
                     )}
 
@@ -594,7 +600,7 @@ export default function HistoryPage() {
                       className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-loss/60 bg-ms-bg px-3.5 text-xs font-medium text-ms-loss hover:bg-ms-loss/10"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
-                      <span>{lang === 'th' ? 'ลบ' : 'Delete'}</span>
+                      <span>{msg('experimentHistory:delete')}</span>
                     </button>
                   </div>
                 </div>
@@ -624,12 +630,15 @@ export default function HistoryPage() {
               id="delete-history-dialog-title"
               className="font-heading text-lg font-semibold text-ms-loss"
             >
-              {lang === 'th' ? 'ยืนยันการลบการทดลอง' : 'Confirm experiment deletion'}
+              {msg('experimentHistory:confirmExperimentDeletion')}
             </h2>
-            <p id="delete-history-dialog-desc" className="mt-2 text-sm leading-relaxed text-ms-text">
-              {lang === 'th'
-                ? `คุณต้องการลบรายการ "${pendingDelete.title}" ออกจากประวัติในเบราว์เซอร์นี้หรือไม่? การลบนี้ไม่สามารถย้อนกลับได้`
-                : `Delete "${pendingDelete.title}" from this browser's history? This action cannot be undone.`}
+            <p
+              id="delete-history-dialog-desc"
+              className="mt-2 text-sm leading-relaxed text-ms-text"
+            >
+              {msg('experimentHistory:deleteFromThisBrowsersHistoryThisAction', {
+                title: pendingDelete.title,
+              })}
             </p>
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button
@@ -638,7 +647,7 @@ export default function HistoryPage() {
                 disabled={deleteBusy}
                 className="min-h-[44px] rounded-lg border border-ms-border-control bg-ms-bg px-4 text-sm font-medium text-ms-text"
               >
-                {lang === 'th' ? 'ยกเลิก' : 'Cancel'}
+                {msg('experimentHistory:cancel')}
               </button>
               <button
                 type="button"
@@ -647,12 +656,8 @@ export default function HistoryPage() {
                 className="min-h-[44px] rounded-lg border border-ms-loss bg-ms-loss px-4 text-sm font-semibold text-ms-bg disabled:opacity-50"
               >
                 {deleteBusy
-                  ? lang === 'th'
-                    ? 'กำลังลบ...'
-                    : 'Deleting...'
-                  : lang === 'th'
-                    ? 'ลบรายการนี้'
-                    : 'Delete experiment'}
+                  ? msg('experimentHistory:deleting')
+                  : msg('experimentHistory:deleteExperiment')}
               </button>
             </div>
           </div>

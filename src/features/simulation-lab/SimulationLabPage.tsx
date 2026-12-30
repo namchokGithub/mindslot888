@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { Dices, X } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import type {
   ExperimentConfig,
   GameSelection,
@@ -51,7 +53,9 @@ function configToFormState(config: ExperimentConfig): SetupFormState {
     seed: config.seed,
     stopWhenDepleted: config.stop.stopWhenDepleted,
     profitTargetCredits:
-      config.stop.profitTarget !== undefined ? String(minorToCredits(config.stop.profitTarget)) : '',
+      config.stop.profitTarget !== undefined
+        ? String(minorToCredits(config.stop.profitTarget))
+        : '',
     lossLimitCredits:
       config.stop.lossLimit !== undefined ? String(minorToCredits(config.stop.lossLimit)) : '',
   };
@@ -74,37 +78,33 @@ function parseFormToConfig(
   form: SetupFormState,
   lang: 'th' | 'en',
 ): { config: ExperimentConfig; error: null } | { config: null; error: string } {
+  const msg = getMessages(lang);
   const initialBalanceNum = Number(form.initialBalanceCredits);
   const wagerNum = Number(form.wagerCredits);
   const trialsNum = Number(form.trials);
 
-  if (!Number.isFinite(initialBalanceNum) || initialBalanceNum < 1 || initialBalanceNum > 1_000_000) {
+  if (
+    !Number.isFinite(initialBalanceNum) ||
+    initialBalanceNum < 1 ||
+    initialBalanceNum > 1_000_000
+  ) {
     return {
       config: null,
-      error:
-        lang === 'th'
-          ? 'เครดิตเริ่มต้นต้องอยู่ระหว่าง 1 ถึง 1,000,000 เครดิต'
-          : 'Initial balance must be between 1 and 1,000,000 credits.',
+      error: msg('simulationLab:initialBalanceMustBeBetween1And'),
     };
   }
 
   if (!Number.isInteger(wagerNum) || wagerNum < 1 || wagerNum > 1_000) {
     return {
       config: null,
-      error:
-        lang === 'th'
-          ? 'เครดิตต่อรอบต้องเป็นจำนวนเต็มระหว่าง 1 ถึง 1,000 เครดิต'
-          : 'Wager per trial must be a whole number between 1 and 1,000 credits.',
+      error: msg('simulationLab:wagerPerTrialMustBeAWhole'),
     };
   }
 
   if (!Number.isInteger(trialsNum) || trialsNum < 1 || trialsNum > 1_000_000) {
     return {
       config: null,
-      error:
-        lang === 'th'
-          ? 'จำนวนรอบต้องเป็นจำนวนเต็มระหว่าง 1 ถึง 1,000,000'
-          : 'Batch trials must be a whole number between 1 and 1,000,000.',
+      error: msg('simulationLab:batchTrialsMustBeAWholeNumber'),
     };
   }
 
@@ -114,10 +114,7 @@ function parseFormToConfig(
     if (!Number.isFinite(val) || val <= 0) {
       return {
         config: null,
-        error:
-          lang === 'th'
-            ? 'เป้ากำไรสุทธิต้องมากกว่า 0'
-            : 'Profit target must be greater than 0.',
+        error: msg('simulationLab:profitTargetMustBeGreaterThan0'),
       };
     }
     profitTarget = creditsToMinor(val);
@@ -129,10 +126,7 @@ function parseFormToConfig(
     if (!Number.isFinite(val) || val <= 0) {
       return {
         config: null,
-        error:
-          lang === 'th'
-            ? 'ขีดจำกัดขาดทุนสุทธิต้องมากกว่า 0'
-            : 'Loss limit must be greater than 0.',
+        error: msg('simulationLab:lossLimitMustBeGreaterThan0'),
       };
     }
     lossLimit = creditsToMinor(val);
@@ -158,15 +152,12 @@ function parseFormToConfig(
     if (form.game.modelId === 'lottery') {
       return {
         config: null,
-        error:
-          lang === 'th'
-            ? 'กรุณากรอกเลขที่เลือกให้ครบตามประเภทการแทง (3 ตัวโต๊ดต้องเป็นเลข 3 หลักไม่ซ้ำกัน)'
-            : 'Enter a valid lottery pick for the selected bet type (3 digits any order requires 3 distinct digits).',
+        error: msg('simulationLab:enterAValidLotteryPickForThe'),
       };
     }
     return {
       config: null,
-      error: firstIssue?.message ?? (lang === 'th' ? 'ค่าที่กรอกไม่ถูกต้อง' : 'Invalid setup values.'),
+      error: firstIssue?.message ?? msg('simulationLab:invalidSetupValues'),
     };
   }
 
@@ -180,6 +171,7 @@ interface WorkspaceProps {
 
 function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const reducedMotion = useReducedMotion();
   const simRun = useSimulationStore((s) => s.run);
   const isBatchBusy = simRun.status === 'running' || simRun.status === 'paused';
@@ -264,15 +256,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
     };
   }, []);
 
-  useEffect(() => {
-    if (modelId === 'slot') {
-      document.title =
-        lang === 'th' ? 'ทดลองเล่นสล็อต — MindsLot888' : 'Slot Simulation Lab — MindsLot888';
-    } else {
-      document.title =
-        lang === 'th' ? 'ทดลองเล่นหวย — MindsLot888' : 'Lottery Simulation Lab — MindsLot888';
-    }
-  }, [modelId, lang]);
+  usePageTitle(msg(modelId === 'slot' ? 'titles:slotLab' : 'titles:lotteryLab'));
 
   function resetSingleSessionState(nextInitialBalanceMinor: number) {
     sessionRef.current = null;
@@ -355,11 +339,14 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
     const detailText =
       trial.detail.modelId === 'slot'
         ? trial.detail.reels.join(' ')
-        : `${lang === 'th' ? 'เลขที่ออก' : 'Draw'} ${trial.detail.draw}`;
-    const announcement =
-      lang === 'th'
-        ? `รอบที่ ${trial.index}: ${detailText}, ${formatted.primaryLabel}${formatted.secondaryLabel ? ` (${formatted.secondaryLabel})` : ''}, ยอดเครดิตคงเหลือ ${formatCredits(trial.balanceAfter, lang)}`
-        : `Trial ${trial.index}: ${detailText}, ${formatted.primaryLabel}${formatted.secondaryLabel ? ` (${formatted.secondaryLabel})` : ''}, balance ${formatCredits(trial.balanceAfter, lang)}`;
+        : `${msg('simulationLab:draw')} ${trial.detail.draw}`;
+    const announcement = msg('simulationLab:trialBalance', {
+      index: trial.index,
+      detailText,
+      primaryLabel: formatted.primaryLabel,
+      value: formatted.secondaryLabel ? ` (${formatted.secondaryLabel})` : '',
+      balanceAfter: formatCredits(trial.balanceAfter, lang),
+    });
 
     const revealTrial = () =>
       setSingleState((prev) => ({
@@ -397,10 +384,10 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
 
   async function handleSaveSingleSession() {
     if (!parsed.config || !sessionRef.current || singleState.trialsRun === 0) return;
-    const title =
-      lang === 'th'
-        ? `${modelId === 'slot' ? 'สล็อต' : 'หวย'} ทีละรอบ (${singleState.trialsRun} รอบ)`
-        : `${modelId === 'slot' ? 'Slot' : 'Lottery'} single trials (${singleState.trialsRun})`;
+    const title = msg('simulationLab:singleTrials', {
+      value: modelId === 'slot' ? msg('simulationLab:slot') : msg('simulationLab:lottery'),
+      trialsRun: singleState.trialsRun,
+    });
     const res = await simulationService.saveSingleTrialSession(
       parsed.config,
       sessionRef.current,
@@ -409,26 +396,20 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
     setStorageUnavailable(res.storageUnavailable);
     if (res.saved) {
       setSingleSaveFeedback(
-        lang === 'th'
-          ? `บันทึกผลการทดลอง ${singleState.trialsRun} รอบลงในประวัติแล้ว`
-          : `Saved ${singleState.trialsRun} trials to local history.`,
+        msg('simulationLab:savedTrialsToLocalHistory', { trialsRun: singleState.trialsRun }),
       );
     } else {
-      setSingleSaveFeedback(
-        lang === 'th'
-          ? 'ไม่สามารถบันทึกลงพื้นที่จัดเก็บในเบราว์เซอร์ได้'
-          : 'Could not save to browser storage.',
-      );
+      setSingleSaveFeedback(msg('simulationLab:couldNotSaveToBrowserStorage'));
     }
   }
 
   async function handleStartBatch() {
     if (!parsed.config) return;
     const cfg = parsed.config;
-    const title =
-      lang === 'th'
-        ? `${cfg.game.scenarioId} (${cfg.trials.toLocaleString()} รอบ)`
-        : `${cfg.game.scenarioId} (${cfg.trials.toLocaleString()} trials)`;
+    const title = msg('simulationLab:trials2', {
+      scenarioId: cfg.game.scenarioId,
+      trials: cfg.trials.toLocaleString(),
+    });
     const outcome = await simulationService.runBatch(cfg, { title, autoSave: true });
     if (outcome) {
       setBatchResult({
@@ -439,34 +420,23 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
     }
   }
 
-  const activeSummary = activeTab === 'batch' ? batchResult?.summary ?? null : singleState.summary;
+  const activeSummary =
+    activeTab === 'batch' ? (batchResult?.summary ?? null) : singleState.summary;
   const activeConfig =
-    activeTab === 'batch' ? batchResult?.config ?? parsed.config : parsed.config;
+    activeTab === 'batch' ? (batchResult?.config ?? parsed.config) : parsed.config;
   const modeLabel =
-    activeTab === 'batch'
-      ? lang === 'th'
-        ? 'แบบชุด'
-        : 'Batch'
-      : lang === 'th'
-        ? 'ทีละ 1 รอบ'
-        : 'Single trial';
+    activeTab === 'batch' ? msg('simulationLab:batch') : msg('simulationLab:singleTrial');
 
   return (
     <div className="space-y-4">
       <header className="space-y-1">
         <h1 className="font-heading text-2xl font-semibold text-ms-gold">
           {modelId === 'slot'
-            ? lang === 'th'
-              ? 'ห้องทดลองสล็อต (Simulation Lab)'
-              : 'Slot Simulation Lab'
-            : lang === 'th'
-              ? 'ห้องทดลองหวย (Simulation Lab)'
-              : 'Lottery Simulation Lab'}
+            ? msg('simulationLab:slotSimulationLab')
+            : msg('simulationLab:lotterySimulationLab')}
         </h1>
         <p className="text-sm text-ms-muted">
-          {lang === 'th'
-            ? 'ทดลองด้วยเครดิตจำลอง เปรียบเทียบผลลัพธ์ระยะสั้นและระยะยาว แล้วดูกลไกทางคณิตศาสตร์เบื้องหลัง'
-            : 'Experiment with virtual credits, compare short-term and long-term outcomes, and inspect the math behind the game.'}
+          {msg('simulationLab:experimentWithVirtualCreditsCompareShort')}
         </p>
       </header>
 
@@ -475,16 +445,12 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
           role="status"
           className="flex items-start justify-between gap-3 rounded-xl border border-ms-info bg-ms-surface p-3 text-sm text-ms-info"
         >
-          <p>
-            {lang === 'th'
-              ? 'โหลดการตั้งค่าที่แชร์แล้ว กรุณาตรวจสอบค่าต่าง ๆ แล้วกดเริ่มการจำลอง (ระบบไม่รันอัตโนมัติ)'
-              : 'Shared configuration loaded. Review settings and press Start to run.'}
-          </p>
+          <p>{msg('simulationLab:sharedConfigurationLoadedReviewSettingsAnd')}</p>
           <button
             type="button"
-            aria-label={lang === 'th' ? 'ปิดแถบแจ้งเตือน' : 'Dismiss banner'}
+            aria-label={msg('simulationLab:dismissBanner')}
             onClick={() => setShowShareBanner(false)}
-            className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg hover:bg-ms-bg"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg hover:bg-ms-bg"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -496,16 +462,12 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
           role="alert"
           className="flex items-start justify-between gap-3 rounded-xl border border-ms-loss bg-ms-surface p-3 text-sm text-ms-loss"
         >
-          <p>
-            {lang === 'th'
-              ? 'ลิงก์การตั้งค่าที่แชร์ไม่ถูกต้องหรือไม่ตรงกับเกมนี้ จึงโหลดค่าเริ่มต้นแทน'
-              : 'The shared configuration link is invalid or does not match this game. Default settings were loaded.'}
-          </p>
+          <p>{msg('simulationLab:theSharedConfigurationLinkIsInvalidOr')}</p>
           <button
             type="button"
-            aria-label={lang === 'th' ? 'ปิดแถบแจ้งเตือน' : 'Dismiss banner'}
+            aria-label={msg('simulationLab:dismissBanner')}
             onClick={() => setShowShareInvalidBanner(false)}
-            className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg hover:bg-ms-bg"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg hover:bg-ms-bg"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -518,7 +480,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
           {/* Tabs */}
           <div
             role="tablist"
-            aria-label={lang === 'th' ? 'โหมดการทดลอง' : 'Simulation mode'}
+            aria-label={msg('simulationLab:simulationMode')}
             className="grid grid-cols-2 gap-2 rounded-xl border border-ms-border bg-ms-surface p-1.5"
           >
             <button
@@ -534,7 +496,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
                   : 'text-ms-muted hover:text-ms-text'
               }`}
             >
-              {lang === 'th' ? 'ทดลองทีละ 1 รอบ' : 'Single trial'}
+              {msg('simulationLab:singleTrial2')}
             </button>
             <button
               type="button"
@@ -549,7 +511,7 @@ function SimulationLabWorkspace({ modelId, initialHash }: WorkspaceProps) {
                   : 'text-ms-muted hover:text-ms-text'
               }`}
             >
-              {lang === 'th' ? 'จำลองแบบชุด (Batch)' : 'Batch simulation'}
+              {msg('simulationLab:batchSimulation2')}
             </button>
           </div>
 
@@ -625,40 +587,34 @@ export default function SimulationLabPage() {
   const { modelId } = useParams();
   const location = useLocation();
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
 
   const isValidModel = modelId === 'slot' || modelId === 'lottery';
 
-  useEffect(() => {
-    if (!isValidModel) {
-      document.title =
-        lang === 'th' ? 'ไม่พบเกมที่ต้องการ — MindsLot888' : 'Game not found — MindsLot888';
-    }
-  }, [isValidModel, lang]);
+  usePageTitle(isValidModel ? null : msg('titles:gameNotFound'));
 
   if (!isValidModel) {
     return (
       <section className="mx-auto max-w-xl space-y-4 rounded-xl border border-ms-border bg-ms-surface p-6 text-center">
         <Dices className="mx-auto size-8 text-ms-gold" aria-hidden="true" />
         <h1 className="font-heading text-xl font-semibold text-ms-gold">
-          {lang === 'th' ? 'ไม่พบแบบจำลองเกมที่ระบุ' : 'Simulation model not found'}
+          {msg('simulationLab:simulationModelNotFound')}
         </h1>
         <p className="text-sm text-ms-muted">
-          {lang === 'th'
-            ? 'ขณะนี้ห้องทดลองรองรับแบบจำลองสล็อตและหวย กรุณาเลือกเกมที่ต้องการด้านล่าง'
-            : 'The Simulation Lab currently supports Slot and Lottery models. Choose a model below.'}
+          {msg('simulationLab:theSimulationLabCurrentlySupportsSlotAnd')}
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             to="/lab/slot"
             className="btn-primary-gold inline-flex min-h-[44px] items-center rounded-lg px-5 text-sm font-semibold"
           >
-            {lang === 'th' ? 'ไปห้องทดลองสล็อต' : 'Open Slot Lab'}
+            {msg('simulationLab:openSlotLab')}
           </Link>
           <Link
             to="/lab/lottery"
             className="inline-flex min-h-[44px] items-center rounded-lg border border-ms-border-control bg-ms-bg px-5 text-sm font-medium text-ms-text hover:border-ms-gold"
           >
-            {lang === 'th' ? 'ไปห้องทดลองหวย' : 'Open Lottery Lab'}
+            {msg('simulationLab:openLotteryLab')}
           </Link>
         </div>
       </section>

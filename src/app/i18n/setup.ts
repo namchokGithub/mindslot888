@@ -15,7 +15,8 @@ export function initI18n(initialLanguage: AppLanguage = 'th') {
       lng: initialLanguage,
       fallbackLng: 'th',
       defaultNS: 'common',
-      ns: ['common', 'nav'],
+      ns: Object.keys(th),
+      initAsync: false,
       interpolation: {
         escapeValue: false,
       },

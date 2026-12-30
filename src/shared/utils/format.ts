@@ -1,5 +1,6 @@
 import type { AppLanguage } from '@/app/i18n/setup';
 import type { MinorUnits } from '@/engine';
+import { getMessages } from '@/app/i18n/messages';
 
 export function getLocale(lang: AppLanguage): string {
   return lang === 'th' ? 'th-TH-u-ca-gregory' : 'en-GB';
@@ -30,6 +31,7 @@ export function formatCredits(
   lang: AppLanguage,
   options: { signed?: boolean; showUnit?: boolean } = {},
 ): string {
+  const msg = getMessages(lang);
   const credits = minorToCredits(minor);
   const abs = Math.abs(credits);
   const hasFraction = Math.abs(abs - Math.round(abs)) > 1e-6;
@@ -39,7 +41,7 @@ export function formatCredits(
   if (options.showUnit === false) {
     return `${sign}${formatted}`;
   }
-  const unit = lang === 'th' ? 'เครดิตจำลอง' : 'credits';
+  const unit = msg('shared:credits');
   return `${sign}${formatted} ${unit}`;
 }
 
@@ -48,8 +50,9 @@ export function formatPercent(ratio: number, lang: AppLanguage, decimals = 2): s
 }
 
 export function formatBaht(amount: number, lang: AppLanguage): string {
+  const msg = getMessages(lang);
   const formatted = formatNumber(Math.round(amount), lang, 0, 0);
-  return lang === 'th' ? `${formatted} บาท` : `${formatted} THB`;
+  return msg('shared:thb', { formatted });
 }
 
 export function formatDateTime(iso: string, lang: AppLanguage): string {
@@ -81,6 +84,7 @@ export function formatNetOutcome(
   wager: MinorUnits,
   lang: AppLanguage,
 ): FormattedNetOutcome {
+  const msg = getMessages(lang);
   const netMinor = payout - wager;
   const absCredits = formatCredits(Math.abs(netMinor), lang, { showUnit: false });
 
@@ -88,7 +92,7 @@ export function formatNetOutcome(
     return {
       kind: 'gain',
       netMinor,
-      primaryLabel: lang === 'th' ? `กำไรสุทธิ +${absCredits}` : `Net gain +${absCredits}`,
+      primaryLabel: msg('shared:netGain2', { absCredits }),
       secondaryLabel: null,
     };
   }
@@ -96,7 +100,7 @@ export function formatNetOutcome(
     return {
       kind: 'breakEven',
       netMinor: 0,
-      primaryLabel: lang === 'th' ? 'เท่าทุน 0' : 'Break even 0',
+      primaryLabel: msg('shared:breakEven0'),
       secondaryLabel: null,
     };
   }
@@ -104,15 +108,15 @@ export function formatNetOutcome(
     return {
       kind: 'partialLoss',
       netMinor,
-      primaryLabel: lang === 'th' ? `ขาดทุนสุทธิ -${absCredits}` : `Net loss -${absCredits}`,
+      primaryLabel: msg('shared:netLoss2', { absCredits }),
       secondaryLabel:
-        lang === 'th' ? 'ได้คืนบางส่วน แต่ยังขาดทุน' : 'Partial return, still a loss',
+        msg('shared:partialReturnStillALoss'),
     };
   }
   return {
     kind: 'totalLoss',
     netMinor,
-    primaryLabel: lang === 'th' ? `ขาดทุนสุทธิ -${absCredits}` : `Net loss -${absCredits}`,
+    primaryLabel: msg('shared:netLoss2', { absCredits }),
     secondaryLabel: null,
   };
 }

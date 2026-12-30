@@ -75,7 +75,8 @@ export function LotteryScene({
       .init({
         width,
         height,
-        backgroundColor: '#1A1510',
+        // The host element supplies the themed background
+        backgroundAlpha: 0,
         antialias: true,
         autoStart: false,
       })
@@ -184,7 +185,7 @@ export function LotteryScene({
       aria-hidden="true"
       className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-ms-border bg-ms-surface p-2"
     >
-      <div ref={hostRef} className="min-h-[132px] w-full" />
+      <div ref={hostRef} className="aspect-[320/132] w-full" />
     </div>
   );
 }

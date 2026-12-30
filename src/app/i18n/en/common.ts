@@ -4,6 +4,8 @@ export const common: TranslationResources['common'] = {
   brandName: 'MindsLot888',
   educationalNotice: 'Educational simulation. No real money.',
   skipToContent: 'Skip to main content',
+  languageOrder: 'EN / TH',
+  languageThai: 'ไทย (TH)',
   languageSwitch: 'Switch language',
   themeDark: 'Dark theme',
   themeLight: 'Light theme',
@@ -25,9 +27,6 @@ export const common: TranslationResources['common'] = {
   comingLater: 'Coming later',
   getHelp: 'Get help',
   unlimitedCreditForMeasurement: 'Unlimited credit, for measurement',
-  temporaryPageTitle: 'Page under construction',
-  temporaryPageBody:
-    'This route is registered in phase 1 and will be built in a later phase.',
   notFoundTitle: 'Page not found',
   notFoundBody: 'The page you requested does not exist. Return home to start an experiment.',
   backHome: 'Back to home',

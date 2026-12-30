@@ -169,4 +169,21 @@ export default tseslint.config(
       ],
     },
   },
+  // Page text lives in src/app/i18n/, where a missing translation fails the type check
+  {
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[
+          'Literal[value=/[\u0E00-\u0E7F]/]',
+          'JSXText[value=/[\u0E00-\u0E7F]/]',
+          'TemplateElement[value.raw=/[\u0E00-\u0E7F]/]',
+        ].map((selector) => ({
+          selector,
+          message: 'Put UI text in src/app/i18n/ and read it with getMessages().',
+        })),
+      ],
+    },
+  },
 );

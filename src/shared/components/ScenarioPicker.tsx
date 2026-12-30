@@ -16,6 +16,7 @@ import {
 } from '@/shared/constants/scenarios';
 import { formatPercent } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
+import { getMessages } from '@/app/i18n/messages';
 
 export interface ScenarioPickerProps {
   value: GameSelection;
@@ -31,6 +32,7 @@ export function ScenarioPicker({
   disabled = false,
 }: ScenarioPickerProps) {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const metrics = computeTheoreticalMetrics(createModelForSelection(value).distribution());
 
   function handleModelChange(modelId: 'slot' | 'lottery') {
@@ -80,13 +82,7 @@ export function ScenarioPicker({
                   : 'border-ms-border-control bg-ms-bg text-ms-text'
               }`}
             >
-              {modelId === 'slot'
-                ? lang === 'th'
-                  ? 'สล็อต'
-                  : 'Slot'
-                : lang === 'th'
-                  ? 'หวย'
-                  : 'Lottery'}
+              {modelId === 'slot' ? msg('shared:slot') : msg('shared:lottery')}
             </button>
           ))}
         </div>
@@ -95,7 +91,7 @@ export function ScenarioPicker({
       {value.modelId === 'slot' ? (
         <div>
           <label htmlFor="scenario-select" className="mb-1 block text-xs font-medium text-ms-muted">
-            {lang === 'th' ? 'สถานการณ์จำลอง' : 'Scenario'}
+            {msg('shared:scenario')}
           </label>
           <select
             id="scenario-select"
@@ -125,7 +121,7 @@ export function ScenarioPicker({
               htmlFor="lottery-scenario-select"
               className="mb-1 block text-xs font-medium text-ms-muted"
             >
-              {lang === 'th' ? 'ตารางอัตราจ่ายจำลอง' : 'Payout scenario'}
+              {msg('shared:payoutScenario')}
             </label>
             <select
               id="lottery-scenario-select"
@@ -155,7 +151,7 @@ export function ScenarioPicker({
                 htmlFor="lottery-bet-type"
                 className="mb-1 block text-xs font-medium text-ms-muted"
               >
-                {lang === 'th' ? 'ประเภทการแทง' : 'Bet type'}
+                {msg('shared:betType')}
               </label>
               <select
                 id="lottery-bet-type"
@@ -166,7 +162,9 @@ export function ScenarioPicker({
               >
                 {LOTTERY_BET_TYPES.map((type) => (
                   <option key={type} value={type}>
-                    {lang === 'th' ? LOTTERY_BET_LABELS[type].nameTh : LOTTERY_BET_LABELS[type].nameEn}
+                    {lang === 'th'
+                      ? LOTTERY_BET_LABELS[type].nameTh
+                      : LOTTERY_BET_LABELS[type].nameEn}
                   </option>
                 ))}
               </select>
@@ -177,7 +175,7 @@ export function ScenarioPicker({
                 htmlFor="lottery-pick-input"
                 className="mb-1 block text-xs font-medium text-ms-muted"
               >
-                {lang === 'th' ? 'เลขที่เลือก' : 'Selected number'}
+                {msg('shared:selectedNumber')}
               </label>
               <input
                 id="lottery-pick-input"
@@ -204,9 +202,7 @@ export function ScenarioPicker({
           <strong className="text-ms-gold">{formatPercent(metrics.rtp, lang, 4)}</strong>
         </span>
         <span>
-          <span className="text-ms-muted">
-            {lang === 'th' ? 'ความได้เปรียบเจ้ามือ: ' : 'House edge: '}
-          </span>
+          <span className="text-ms-muted">{msg('shared:houseEdge')}</span>
           <strong className="text-ms-loss">{formatPercent(metrics.houseEdge, lang, 4)}</strong>
         </span>
       </div>

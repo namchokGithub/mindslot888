@@ -850,6 +850,7 @@ Wrap ECharts in one `Chart` component that handles resizing, theme colors, reduc
 
 - Thai is the default for a first visit, whatever the browser language. Save the user's choice.
 - Bundle translations as TypeScript modules in `src/app/i18n/th/` and `src/app/i18n/en/`, split by feature. Type the English object against the Thai keys so that a missing key fails the build. Do not hard-code UI text in components.
+- Read page text with `getMessages(lang)('namespace:key', params)` from `src/app/i18n/messages.ts`. An unknown key or a missing parameter fails the type check, and ESLint rejects Thai text in `.tsx` files. Long content that is already a typed Thai and English pair, such as the Knowledge articles, stays in its data file.
 - Format numbers and dates with `Intl`, using `th-TH-u-ca-gregory` and `en-GB`.
 - Meet WCAG 2.2 AA. Support full keyboard use, visible focus, labels on all inputs, a skip link, one `h1` per page, and touch targets of at least 44 px.
 - Announce each trial result and each finished run in a polite live region. Do not announce every progress update.
@@ -948,7 +949,7 @@ Check these items in a real browser against the production build (`pnpm build`, 
 
 - [x] `lint`, `typecheck`, `test`, and `build` pass.
 - [x] Every route works at 320, 390, 768, and 1440 px, in Thai and English, in dark and light themes, with no console errors.
-- [ ] A direct visit to a deep link works. Every known route has its own `index.html` in `dist/` with the correct title and description.
+- [x] A direct visit to a deep link works. Every known route has its own `index.html` in `dist/` with the correct title and description.
 - [x] The slot run with seed `mindslot-demo` in the UI matches section 8.4.
 - [x] One million trials finish with a responsive page, and cancel works.
 - [x] A partial return is shown as a net loss.
@@ -962,7 +963,7 @@ Check these items in a real browser against the production build (`pnpm build`, 
 
 ### Status on 2026-12-30
 
-All three phases are built. The checked items passed locally on this date against the production build. The deep-link item stays open: every known route has its own `index.html`, but its title differs from the title that the app sets.
+All three phases are built. All items passed locally on this date against the production build.
 
 ### Open items
 
@@ -975,16 +976,8 @@ Before the first deployment:
 
 Differences from this specification:
 
-- **Translations (section 13).** Only the `common` and `nav` text is in `src/app/i18n/`. About 30 files hold page text inline, so a missing translation does not fail the build. The unused `temporaryPageTitle` and `temporaryPageBody` keys remain.
-- **Page titles (section 14).** `scripts/create-route-pages.ts` keeps its own titles. They differ from the in-app titles on most routes, and the in-app titles mix two separators.
-- **Page transitions (section 12).** `motion` is installed but not used. `@pixi/react` is also unused, because the scenes use PixiJS directly.
-- **Touch targets (section 13).** The chart table button, the share banner close buttons, and the update button are 36 px high instead of 44 px.
+- **Unused package (section 4).** `@pixi/react` is installed but not used, because the scenes use PixiJS directly.
 - **Stale worker results (section 15).** The service test covers stale updates in the store, but not a late result from the worker.
-
-Visual polish:
-
-- The desktop sidebar scrolls away with a long page, so the language and theme buttons sit at the bottom of the page.
-- In the light theme, the Slot and Lottery canvas keeps its dark background.
 
 ## 18. Conflicts resolved in this file
 

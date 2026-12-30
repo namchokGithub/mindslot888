@@ -12,6 +12,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 import type { EChartsCoreOption } from 'echarts/core';
 import { useSettingsStore } from '@/stores/settings';
 import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
+import { getMessages } from '@/app/i18n/messages';
 
 echarts.use([
   LineChart,
@@ -72,6 +73,7 @@ export function Chart({
   const instanceRef = useRef<echarts.ECharts | null>(null);
   const theme = useSettingsStore((s) => s.theme);
   const language = useSettingsStore((s) => s.language);
+  const msg = getMessages(language);
   const reducedMotion = useReducedMotion();
   const [showTable, setShowTable] = useState(false);
 
@@ -138,9 +140,7 @@ export function Chart({
   const hasTable = Boolean(tableHeaders && tableRows && tableRows.length > 0);
 
   return (
-    <figure
-      className={`rounded-xl border border-ms-border bg-ms-surface p-4 ${className ?? ''}`}
-    >
+    <figure className={`rounded-xl border border-ms-border bg-ms-surface p-4 ${className ?? ''}`}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <figcaption className="font-heading text-base font-semibold text-ms-gold">
@@ -152,15 +152,9 @@ export function Chart({
           <button
             type="button"
             onClick={() => setShowTable((prev) => !prev)}
-            className="min-h-[36px] rounded-lg border border-ms-border-control bg-ms-bg px-3 text-xs font-medium text-ms-text"
+            className="min-h-[44px] rounded-lg border border-ms-border-control bg-ms-bg px-3 text-xs font-medium text-ms-text"
           >
-            {showTable
-              ? language === 'th'
-                ? 'ดูกราฟ'
-                : 'View chart'
-              : language === 'th'
-                ? 'ดูตารางข้อมูล'
-                : 'View data table'}
+            {showTable ? msg('shared:viewChart') : msg('shared:viewDataTable')}
           </button>
         )}
       </div>

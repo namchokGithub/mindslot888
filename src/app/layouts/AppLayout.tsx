@@ -1,5 +1,7 @@
-import { useState, type ReactNode } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { LazyMotion, domAnimation, useAnimationControls } from 'motion/react';
+import * as m from 'motion/react-m';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
   Home,
@@ -20,6 +22,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { useSettingsStore } from '@/stores/settings';
+import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 import { cn } from '@/shared/utils/cn';
 import { PwaUpdateBanner } from '@/app/providers/PwaUpdateBanner';
 
@@ -69,13 +72,32 @@ const BOTTOM_NAV_ITEMS: NavItem[] = [
   { to: '/history', labelKey: 'history', icon: <History className="size-5" /> },
 ];
 
+const PAGE_FADE_SECONDS = 0.18;
+
 export function AppLayout() {
   const { t } = useTranslation(['common', 'nav']);
   const theme = useSettingsStore((s) => s.theme);
   const language = useSettingsStore((s) => s.language);
   const toggleTheme = useSettingsStore((s) => s.toggleTheme);
   const toggleLanguage = useSettingsStore((s) => s.toggleLanguage);
+  const { pathname } = useLocation();
+  const reducedMotion = useReducedMotion();
+  const pageAnimation = useAnimationControls();
+  const shownPathRef = useRef(pathname);
   const [moreOpen, setMoreOpen] = useState(false);
+
+  // Fades the page without a key on the wrapper, because a key would reset the state of the page
+  // when only a route parameter changes.
+  useLayoutEffect(() => {
+    if (shownPathRef.current === pathname) return;
+    shownPathRef.current = pathname;
+    if (reducedMotion) {
+      pageAnimation.set({ opacity: 1 });
+      return;
+    }
+    pageAnimation.set({ opacity: 0 });
+    void pageAnimation.start({ opacity: 1, transition: { duration: PAGE_FADE_SECONDS } });
+  }, [pathname, reducedMotion, pageAnimation]);
 
   return (
     <div className="flex min-h-dvh w-full bg-ms-bg text-ms-text">
@@ -89,7 +111,7 @@ export function AppLayout() {
       {/* Desktop sidebar (1024px+) */}
       <aside
         aria-label={t('nav:primaryNavigation')}
-        className="hidden w-[240px] shrink-0 flex-col border-r border-ms-border bg-ms-surface lg:flex"
+        className="sticky top-0 hidden h-dvh w-[240px] shrink-0 flex-col border-r border-ms-border bg-ms-surface lg:flex"
       >
         <div className="flex h-14 items-center justify-between border-b border-ms-border px-4">
           <NavLink to="/" className="font-heading text-lg font-semibold tracking-wide text-ms-gold">
@@ -129,7 +151,7 @@ export function AppLayout() {
             className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm font-medium text-ms-text"
           >
             <Languages className="size-4" />
-            <span>{language === 'th' ? 'TH / EN' : 'EN / TH'}</span>
+            <span>{t('common:languageOrder')}</span>
           </button>
           <button
             type="button"
@@ -186,7 +208,11 @@ export function AppLayout() {
           id="main-content"
           className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-24 lg:px-8 lg:pb-10"
         >
-          <Outlet />
+          <LazyMotion features={domAnimation} strict>
+            <m.div animate={pageAnimation}>
+              <Outlet />
+            </m.div>
+          </LazyMotion>
         </main>
       </div>
 

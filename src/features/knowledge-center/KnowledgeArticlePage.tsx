@@ -1,52 +1,28 @@
-import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  ExternalLink,
-  HeartHandshake,
-  Phone,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, HeartHandshake, Phone } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import { Placeholder } from '@/shared/components/Placeholder';
 import { THAILAND_MENTAL_HEALTH_HOTLINE } from '@/shared/constants/help';
 import { useSettingsStore } from '@/stores/settings';
-import {
-  getArticleBySlug,
-  KNOWLEDGE_ARTICLES,
-  VERIFIED_REFERENCES_BY_ID,
-} from './content';
+import { getArticleBySlug, KNOWLEDGE_ARTICLES, VERIFIED_REFERENCES_BY_ID } from './content';
 
 export default function KnowledgeArticlePage() {
   const { slug } = useParams<{ slug: string }>();
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const article = getArticleBySlug(slug);
 
-  useEffect(() => {
-    if (!article) {
-      document.title =
-        lang === 'th'
-          ? 'ไม่พบบทความ — คลังความรู้ — MindsLot888'
-          : 'Article not found — Knowledge Center — MindsLot888';
-      return;
-    }
-    const title = lang === 'th' ? article.title.th : article.title.en;
-    document.title =
-      lang === 'th'
-        ? `${title} — คลังความรู้ — MindsLot888`
-        : `${title} — Knowledge Center — MindsLot888`;
-  }, [article, lang]);
+  usePageTitle(article ? article.title[lang] : msg('titles:articleNotFound'));
 
   if (!article) {
     return (
       <section className="mx-auto max-w-lg space-y-4 rounded-xl border border-ms-border bg-ms-surface p-6 text-center">
         <h1 className="font-heading text-2xl font-semibold text-ms-gold">
-          {lang === 'th' ? 'ไม่พบบทความที่ต้องการ' : 'Article not found'}
+          {msg('knowledgeCenter:articleNotFound')}
         </h1>
         <p className="text-sm leading-relaxed text-ms-muted">
-          {lang === 'th'
-            ? 'ลิงก์บทความนี้อาจไม่ถูกต้องหรือไม่มีอยู่ในคลังความรู้ คุณสามารถกลับไปเลือกอ่านบทความทั้งหมดได้ที่หน้าคลังความรู้'
-            : 'This article link does not match any entry in the Knowledge Center. Return to the Knowledge Center to browse all articles.'}
+          {msg('knowledgeCenter:thisArticleLinkDoesNotMatchAny')}
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-1">
           <Link
@@ -54,13 +30,13 @@ export default function KnowledgeArticlePage() {
             className="btn-primary-gold inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
           >
             <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-            <span>{lang === 'th' ? 'กลับไปคลังความรู้' : 'Back to Knowledge Center'}</span>
+            <span>{msg('knowledgeCenter:backToKnowledgeCenter')}</span>
           </Link>
           <Link
             to="/"
             className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-ms-border-control bg-ms-bg px-5 py-2.5 text-sm font-semibold text-ms-text hover:border-ms-gold-highlight"
           >
-            {lang === 'th' ? 'กลับหน้าแรก' : 'Back home'}
+            {msg('knowledgeCenter:backHome')}
           </Link>
         </div>
       </section>
@@ -73,13 +49,13 @@ export default function KnowledgeArticlePage() {
   return (
     <article className="mx-auto max-w-3xl space-y-6">
       {/* Back navigation */}
-      <nav aria-label={lang === 'th' ? 'เส้นทางหน้า' : 'Breadcrumb'}>
+      <nav aria-label={msg('knowledgeCenter:breadcrumb')}>
         <Link
           to="/knowledge"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-3.5 py-2 text-sm font-medium text-ms-text hover:border-ms-gold-highlight"
         >
           <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-          <span>{lang === 'th' ? 'กลับไปคลังความรู้' : 'Back to Knowledge Center'}</span>
+          <span>{msg('knowledgeCenter:backToKnowledgeCenter')}</span>
         </Link>
       </nav>
 
@@ -102,7 +78,7 @@ export default function KnowledgeArticlePage() {
         {/* Key takeaway box */}
         <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
           <p className="text-xs font-semibold tracking-wide text-ms-gold uppercase">
-            {lang === 'th' ? 'สรุปประเด็นสำคัญ' : 'Key takeaway'}
+            {msg('knowledgeCenter:keyTakeaway')}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-ms-text">
             {lang === 'th' ? article.keyTakeaway.th : article.keyTakeaway.en}
@@ -159,9 +135,9 @@ export default function KnowledgeArticlePage() {
                   : THAILAND_MENTAL_HEALTH_HOTLINE.nameEn}
               </h2>
               <p className="text-sm leading-relaxed text-ms-text">
-                {lang === 'th'
-                  ? `รายงานข่าวในประเทศไทยระบุว่าให้บริการปรึกษาฟรีตลอด 24 ชั่วโมง รวมถึงคำปรึกษาเรื่องการพนัน (ตรวจสอบข้อมูลล่าสุดเมื่อ ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked} กรุณายืนยันเวลาให้บริการปัจจุบันอีกครั้ง)`
-                  : `Thai news reports describe this service as free, open 24 hours, and offering advice about gambling. (Last checked ${THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked}; please confirm current hours.)`}
+                {msg('knowledgeCenter:thaiNewsReportsDescribeThisServiceAs', {
+                  lastChecked: THAILAND_MENTAL_HEALTH_HOTLINE.lastChecked,
+                })}
               </p>
             </div>
           </div>
@@ -173,9 +149,7 @@ export default function KnowledgeArticlePage() {
             >
               <Phone className="size-4 shrink-0" aria-hidden="true" />
               <span>
-                {lang === 'th'
-                  ? `โทร ${THAILAND_MENTAL_HEALTH_HOTLINE.number}`
-                  : `Call ${THAILAND_MENTAL_HEALTH_HOTLINE.number}`}
+                {msg('knowledgeCenter:call', { number: THAILAND_MENTAL_HEALTH_HOTLINE.number })}
               </span>
             </a>
           </div>
@@ -191,14 +165,12 @@ export default function KnowledgeArticlePage() {
           id="article-sources-heading"
           className="font-heading text-base font-semibold text-ms-gold"
         >
-          {lang === 'th' ? 'ที่มาและแหล่งอ้างอิง' : 'Sources & basis'}
+          {msg('knowledgeCenter:sourcesBasis')}
         </h2>
 
         {article.isGeneralConcept && (
           <p className="text-xs leading-relaxed text-ms-muted">
-            {lang === 'th'
-              ? 'หน้านี้อธิบายแนวคิดพื้นฐานทางคณิตศาสตร์ สถิติ หรือแนวทางด้านการศึกษาทั่วไป และไม่ได้อ้างอิงหรือกล่าวหาเว็บไซต์ใดเป็นการเฉพาะ'
-              : 'This page explains general mathematical, statistical, or educational concepts and does not refer to any specific website.'}
+            {msg('knowledgeCenter:thisPageExplainsGeneralMathematical')}
           </p>
         )}
 
@@ -227,7 +199,7 @@ export default function KnowledgeArticlePage() {
           id="article-related-labs-heading"
           className="font-heading text-lg font-semibold text-ms-gold"
         >
-          {lang === 'th' ? 'ทดลองต่อในห้องแล็บ' : 'Try it in the labs'}
+          {msg('knowledgeCenter:tryItInTheLabs')}
         </h2>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -246,7 +218,7 @@ export default function KnowledgeArticlePage() {
                 </p>
               </div>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-ms-gold">
-                <span>{lang === 'th' ? 'เปิดหน้าทดลอง' : 'Open lab'}</span>
+                <span>{msg('knowledgeCenter:openLab')}</span>
                 <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
               </span>
             </Link>
@@ -262,7 +234,7 @@ export default function KnowledgeArticlePage() {
             id="article-more-heading"
             className="font-heading text-base font-semibold text-ms-gold"
           >
-            {lang === 'th' ? 'บทความอื่นในคลังความรู้' : 'More in Knowledge Center'}
+            {msg('knowledgeCenter:moreInKnowledgeCenter')}
           </h2>
         </div>
 

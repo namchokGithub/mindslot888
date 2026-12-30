@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router';
 import { Dices, FlaskConical, Info, Play, Scale } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import {
   FAIRNESS_SCENARIOS,
   computeTheoreticalMetrics,
@@ -12,10 +14,7 @@ import { decodeFairnessShareFragment } from '@/services/share-link';
 import { generateDefaultSeed, simulationService } from '@/services/simulation';
 import { ResultSummary } from '@/shared/components/ResultSummary';
 import { RunControls } from '@/shared/components/RunControls';
-import {
-  FAIRNESS_SCENARIO_LABELS,
-  FAIRNESS_SCENARIO_LIST,
-} from '@/shared/constants/scenarios';
+import { FAIRNESS_SCENARIO_LABELS, FAIRNESS_SCENARIO_LIST } from '@/shared/constants/scenarios';
 import { fairnessConfigSchema } from '@/shared/schemas/domain';
 import {
   creditsToMinor,
@@ -26,10 +25,7 @@ import {
 } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
 import { useSimulationStore } from '@/stores/simulation';
-import {
-  FairnessRevealSection,
-  type PreRevealGuess,
-} from './FairnessRevealSection';
+import { FairnessRevealSection, type PreRevealGuess } from './FairnessRevealSection';
 
 const SAMPLE_SIZE_PRESETS = [1_000, 10_000, 100_000, 1_000_000] as const;
 
@@ -81,6 +77,7 @@ function parseShareHash(hash: string): InitialShareState {
 
 export default function FairnessLabPage() {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const run = useSimulationStore((s) => s.run);
   const location = useLocation();
 
@@ -118,12 +115,7 @@ export default function FairnessLabPage() {
     }
   }
 
-  useEffect(() => {
-    document.title =
-      lang === 'th'
-        ? 'ห้องทดลองความยุติธรรม | MindsLot888'
-        : 'Fairness Lab | MindsLot888';
-  }, [lang]);
+  usePageTitle(msg('titles:fairness'));
 
   const isBusy = run.status === 'running' || run.status === 'paused';
 
@@ -157,11 +149,7 @@ export default function FairnessLabPage() {
 
     const parsed = fairnessConfigSchema.safeParse(candidate);
     if (!parsed.success) {
-      setFormError(
-        lang === 'th'
-          ? 'กรุณาตรวจสอบค่าที่กรอก (ยอดเริ่มต้น 1–1,000,000 เครดิต, เครดิตต่อรอบเป็นจำนวนเต็ม 1–1,000, และ seed ยาว 1–64 ตัวอักษร)'
-          : 'Please check your inputs (initial balance 1–1,000,000 credits, integer wager 1–1,000 credits, seed 1–64 characters).',
-      );
+      setFormError(msg('fairnessLab:pleaseCheckYourInputsInitialBalance1'));
       return;
     }
 
@@ -201,31 +189,28 @@ export default function FairnessLabPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Scale className="size-6 text-ms-gold" aria-hidden="true" />
           <h1 className="font-heading text-2xl font-semibold text-ms-gold">
-            {lang === 'th' ? 'ห้องทดลองความยุติธรรม' : 'Fairness Lab'}
+            {msg('fairnessLab:fairnessLab')}
           </h1>
         </div>
 
         <p className="text-sm text-ms-muted">
-          {lang === 'th'
-            ? 'เปรียบเทียบกติกาที่เกมประกาศกับผลลัพธ์ที่เกิดขึ้นจริงจากการจำลองขนาดใหญ่ เพื่อทำความเข้าใจว่าการตรวจสอบความยุติธรรมทางสถิติทำได้อย่างไรและมีข้อจำกัดอะไรบ้าง'
-            : 'Compare what a game declares with large-sample observed outcomes to understand how statistical fairness checks work and where their limits lie.'}
+          {msg('fairnessLab:compareWhatAGameDeclaresWithLarge')}
         </p>
 
         <div
           role="note"
           className="surface-accent flex items-start gap-2.5 rounded-xl border border-ms-border px-4 py-3 text-sm"
         >
-          <FlaskConical className="mt-0.5 size-4 shrink-0 text-ms-gold-highlight" aria-hidden="true" />
+          <FlaskConical
+            className="mt-0.5 size-4 shrink-0 text-ms-gold-highlight"
+            aria-hidden="true"
+          />
           <div>
             <p className="font-semibold text-ms-gold-highlight">
-              {lang === 'th'
-                ? 'สถานการณ์สมมติ ไม่ได้อ้างอิงเว็บไซต์จริง'
-                : 'Hypothetical scenario. Not based on a real website.'}
+              {msg('fairnessLab:hypotheticalScenarioNotBasedOnAReal')}
             </p>
             <p className="mt-0.5 text-xs text-ms-muted">
-              {lang === 'th'
-                ? 'กติกาในแต่ละสถานการณ์ถูกกำหนดไว้ล่วงหน้าเพื่อการศึกษาเท่านั้น และไม่มีการปรับเปลี่ยนผลตามพฤติกรรมผู้ใช้'
-                : 'Every scenario uses fixed teaching rules defined before the run and never adapts to user behavior.'}
+              {msg('fairnessLab:everyScenarioUsesFixedTeachingRulesDefined')}
             </p>
           </div>
         </div>
@@ -240,14 +225,10 @@ export default function FairnessLabPage() {
           <Info className="mt-0.5 size-4 shrink-0 text-ms-info" aria-hidden="true" />
           <div>
             <p className="font-semibold text-ms-info">
-              {lang === 'th'
-                ? 'โหลดการตั้งค่าจากลิงก์ที่แชร์แล้ว กรุณาตรวจสอบก่อนกดเริ่มการจำลอง'
-                : 'Loaded configuration from shared link. Please review the settings before starting.'}
+              {msg('fairnessLab:loadedConfigurationFromSharedLinkPlease')}
             </p>
             <p className="mt-0.5 text-xs text-ms-muted">
-              {lang === 'th'
-                ? 'ระบบจะไม่เริ่มการจำลองโดยอัตโนมัติ คุณสามารถปรับค่าหรือกดเริ่มได้ทันที'
-                : 'The simulation does not start automatically. You can review or adjust the setup and run when ready.'}
+              {msg('fairnessLab:theSimulationDoesNotStartAutomaticallyYou')}
             </p>
           </div>
         </div>
@@ -258,23 +239,21 @@ export default function FairnessLabPage() {
           role="alert"
           className="rounded-xl border border-ms-loss bg-ms-surface px-4 py-3 text-sm text-ms-loss"
         >
-          {lang === 'th'
-            ? 'ไม่สามารถอ่านการตั้งค่าจากลิงก์ที่แชร์ได้ ระบบจึงใช้ค่าเริ่มต้นแทน'
-            : 'Could not read the shared link configuration. Default settings are loaded instead.'}
+          {msg('fairnessLab:couldNotReadTheSharedLinkConfiguration')}
         </div>
       )}
 
       {/* Setup panel */}
       <section className="rounded-xl border border-ms-border bg-ms-surface p-5">
         <h2 className="mb-4 font-heading text-lg font-semibold text-ms-gold">
-          {lang === 'th' ? 'ตั้งค่าการทดลองความยุติธรรม' : 'Fairness experiment setup'}
+          {msg('fairnessLab:fairnessExperimentSetup')}
         </h2>
 
         <form onSubmit={handleRunSubmit} className="space-y-5">
           {/* Scenario selector */}
           <fieldset className="space-y-2">
             <legend className="text-sm font-semibold text-ms-text">
-              {lang === 'th' ? 'เลือกสถานการณ์สมมติ' : 'Choose a hypothetical scenario'}
+              {msg('fairnessLab:chooseAHypotheticalScenario')}
             </legend>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {FAIRNESS_SCENARIO_LIST.map((id) => {
@@ -297,7 +276,9 @@ export default function FairnessLabPage() {
                       {lang === 'th' ? info.nameTh : info.nameEn}
                     </div>
                     <div className="mt-1 text-xs text-ms-muted">
-                      {lang === 'th' ? `ที่ประกาศ: ${info.declaredTh}` : `Declared: ${info.declaredEn}`}
+                      {msg('fairnessLab:declared', {
+                        declared: lang === 'th' ? info.declaredTh : info.declaredEn,
+                      })}
                     </div>
                   </button>
                 );
@@ -308,7 +289,7 @@ export default function FairnessLabPage() {
           {/* Sample size presets */}
           <fieldset className="space-y-2">
             <legend className="text-sm font-semibold text-ms-text">
-              {lang === 'th' ? 'จำนวนรอบการทดลอง (ขนาดตัวอย่าง)' : 'Sample size (trials)'}
+              {msg('fairnessLab:sampleSizeTrials')}
             </legend>
             <div className="flex flex-wrap gap-2">
               {SAMPLE_SIZE_PRESETS.map((preset) => {
@@ -337,9 +318,7 @@ export default function FairnessLabPage() {
               )}
             </div>
             <p className="text-xs text-ms-muted">
-              {lang === 'th'
-                ? 'ค่าเริ่มต้น 100,000 รอบ (ต่ำกว่า 10,000 รอบจะถือว่าข้อมูลยังไม่เพียงพอสำหรับการประเมินทางสถิติ)'
-                : 'Default is 100,000 trials. Fewer than 10,000 trials is classified as insufficient for statistical assessment.'}
+              {msg('fairnessLab:defaultIs100000TrialsFewerThan')}
             </p>
           </fieldset>
 
@@ -347,7 +326,7 @@ export default function FairnessLabPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <label htmlFor="fairness-wager" className="block text-sm font-medium text-ms-text">
-                {lang === 'th' ? 'เครดิตต่อรอบ' : 'Wager per trial'}
+                {msg('fairnessLab:wagerPerTrial')}
               </label>
               <input
                 id="fairness-wager"
@@ -364,7 +343,7 @@ export default function FairnessLabPage() {
 
             <div className="space-y-1.5">
               <label htmlFor="fairness-balance" className="block text-sm font-medium text-ms-text">
-                {lang === 'th' ? 'ยอดเครดิตจำลองเริ่มต้น' : 'Initial virtual balance'}
+                {msg('fairnessLab:initialVirtualBalance')}
               </label>
               <input
                 id="fairness-balance"
@@ -381,7 +360,7 @@ export default function FairnessLabPage() {
 
             <div className="space-y-1.5">
               <label htmlFor="fairness-seed" className="block text-sm font-medium text-ms-text">
-                {lang === 'th' ? 'Seed (สำหรับการทำซ้ำ)' : 'Seed (for reproducibility)'}
+                {msg('fairnessLab:seedForReproducibility')}
               </label>
               <div className="flex gap-2">
                 <input
@@ -397,17 +376,15 @@ export default function FairnessLabPage() {
                   type="button"
                   disabled={isBusy}
                   onClick={handleRandomizeSeed}
-                  aria-label={lang === 'th' ? 'สุ่ม seed ใหม่' : 'Generate random seed'}
+                  aria-label={msg('fairnessLab:generateRandomSeed')}
                   className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-xs font-medium text-ms-text hover:border-ms-gold disabled:opacity-60"
                 >
                   <Dices className="size-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">{lang === 'th' ? 'สุ่ม' : 'Random'}</span>
+                  <span className="hidden sm:inline">{msg('fairnessLab:random')}</span>
                 </button>
               </div>
               <p className="text-[11px] text-ms-muted">
-                {lang === 'th'
-                  ? 'ตัวสุ่มแบบกำหนด seed ใช้เพื่อการทดลองที่ทำซ้ำได้ ไม่ใช่ตัวสุ่มระดับความปลอดภัยทางวิทยาการเข้ารหัส'
-                  : 'Seeded PRNG is for reproducible experiments and is not cryptographically secure.'}
+                {msg('fairnessLab:seededPrngIsForReproducibleExperimentsAnd')}
               </p>
             </div>
           </div>
@@ -416,18 +393,14 @@ export default function FairnessLabPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-ms-border bg-ms-bg px-4 py-3 text-xs">
             <div className="space-y-0.5">
               <span className="font-semibold text-ms-gold">
-                {lang === 'th'
-                  ? 'โหมดเครดิต: ไม่จำกัดเครดิต ใช้เพื่อวัดผล'
-                  : 'Credit mode: Unlimited credit, for measurement'}
+                {msg('fairnessLab:creditModeUnlimitedCreditForMeasurement')}
               </span>
               <p className="text-ms-muted">
-                {lang === 'th'
-                  ? 'การทดลองความยุติธรรมจะรันจนครบจำนวนรอบที่กำหนด แม้ยอดเครดิตจำลองจะติดลบ เพื่อให้ได้ขนาดตัวอย่างที่ครบถ้วน'
-                  : 'Fairness runs always complete all selected trials even if the virtual balance goes negative, preserving the full sample size.'}
+                {msg('fairnessLab:fairnessRunsAlwaysCompleteAllSelected')}
               </p>
             </div>
             <div className="tabular-nums text-ms-muted">
-              {lang === 'th' ? 'RTP ที่ประกาศ: ' : 'Declared RTP: '}
+              {msg('fairnessLab:declaredRtp')}
               <span className="font-semibold text-ms-text">
                 {formatPercent(selectedDeclaredMetrics.rtp, lang, 2)}
               </span>
@@ -450,7 +423,7 @@ export default function FairnessLabPage() {
               className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 text-sm font-semibold disabled:opacity-60"
             >
               <Play className="size-4" aria-hidden="true" />
-              <span>{lang === 'th' ? 'เริ่มการจำลอง' : 'Start simulation'}</span>
+              <span>{msg('fairnessLab:startSimulation')}</span>
             </button>
           </div>
         </form>
@@ -467,7 +440,7 @@ export default function FairnessLabPage() {
             {/* Declared game info */}
             <section className="rounded-xl border border-ms-border bg-ms-surface p-4 lg:col-span-4">
               <h2 className="font-heading text-base font-semibold text-ms-gold">
-                {lang === 'th' ? 'ข้อมูลเกมที่ประกาศ' : 'Declared game'}
+                {msg('fairnessLab:declaredGame')}
               </h2>
               <p className="mt-1 text-sm font-medium text-ms-text">
                 {lang === 'th'
@@ -477,33 +450,25 @@ export default function FairnessLabPage() {
 
               <dl className="mt-4 space-y-2.5 text-xs tabular-nums">
                 <div className="flex items-center justify-between gap-2 border-b border-ms-border/50 pb-2">
-                  <dt className="text-ms-muted">
-                    {lang === 'th' ? 'อัตราผลตอบแทนตามทฤษฎี (RTP)' : 'Declared RTP'}
-                  </dt>
+                  <dt className="text-ms-muted">{msg('fairnessLab:declaredRtp2')}</dt>
                   <dd className="font-semibold text-ms-gold">
                     {formatPercent(declaredMetricsForCompleted.rtp, lang, 2)}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-b border-ms-border/50 pb-2">
-                  <dt className="text-ms-muted">
-                    {lang === 'th' ? 'ความได้เปรียบของเจ้ามือ' : 'House edge'}
-                  </dt>
+                  <dt className="text-ms-muted">{msg('fairnessLab:houseEdge')}</dt>
                   <dd className="font-semibold text-ms-text">
                     {formatPercent(declaredMetricsForCompleted.houseEdge, lang, 2)}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-b border-ms-border/50 pb-2">
-                  <dt className="text-ms-muted">
-                    {lang === 'th' ? 'ส่วนเบี่ยงเบนมาตรฐาน' : 'Std. deviation'}
-                  </dt>
+                  <dt className="text-ms-muted">{msg('fairnessLab:stdDeviation')}</dt>
                   <dd className="font-semibold text-ms-text">
                     {formatNumber(declaredMetricsForCompleted.standardDeviation, lang, 4)}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-b border-ms-border/50 pb-2">
-                  <dt className="text-ms-muted">
-                    {lang === 'th' ? 'เครดิตต่อรอบ' : 'Wager per trial'}
-                  </dt>
+                  <dt className="text-ms-muted">{msg('fairnessLab:wagerPerTrial')}</dt>
                   <dd className="font-semibold text-ms-text">
                     {formatCredits(completedRun.config.wager, lang)}
                   </dd>
@@ -515,11 +480,9 @@ export default function FairnessLabPage() {
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-ms-muted">{lang === 'th' ? 'โหมด' : 'Mode'}</dt>
+                  <dt className="text-ms-muted">{msg('fairnessLab:mode')}</dt>
                   <dd className="font-semibold text-ms-text">
-                    {lang === 'th'
-                      ? 'ไม่จำกัดเครดิต ใช้เพื่อวัดผล'
-                      : 'Unlimited credit, for measurement'}
+                    {msg('fairnessLab:unlimitedCreditForMeasurement')}
                   </dd>
                 </div>
               </dl>
@@ -530,11 +493,7 @@ export default function FairnessLabPage() {
               <ResultSummary
                 summary={completedRun.result.actual}
                 theoreticalRtp={declaredMetricsForCompleted.rtp}
-                title={
-                  lang === 'th'
-                    ? 'ผลลัพธ์ที่สังเกตได้จากการทดลอง'
-                    : 'Actual observed results'
-                }
+                title={msg('fairnessLab:actualObservedResults')}
               />
             </div>
           </div>
@@ -550,14 +509,10 @@ export default function FairnessLabPage() {
                   id="fairness-prereveal-heading"
                   className="font-heading text-lg font-semibold text-ms-gold-highlight"
                 >
-                  {lang === 'th'
-                    ? 'คุณคิดว่าเกมนี้ตรงตามอัตราต่อรองที่ประกาศหรือไม่?'
-                    : 'Do you think this game matches its declared odds?'}
+                  {msg('fairnessLab:doYouThinkThisGameMatchesIts')}
                 </h2>
                 <p className="mt-1 text-xs text-ms-muted">
-                  {lang === 'th'
-                    ? 'เลือกความเห็นของคุณเพื่อเปิดเผยเบื้องหลังและผลการทดสอบทางสถิติ (ไม่มีการให้คะแนนหรือตัดสินถูกผิด)'
-                    : 'Choose your impression to open the reveal and statistical breakdown. Your answer is not scored.'}
+                  {msg('fairnessLab:chooseYourImpressionToOpenTheReveal')}
                 </p>
               </div>
 
@@ -567,21 +522,21 @@ export default function FairnessLabPage() {
                   onClick={() => setUserGuess('yes')}
                   className="min-h-[44px] rounded-lg border border-ms-gold-highlight bg-black/25 px-5 text-sm font-semibold text-ms-text hover:bg-black/40"
                 >
-                  {lang === 'th' ? 'ใช่' : 'Yes'}
+                  {msg('fairnessLab:yes')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setUserGuess('no')}
                   className="min-h-[44px] rounded-lg border border-ms-gold-highlight bg-black/25 px-5 text-sm font-semibold text-ms-text hover:bg-black/40"
                 >
-                  {lang === 'th' ? 'ไม่ใช่' : 'No'}
+                  {msg('fairnessLab:no')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setUserGuess('unsure')}
                   className="min-h-[44px] rounded-lg border border-ms-gold-highlight bg-black/25 px-5 text-sm font-semibold text-ms-text hover:bg-black/40"
                 >
-                  {lang === 'th' ? 'บอกไม่ได้' : 'Cannot tell'}
+                  {msg('fairnessLab:cannotTell')}
                 </button>
               </div>
             </section>

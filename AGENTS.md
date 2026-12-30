@@ -24,12 +24,12 @@ Installed and configured per `CONTEXT.md` section 4.
 
 - **Language:** TypeScript 6.0 (`~6.0.3`) in strict mode. Do not upgrade to 7 while `typescript-eslint` requires a version below 6.1.
 - **Framework & Runtime:** React 19 single-page application, React Router 8
-- **UI & Styling:** Tailwind CSS 4, shadcn/ui on Radix, Lucide. `motion` is installed but not used yet.
+- **UI & Styling:** Tailwind CSS 4, shadcn/ui on Radix, Lucide, `motion` for the page fade
 - **Simulation Rendering & Charts:** PixiJS 8 (used directly, `@pixi/react` is installed but unused), GSAP, Apache ECharts (`echarts/core`)
 - **Simulation Engine:** Pure TypeScript with `seedrandom`, `simple-statistics`, and `decimal.js`, run in a Web Worker through Comlink
 - **State Management & Validation:** Zustand, Zod 4 (`jitless: true`)
 - **Database & Storage:** IndexedDB through Dexie, and `localStorage` for preferences. No backend.
-- **Internationalization:** i18next with Thai (default) and English for shared and navigation text. Most page text is still inline in components.
+- **Internationalization:** i18next with Thai (default) and English. Page text is in `src/app/i18n/`, split by feature, and is read with `getMessages()`. A missing translation fails the type check.
 - **Testing:** Vitest 5, React Testing Library, `fake-indexeddb`
 - **Build Tools:** Vite 8, `vite-plugin-pwa`, `scripts/create-route-pages.ts`
 - **Package Manager:** pnpm

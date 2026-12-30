@@ -4,6 +4,10 @@ import type { ExperimentConfig, MinorUnits, SlotSymbol, StopReason, TrialResult 
 import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 import { formatCredits, formatNetOutcome, formatNumber } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
+import { getMessages } from '@/app/i18n/messages';
+
+const inThai = getMessages('th');
+const inEnglish = getMessages('en');
 
 const LazySlotScene = lazy(() =>
   import('@/rendering/pixi/SlotScene').then((m) => ({ default: m.SlotScene })),
@@ -15,10 +19,22 @@ const LazyLotteryScene = lazy(() =>
 const DEFAULT_REELS: [SlotSymbol, SlotSymbol, SlotSymbol] = ['SEVEN', 'CROWN', 'CHERRY'];
 
 const STOP_REASON_TEXT: Record<StopReason, { th: string; en: string }> = {
-  trialsCompleted: { th: 'ครบจำนวนรอบที่กำหนด', en: 'Completed all trials' },
-  depleted: { th: 'เครดิตไม่พอสำหรับรอบถัดไป', en: 'Balance depleted' },
-  profitTarget: { th: 'ถึงเป้ากำไรที่ตั้งไว้', en: 'Reached profit target' },
-  lossLimit: { th: 'ถึงขีดจำกัดขาดทุนที่ตั้งไว้', en: 'Reached loss limit' },
+  trialsCompleted: {
+    th: inThai('simulationLab:completedAllTrials'),
+    en: inEnglish('simulationLab:completedAllTrials'),
+  },
+  depleted: {
+    th: inThai('simulationLab:balanceDepleted'),
+    en: inEnglish('simulationLab:balanceDepleted'),
+  },
+  profitTarget: {
+    th: inThai('simulationLab:reachedProfitTarget'),
+    en: inEnglish('simulationLab:reachedProfitTarget'),
+  },
+  lossLimit: {
+    th: inThai('simulationLab:reachedLossLimit'),
+    en: inEnglish('simulationLab:reachedLossLimit'),
+  },
 };
 
 export interface SingleTrialPanelProps {
@@ -65,6 +81,7 @@ export function SingleTrialPanel({
   onSwitchToBatch,
 }: SingleTrialPanelProps) {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const reducedMotion = useReducedMotion();
 
   const latestTrial = recentTrials[0] ?? null;
@@ -87,12 +104,10 @@ export function SingleTrialPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="single-trial-heading" className="font-heading text-base font-semibold text-ms-gold">
-          {lang === 'th' ? 'ทดลองทีละ 1 รอบ' : 'Single trial'}
+          {msg('simulationLab:singleTrial2')}
         </h2>
         <div className="text-right tabular-nums">
-          <div className="text-[11px] text-ms-muted">
-            {lang === 'th' ? 'ยอดเครดิตจำลอง' : 'Virtual balance'}
-          </div>
+          <div className="text-[11px] text-ms-muted">{msg('simulationLab:virtualBalance')}</div>
           <div className="text-base font-semibold text-ms-text">{formatCredits(balance, lang)}</div>
         </div>
       </div>
@@ -107,7 +122,7 @@ export function SingleTrialPanel({
         <Suspense
           fallback={
             <div className="mx-auto flex min-h-[150px] w-full max-w-[340px] items-center justify-center rounded-xl border border-ms-border bg-ms-bg text-xs text-ms-muted">
-              {lang === 'th' ? 'กำลังโหลดหน้าจอจำลอง...' : 'Loading simulation view...'}
+              {msg('simulationLab:loadingSimulationView')}
             </div>
           }
         >
@@ -132,24 +147,22 @@ export function SingleTrialPanel({
 
         <div className="space-y-2 rounded-xl border border-ms-border bg-ms-bg p-3 text-sm">
           <div className="text-xs font-medium text-ms-muted">
-            {lang === 'th' ? 'ผลลัพธ์รอบล่าสุด (ข้อความ)' : 'Latest trial readout'}
+            {msg('simulationLab:latestTrialReadout')}
           </div>
 
           {isAnimating ? (
-            <p className="text-xs text-ms-muted">
-              {lang === 'th' ? 'กำลังแสดงผลรอบนี้...' : 'Showing this trial...'}
-            </p>
+            <p className="text-xs text-ms-muted">{msg('simulationLab:showingThisTrial')}</p>
           ) : latestTrial ? (
             <>
               <div className="font-heading text-base font-semibold tabular-nums text-ms-text">
                 {latestTrial.detail.modelId === 'slot'
                   ? latestTrial.detail.reels.join(' · ')
-                  : `${lang === 'th' ? 'เลขที่ออก' : 'Draw'}: ${latestTrial.detail.draw}`}
+                  : `${msg('simulationLab:draw')}: ${latestTrial.detail.draw}`}
               </div>
 
               {config?.game.modelId === 'lottery' && (
                 <div className="text-xs text-ms-muted tabular-nums">
-                  {lang === 'th' ? 'เลขที่เลือก' : 'Your pick'}: {config.game.bet.pick}
+                  {msg('simulationLab:yourPick')}: {config.game.bet.pick}
                 </div>
               )}
 
@@ -170,19 +183,16 @@ export function SingleTrialPanel({
                     <div className="text-xs text-ms-loss">{latestFormatted.secondaryLabel}</div>
                   )}
                   <div className="text-xs text-ms-muted">
-                    {lang === 'th'
-                      ? `ลง ${formatCredits(latestTrial.wager, lang, { showUnit: false })} · ได้คืน ${formatCredits(latestTrial.payout, lang, { showUnit: false })}`
-                      : `Wager ${formatCredits(latestTrial.wager, lang, { showUnit: false })} · Payout ${formatCredits(latestTrial.payout, lang, { showUnit: false })}`}
+                    {msg('simulationLab:wagerPayout', {
+                      wager: formatCredits(latestTrial.wager, lang, { showUnit: false }),
+                      payout: formatCredits(latestTrial.payout, lang, { showUnit: false }),
+                    })}
                   </div>
                 </div>
               )}
             </>
           ) : (
-            <p className="text-xs text-ms-muted">
-              {lang === 'th'
-                ? 'กดปุ่ม "ทดลอง 1 ครั้ง" เพื่อสุ่มผล 1 รอบ (ไม่มีระบบเล่นอัตโนมัติ)'
-                : 'Press "Run 1 trial" to run one trial at a time (no autoplay).'}
-            </p>
+            <p className="text-xs text-ms-muted">{msg('simulationLab:pressRun1TrialToRunOne')}</p>
           )}
         </div>
       </div>
@@ -196,7 +206,7 @@ export function SingleTrialPanel({
           className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Play className="size-4" aria-hidden="true" />
-          <span>{lang === 'th' ? 'ทดลอง 1 ครั้ง' : 'Run 1 trial'}</span>
+          <span>{msg('simulationLab:run1Trial')}</span>
         </button>
 
         <button
@@ -205,7 +215,7 @@ export function SingleTrialPanel({
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm font-medium text-ms-text hover:border-ms-gold"
         >
           <RotateCcw className="size-4" aria-hidden="true" />
-          <span>{lang === 'th' ? 'เริ่มใหม่' : 'Reset'}</span>
+          <span>{msg('simulationLab:reset')}</span>
         </button>
 
         <button
@@ -215,7 +225,7 @@ export function SingleTrialPanel({
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm font-medium text-ms-text hover:border-ms-gold disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Save className="size-4" aria-hidden="true" />
-          <span>{lang === 'th' ? 'บันทึกผล' : 'Save'}</span>
+          <span>{msg('simulationLab:save')}</span>
         </button>
 
         <label className="ml-auto flex min-h-[44px] cursor-pointer items-center gap-2 text-xs text-ms-muted">
@@ -225,13 +235,13 @@ export function SingleTrialPanel({
             onChange={(e) => onToggleSkipAnimation(e.target.checked)}
             className="size-4 accent-[#D4AF37]"
           />
-          <span>{lang === 'th' ? 'ข้ามแอนิเมชัน' : 'Skip animation'}</span>
+          <span>{msg('simulationLab:skipAnimation')}</span>
         </label>
       </div>
 
       {stopReason && (
         <div className="rounded-lg border border-ms-border bg-ms-bg px-3 py-2 text-xs text-ms-muted">
-          {lang === 'th' ? 'หยุดการทดลอง: ' : 'Session stopped: '}
+          {msg('simulationLab:sessionStopped')}
           <strong className="text-ms-text">{STOP_REASON_TEXT[stopReason][lang]}</strong>
         </div>
       )}
@@ -243,22 +253,18 @@ export function SingleTrialPanel({
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ms-info/60 bg-ms-bg p-3 text-xs">
           <div className="space-y-0.5 tabular-nums">
             <p className="font-semibold text-ms-text">
-              {lang === 'th'
-                ? `คุณทดลองครบ ${formatNumber(trialsRun, lang, 0)} รอบในชุดนี้แล้ว`
-                : `You have completed ${formatNumber(trialsRun, lang, 0)} single trials in this session.`}
+              {msg('simulationLab:youHaveCompletedSingleTrialsInThis', {
+                trialsRun: formatNumber(trialsRun, lang, 0),
+              })}
             </p>
             <p className="text-ms-muted">
-              {lang === 'th' ? 'ผลสุทธิปัจจุบัน: ' : 'Current net result: '}
+              {msg('simulationLab:currentNetResult')}
               <strong
-                className={
-                  net < 0 ? 'text-ms-loss' : net > 0 ? 'text-ms-gain' : 'text-ms-text'
-                }
+                className={net < 0 ? 'text-ms-loss' : net > 0 ? 'text-ms-gain' : 'text-ms-text'}
               >
                 {formatCredits(net, lang, { signed: true })}
               </strong>
-              {lang === 'th'
-                ? ' — ลองจำลองแบบชุดเพื่อดูแนวโน้มในจำนวนรอบที่มากขึ้น'
-                : ' — Try Batch simulation to see what happens over many more trials.'}
+              {msg('simulationLab:tryBatchSimulationToSeeWhatHappens')}
             </p>
           </div>
           <button
@@ -266,7 +272,7 @@ export function SingleTrialPanel({
             onClick={onSwitchToBatch}
             className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-ms-gold bg-ms-surface px-3 text-xs font-semibold text-ms-gold hover:bg-ms-accent hover:text-[#FFF4DC]"
           >
-            {lang === 'th' ? 'ไปยังการจำลองแบบชุด' : 'Switch to Batch'}
+            {msg('simulationLab:switchToBatch')}
           </button>
         </div>
       )}
@@ -274,19 +280,15 @@ export function SingleTrialPanel({
       {/* Last 50 results list */}
       <div className="space-y-2 border-t border-ms-border pt-3">
         <div className="flex items-center justify-between text-xs text-ms-muted tabular-nums">
+          <span>{msg('simulationLab:recentResultsLast50Trials')}</span>
           <span>
-            {lang === 'th' ? 'ผลลัพธ์ล่าสุด (สูงสุด 50 รอบ)' : 'Recent results (last 50 trials)'}
-          </span>
-          <span>
-            {lang === 'th'
-              ? `ทั้งหมด ${formatNumber(trialsRun, lang, 0)} รอบ`
-              : `${formatNumber(trialsRun, lang, 0)} trials`}
+            {msg('simulationLab:trials3', { trialsRun: formatNumber(trialsRun, lang, 0) })}
           </span>
         </div>
 
         {recentTrials.length === 0 ? (
           <p className="rounded-lg border border-ms-border bg-ms-bg px-3 py-4 text-center text-xs text-ms-muted">
-            {lang === 'th' ? 'ยังไม่มีรายการผลลัพธ์' : 'No trials recorded yet.'}
+            {msg('simulationLab:noTrialsRecordedYet')}
           </p>
         ) : (
           <div className="max-h-[260px] overflow-auto rounded-lg border border-ms-border bg-ms-bg">
@@ -318,7 +320,7 @@ export function SingleTrialPanel({
                     <div className="text-right">
                       <div className={`font-semibold ${toneClass}`}>{outcome.primaryLabel}</div>
                       <div className="text-[11px] text-ms-muted">
-                        {lang === 'th' ? 'คงเหลือ ' : 'Bal '}
+                        {msg('simulationLab:bal')}
                         {formatCredits(trial.balanceAfter, lang, { showUnit: false })}
                       </div>
                     </div>

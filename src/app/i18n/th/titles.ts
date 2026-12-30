@@ -1,0 +1,21 @@
+/** Page titles. The route page script also reads this file, so it must not import anything. */
+export const titles = {
+  home: 'แบบจำลองเพื่อการศึกษาเรื่องการพนันออนไลน์',
+  lobby: 'ห้องทดลองเกม',
+  slotLab: 'ห้องทดลองสล็อต',
+  lotteryLab: 'ห้องทดลองหวย',
+  behindSlot: 'เบื้องหลังเกมสล็อต',
+  behindLottery: 'เบื้องหลังเกมหวย',
+  fairness: 'ห้องทดลองความยุติธรรม',
+  longTerm: 'การจำลองระยะยาว',
+  population: 'จำลองผู้เล่นจำนวนมาก',
+  impact: 'ผลกระทบด้านการเงินและเวลา',
+  psychology: 'ห้องทดลองจิตวิทยาการพนัน',
+  knowledge: 'ศูนย์ความรู้',
+  history: 'ประวัติการทดลอง',
+  report: 'รายงานการทดลอง',
+  settings: 'ตั้งค่าและการจัดการข้อมูล',
+  gameNotFound: 'ไม่พบเกมที่ต้องการ',
+  topicNotFound: 'ไม่พบหัวข้อที่ต้องการ',
+  articleNotFound: 'ไม่พบบทความที่ต้องการ',
+} as const;

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSettingsStore } from '@/stores/settings';
 import { useSimulationStore } from '@/stores/simulation';
+import { getMessages } from '@/app/i18n/messages';
 
 export function PwaUpdateBanner() {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const runStatus = useSimulationStore((s) => s.run.status);
   const [needRefresh, setNeedRefresh] = useState(false);
   const updateSwRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
@@ -45,9 +47,7 @@ export function PwaUpdateBanner() {
       aria-live="polite"
       className="flex flex-wrap items-center justify-between gap-2 border-b border-ms-border bg-ms-surface px-4 py-2 text-xs text-ms-text"
     >
-      <span>
-        {lang === 'th' ? 'มีเวอร์ชันใหม่ของแอปพร้อมใช้งาน' : 'An update is available.'}
-      </span>
+      <span>{msg('shared:anUpdateIsAvailable')}</span>
       <button
         type="button"
         disabled={isBusy}
@@ -56,15 +56,9 @@ export function PwaUpdateBanner() {
             void updateSwRef.current?.(true);
           }
         }}
-        className="btn-primary-gold min-h-[36px] rounded-lg px-3 text-xs font-semibold disabled:opacity-50"
+        className="btn-primary-gold min-h-[44px] rounded-lg px-3 text-xs font-semibold disabled:opacity-50"
       >
-        {isBusy
-          ? lang === 'th'
-            ? 'รอการจำลองเสร็จสิ้น'
-            : 'Wait for run to finish'
-          : lang === 'th'
-            ? 'อัปเดตตอนนี้'
-            : 'Update now'}
+        {isBusy ? msg('shared:waitForRunToFinish') : msg('shared:updateNow')}
       </button>
     </div>
   );

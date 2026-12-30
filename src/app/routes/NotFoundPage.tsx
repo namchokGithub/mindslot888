@@ -1,13 +1,11 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
 export default function NotFoundPage() {
   const { t } = useTranslation('common');
 
-  useEffect(() => {
-    document.title = `${t('notFoundTitle')} | ${t('brandName')}`;
-  }, [t]);
+  usePageTitle(t('notFoundTitle'));
 
   return (
     <section className="mx-auto max-w-lg space-y-4 rounded-xl border border-ms-border bg-ms-surface p-6 text-center">

@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Dices, Play } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import {
   computeTheoreticalMetrics,
   createModelForSelection,
@@ -25,12 +27,7 @@ import {
   SLOT_SCENARIO_LABELS,
   SLOT_SCENARIO_LIST,
 } from '@/shared/constants/scenarios';
-import {
-  creditsToMinor,
-  formatCredits,
-  formatNumber,
-  formatPercent,
-} from '@/shared/utils/format';
+import { creditsToMinor, formatCredits, formatNumber, formatPercent } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
 import { useSimulationStore } from '@/stores/simulation';
 import {
@@ -42,6 +39,9 @@ import {
   buildRtpConvergenceChart,
 } from './chartOptions';
 
+const inThai = getMessages('th');
+const inEnglish = getMessages('en');
+
 type ViewMode = 'scale' | 'compare' | 'bankroll';
 
 const SCALE_TRIAL_SIZES = [100, 10_000, 1_000_000] as const;
@@ -51,21 +51,20 @@ const BANKROLL_TRIAL_OPTIONS = [1_000, 10_000, 100_000, 1_000_000] as const;
 const MEASUREMENT_INITIAL_BALANCE_CREDITS = 1_000;
 
 function validateLotteryBet(bet: LotteryBet, lang: 'th' | 'en'): string | null {
+  const msg = getMessages(lang);
   if (bet.type === 'twoDigit' && !/^\d{2}$/.test(bet.pick)) {
-    return lang === 'th' ? 'กรุณากรอกเลขท้าย 2 หลัก (00-99)' : 'Enter 2 digits (00-99).';
+    return msg('longTerm:enter2Digits0099');
   }
   if (bet.type === 'threeStraight' && !/^\d{3}$/.test(bet.pick)) {
-    return lang === 'th' ? 'กรุณากรอกเลข 3 หลัก (000-999)' : 'Enter 3 digits (000-999).';
+    return msg('longTerm:enter3Digits000999');
   }
   if (bet.type === 'threeAnyOrder') {
     if (!/^\d{3}$/.test(bet.pick) || new Set(bet.pick.split('')).size !== 3) {
-      return lang === 'th'
-        ? 'เลข 3 ตัวโต๊ดต้องเป็นเลข 3 หลักที่ไม่ซ้ำกัน (เช่น 123)'
-        : '3-digit any-order pick must have 3 distinct digits (e.g. 123).';
+      return msg('longTerm:n3DigitAnyOrderPickMustHave');
     }
   }
   if (bet.type === 'runDigit' && !/^\d$/.test(bet.pick)) {
-    return lang === 'th' ? 'กรุณากรอกเลข 1 หลัก (0-9)' : 'Enter 1 digit (0-9).';
+    return msg('longTerm:enter1Digit09');
   }
   return null;
 }
@@ -89,6 +88,7 @@ function getSelectionLabel(game: GameSelection, lang: 'th' | 'en'): string {
 
 export default function LongTermPage() {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const theme = useSettingsStore((s) => s.theme);
   const runState = useSimulationStore((s) => s.run);
   const isBusy = runState.status === 'running' || runState.status === 'paused';
@@ -147,27 +147,16 @@ export default function LongTermPage() {
     summary: RunSummary;
   } | null>(null);
 
-  useEffect(() => {
-    document.title =
-      lang === 'th' ? 'การจำลองระยะยาว — MindsLot888' : 'Long-Term Simulation — MindsLot888';
-  }, [lang]);
+  usePageTitle(msg('titles:longTerm'));
 
   function validateCommonInputs(): { trimmedSeed: string; wagerMinor: number } | null {
     const trimmedSeed = seed.trim();
     if (trimmedSeed.length === 0 || trimmedSeed.length > 64) {
-      setFormError(
-        lang === 'th'
-          ? 'กรุณากรอกค่า Seed ความยาว 1 ถึง 64 ตัวอักษร'
-          : 'Seed must be between 1 and 64 characters.',
-      );
+      setFormError(msg('longTerm:seedMustBeBetween1And64'));
       return null;
     }
     if (!Number.isInteger(wagerCredits) || wagerCredits < 1 || wagerCredits > 1_000) {
-      setFormError(
-        lang === 'th'
-          ? 'เครดิตต่อรอบต้องเป็นจำนวนเต็มระหว่าง 1 ถึง 1,000 เครดิตจำลอง'
-          : 'Wager per trial must be a whole number between 1 and 1,000 credits.',
-      );
+      setFormError(msg('longTerm:wagerPerTrialMustBeAWhole'));
       return null;
     }
     return { trimmedSeed, wagerMinor: creditsToMinor(wagerCredits) };
@@ -187,10 +176,7 @@ export default function LongTermPage() {
 
     const initialBalance = creditsToMinor(MEASUREMENT_INITIAL_BALANCE_CREDITS);
     const arms: ComparisonArm[] = SCALE_TRIAL_SIZES.map((trials) => ({
-      label:
-        lang === 'th'
-          ? `${formatNumber(trials, lang, 0)} รอบ`
-          : `${formatNumber(trials, lang, 0)} trials`,
+      label: msg('longTerm:trials', { trials: formatNumber(trials, lang, 0) }),
       config: {
         schemaVersion: 1,
         game: scaleGame,
@@ -202,10 +188,9 @@ export default function LongTermPage() {
       },
     }));
 
-    const title =
-      lang === 'th'
-        ? `ระยะยาว (100 / 10,000 / 1,000,000): ${getSelectionLabel(scaleGame, 'th')}`
-        : `Scale convergence (100 / 10k / 1M): ${getSelectionLabel(scaleGame, 'en')}`;
+    const title = msg('longTerm:scaleConvergence10010k1m', {
+      selection: getSelectionLabel(scaleGame, lang),
+    });
 
     const res = await simulationService.runComparison(arms, { title });
     if (res) {
@@ -249,11 +234,7 @@ export default function LongTermPage() {
 
     if (compareModel === 'slot') {
       if (selectedSlotIds.length < 2 || selectedSlotIds.length > 4) {
-        setFormError(
-          lang === 'th'
-            ? 'กรุณาเลือกสถานการณ์สล็อต 2 ถึง 4 แบบ'
-            : 'Select between 2 and 4 slot scenarios.',
-        );
+        setFormError(msg('longTerm:selectBetween2And4SlotScenarios'));
         return;
       }
       arms = selectedSlotIds.map((scenarioId) => {
@@ -281,11 +262,7 @@ export default function LongTermPage() {
         return;
       }
       if (selectedLotteryIds.length < 2) {
-        setFormError(
-          lang === 'th'
-            ? 'กรุณาเลือกตารางหวยอย่างน้อย 2 แบบ'
-            : 'Select at least 2 lottery scenarios.',
-        );
+        setFormError(msg('longTerm:selectAtLeast2LotteryScenarios'));
         return;
       }
       arms = selectedLotteryIds.map((scenarioId) => {
@@ -312,10 +289,10 @@ export default function LongTermPage() {
       });
     }
 
-    const title =
-      lang === 'th'
-        ? `เปรียบเทียบ ${arms.length} สถานการณ์ (${formatNumber(compareTrials, 'th', 0)} รอบ)`
-        : `Scenario comparison (${arms.length} scenarios, ${formatNumber(compareTrials, 'en', 0)} trials)`;
+    const title = msg('longTerm:scenarioComparisonScenariosTrials', {
+      armsTotal: arms.length,
+      compareTrials: formatNumber(compareTrials, lang, 0),
+    });
 
     const res = await simulationService.runComparison(arms, { title });
     if (res) {
@@ -344,11 +321,7 @@ export default function LongTermPage() {
       initialBalanceCredits < 1 ||
       initialBalanceCredits > 1_000_000
     ) {
-      setFormError(
-        lang === 'th'
-          ? 'เครดิตเริ่มต้นต้องเป็นจำนวนเต็มระหว่าง 1 ถึง 1,000,000 เครดิตจำลอง'
-          : 'Initial balance must be a whole number between 1 and 1,000,000 credits.',
-      );
+      setFormError(msg('longTerm:initialBalanceMustBeAWholeNumber'));
       return;
     }
 
@@ -362,10 +335,9 @@ export default function LongTermPage() {
       stop: { stopWhenDepleted: true },
     };
 
-    const title =
-      lang === 'th'
-        ? `ทดสอบงบหมด: ${getSelectionLabel(bankrollGame, 'th')}`
-        : `Bankroll depletion: ${getSelectionLabel(bankrollGame, 'en')}`;
+    const title = msg('longTerm:bankrollDepletion', {
+      selection: getSelectionLabel(bankrollGame, lang),
+    });
 
     const res = await simulationService.runBatch(config, { title });
     if (res) {
@@ -440,43 +412,39 @@ export default function LongTermPage() {
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-block rounded-full border border-ms-border bg-ms-surface px-3 py-1 text-xs font-medium text-ms-muted">
-            {lang === 'th'
-              ? 'สถานการณ์สมมติ ไม่ได้อ้างอิงเว็บไซต์จริง'
-              : 'Hypothetical scenario. Not based on a real website.'}
+            {msg('longTerm:hypotheticalScenarioNotBasedOnAReal')}
           </span>
         </div>
         <h1 className="font-heading text-2xl font-semibold text-ms-gold sm:text-3xl">
-          {lang === 'th' ? 'การจำลองระยะยาว' : 'Long-Term Simulation'}
+          {msg('longTerm:longTermSimulation')}
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-ms-text">
-          {lang === 'th'
-            ? 'ยิ่งจำนวนรอบมากขึ้น อัตราผลตอบแทนที่เกิดขึ้นจริง (Observed RTP) จะเข้าใกล้อัตราผลตอบแทนตามทฤษฎี (Theoretical RTP) มากขึ้นเรื่อยๆ ในขณะที่ยอดขาดทุนสุทธิสะสมตามค่าคาดหมายจะเพิ่มขึ้นตามจำนวนรอบที่เล่น'
-            : 'A longer run brings the observed RTP closer to the theoretical RTP, while the expected total net loss grows with every trial wagered.'}
+          {msg('longTerm:aLongerRunBringsTheObservedRtp')}
         </p>
       </header>
 
       {/* Mode Switcher */}
       <div
         role="tablist"
-        aria-label={lang === 'th' ? 'โหมดการจำลองระยะยาว' : 'Long-term simulation views'}
+        aria-label={msg('longTerm:longTermSimulationViews')}
         className="grid grid-cols-1 gap-2 sm:grid-cols-3"
       >
         {(
           [
             {
               id: 'scale',
-              th: '1. เทียบขนาดรอบ (100 / 10,000 / 1,000,000)',
-              en: '1. Scale convergence (100 / 10k / 1M)',
+              th: inThai('longTerm:n1ScaleConvergence10010k1m'),
+              en: inEnglish('longTerm:n1ScaleConvergence10010k1m'),
             },
             {
               id: 'compare',
-              th: '2. เปรียบเทียบหลายสถานการณ์ (Seed เดียวกัน)',
-              en: '2. Compare scenarios (same seed)',
+              th: inThai('longTerm:n2CompareScenariosSameSeed'),
+              en: inEnglish('longTerm:n2CompareScenariosSameSeed'),
             },
             {
               id: 'bankroll',
-              th: '3. ทดสอบเครดิตจำกัดจนหมดงบ',
-              en: '3. Bankroll depletion view',
+              th: inThai('longTerm:n3BankrollDepletionView'),
+              en: inEnglish('longTerm:n3BankrollDepletionView'),
             },
           ] as const
         ).map((tab) => {
@@ -518,18 +486,14 @@ export default function LongTermPage() {
 
       {/* MODE 1: SCALE CONVERGENCE */}
       {mode === 'scale' && (
-        <section className="space-y-6" aria-label={lang === 'th' ? 'เทียบขนาดรอบ' : 'Scale convergence'}>
+        <section className="space-y-6" aria-label={msg('longTerm:scaleConvergence')}>
           <div className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-lg font-semibold text-ms-gold">
-                {lang === 'th'
-                  ? 'ตั้งค่าการจำลอง 100 vs 10,000 vs 1,000,000 รอบ'
-                  : 'Configure 100 vs 10,000 vs 1,000,000 trials'}
+                {msg('longTerm:configure100Vs10000Vs1')}
               </h2>
               <span className="rounded-md border border-ms-border bg-ms-bg px-2.5 py-1 text-xs text-ms-muted">
-                {lang === 'th'
-                  ? 'ไม่จำกัดเครดิต ใช้เพื่อวัดผล'
-                  : 'Unlimited credit, for measurement'}
+                {msg('longTerm:unlimitedCreditForMeasurement')}
               </span>
             </div>
 
@@ -547,9 +511,7 @@ export default function LongTermPage() {
                     htmlFor="scale-wager"
                     className="mb-1 block text-xs font-medium text-ms-muted"
                   >
-                    {lang === 'th'
-                      ? 'เครดิตต่อรอบ (เครดิตจำลอง)'
-                      : 'Wager per trial (credits)'}
+                    {msg('longTerm:wagerPerTrialCredits')}
                   </label>
                   <input
                     id="scale-wager"
@@ -569,7 +531,7 @@ export default function LongTermPage() {
                     htmlFor="scale-seed"
                     className="mb-1 block text-xs font-medium text-ms-muted"
                   >
-                    {lang === 'th' ? 'ค่าตั้งต้นการสุ่ม (Seed)' : 'Random seed'}
+                    {msg('longTerm:randomSeed')}
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -585,7 +547,7 @@ export default function LongTermPage() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => setSeed(generateDefaultSeed())}
-                      aria-label={lang === 'th' ? 'สุ่ม Seed ใหม่' : 'Randomize seed'}
+                      aria-label={msg('longTerm:randomizeSeed')}
                       className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
                     >
                       <Dices className="size-4" />
@@ -594,9 +556,7 @@ export default function LongTermPage() {
                 </div>
 
                 <div className="rounded-lg border border-ms-border bg-ms-bg p-3 text-xs text-ms-muted">
-                  {lang === 'th'
-                    ? 'ข้อสมมติฐาน: ใช้ค่า Seed เดียวกันสำหรับ 100, 10,000 และ 1,000,000 รอบ โดยไม่หยุดเมื่อเครดิตหมด เพื่อให้เห็นการลู่เข้าของ RTP ตามกฎของจำนวนมาก'
-                    : 'Assumptions: Uses the same seed across 100, 10,000, and 1,000,000 trials with unlimited credit so RTP convergence is not cut short by depletion.'}
+                  {msg('longTerm:assumptionsUsesTheSameSeedAcross100')}
                 </div>
               </div>
             </div>
@@ -609,11 +569,7 @@ export default function LongTermPage() {
                 className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
               >
                 <Play className="size-4" />
-                <span>
-                  {lang === 'th'
-                    ? 'เริ่มการจำลอง (100 / 10,000 / 1,000,000 รอบ)'
-                    : 'Start simulation (100 / 10,000 / 1,000,000 trials)'}
-                </span>
+                <span>{msg('longTerm:startSimulation100100001000')}</span>
               </button>
             </div>
           </div>
@@ -628,9 +584,7 @@ export default function LongTermPage() {
                   const netIsGain = s.net > 0;
                   const rtpDiff =
                     s.observedRtp !== null ? (s.observedRtp - scaleTheory.rtp) * 100 : null;
-                  const expectedNetMinor = Math.round(
-                    -s.totalWagered * scaleTheory.houseEdge,
-                  );
+                  const expectedNetMinor = Math.round(-s.totalWagered * scaleTheory.houseEdge);
 
                   return (
                     <article
@@ -641,27 +595,19 @@ export default function LongTermPage() {
                         {arm.label}
                       </h3>
                       <p className="mt-0.5 text-xs text-ms-muted">
-                        {lang === 'th'
-                          ? 'ไม่จำกัดเครดิต ใช้เพื่อวัดผล'
-                          : 'Unlimited credit, for measurement'}
+                        {msg('longTerm:unlimitedCreditForMeasurement')}
                       </p>
 
                       <dl className="mt-3 space-y-2 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <dt className="text-ms-muted">
-                            {lang === 'th' ? 'RTP ที่เกิดขึ้นจริง' : 'Observed RTP'}
-                          </dt>
+                          <dt className="text-ms-muted">{msg('longTerm:observedRtp')}</dt>
                           <dd className="font-semibold text-ms-text">
-                            {s.observedRtp === null
-                              ? '—'
-                              : formatPercent(s.observedRtp, lang, 2)}
+                            {s.observedRtp === null ? '—' : formatPercent(s.observedRtp, lang, 2)}
                           </dd>
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
-                          <dt className="text-ms-muted">
-                            {lang === 'th' ? 'ต่างจากทฤษฎี' : 'Diff vs theory'}
-                          </dt>
+                          <dt className="text-ms-muted">{msg('longTerm:diffVsTheory')}</dt>
                           <dd className="font-medium text-ms-muted">
                             {rtpDiff === null
                               ? '—'
@@ -670,32 +616,22 @@ export default function LongTermPage() {
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
-                          <dt className="text-ms-muted">
-                            {lang === 'th' ? 'เครดิตที่ลงรวม' : 'Total wagered'}
-                          </dt>
+                          <dt className="text-ms-muted">{msg('longTerm:totalWagered')}</dt>
                           <dd className="text-ms-text">{formatCredits(s.totalWagered, lang)}</dd>
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
-                          <dt className="text-ms-muted">
-                            {lang === 'th' ? 'เครดิตที่ได้คืนรวม' : 'Total paid'}
-                          </dt>
+                          <dt className="text-ms-muted">{msg('longTerm:totalPaid')}</dt>
                           <dd className="text-ms-text">{formatCredits(s.totalPaid, lang)}</dd>
                         </div>
 
                         <div className="flex items-center justify-between gap-2 border-t border-ms-border pt-2">
                           <dt className="text-ms-muted">
                             {netIsLoss
-                              ? lang === 'th'
-                                ? 'ขาดทุนสุทธิ'
-                                : 'Net loss'
+                              ? msg('longTerm:netLoss')
                               : netIsGain
-                                ? lang === 'th'
-                                  ? 'กำไรสุทธิ'
-                                  : 'Net gain'
-                                : lang === 'th'
-                                  ? 'เท่าทุน'
-                                  : 'Break even'}
+                                ? msg('longTerm:netGain')
+                                : msg('longTerm:breakEven')}
                           </dt>
                           <dd
                             className={`font-semibold ${
@@ -711,9 +647,7 @@ export default function LongTermPage() {
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
-                          <dt className="text-ms-muted">
-                            {lang === 'th' ? 'ผลสุทธิคาดหมาย' : 'Expected net'}
-                          </dt>
+                          <dt className="text-ms-muted">{msg('longTerm:expectedNet')}</dt>
                           <dd className="text-ms-muted">
                             {formatCredits(expectedNetMinor, lang, { signed: true })}
                           </dd>
@@ -727,60 +661,27 @@ export default function LongTermPage() {
               {/* Teaching callout */}
               <div className="surface-accent rounded-xl border border-ms-border p-4 text-sm">
                 <p className="font-semibold text-ms-gold-highlight">
-                  {lang === 'th' ? 'สิ่งที่ควรสังเกต' : 'What to notice'}
+                  {msg('longTerm:whatToNotice')}
                 </p>
                 <p className="mt-1 leading-relaxed text-[#FFF4DC]">
-                  {lang === 'th'
-                    ? `ที่ 100 รอบ RTP ที่เกิดขึ้นจริงอาจแกว่งสูงหรือต่ำกว่าทฤษฎี (${formatPercent(
-                        scaleTheory.rtp,
-                        lang,
-                        2,
-                      )}) ได้มาก แต่เมื่อเพิ่มถึง 1,000,000 รอบ RTP จริงลู่เข้าใกล้ค่าทฤษฎี (${
-                        scaleMillionArm.summary.observedRtp === null
-                          ? '—'
-                          : formatPercent(scaleMillionArm.summary.observedRtp, lang, 2)
-                      }) ขณะที่ผลสุทธิรวมเปลี่ยนแปลงไปสู่การขาดทุนขนาดใหญ่ (${formatCredits(
-                        scaleMillionArm.summary.net,
-                        lang,
-                        { signed: true },
-                      )})`
-                    : `At 100 trials, observed RTP can swing far above or below the theoretical ${formatPercent(
-                        scaleTheory.rtp,
-                        lang,
-                        2,
-                      )}. By 1,000,000 trials, observed RTP converges closely (${
-                        scaleMillionArm.summary.observedRtp === null
-                          ? '—'
-                          : formatPercent(scaleMillionArm.summary.observedRtp, lang, 2)
-                      }) while cumulative net grows into a large loss (${formatCredits(
-                        scaleMillionArm.summary.net,
-                        lang,
-                        { signed: true },
-                      )}).`}
+                  {msg('longTerm:at100TrialsObservedRtpCanSwing', {
+                    rtp: formatPercent(scaleTheory.rtp, lang, 2),
+                    observedRtp:
+                      scaleMillionArm.summary.observedRtp === null
+                        ? '—'
+                        : formatPercent(scaleMillionArm.summary.observedRtp, lang, 2),
+                    net: formatCredits(scaleMillionArm.summary.net, lang, { signed: true }),
+                  })}
                 </p>
               </div>
 
               {/* Charts from 1,000,000-trial run */}
               {scaleRtpChart && (
                 <Chart
-                  title={
-                    lang === 'th'
-                      ? 'การลู่เข้าของ RTP ที่เกิดขึ้นจริง (1,000,000 รอบ)'
-                      : 'Observed RTP convergence (1,000,000 trials)'
-                  }
-                  summary={
-                    lang === 'th'
-                      ? `แกน X เป็นจำนวนรอบแบบลอการิทึม แกน Y เป็น RTP ที่เกิดขึ้นจริง (%) เทียบเส้นประ RTP ตามทฤษฎีที่ ${formatPercent(
-                          scaleTheory.rtp,
-                          lang,
-                          2,
-                        )}`
-                      : `Logarithmic trials on x-axis vs observed RTP (%) on y-axis, compared with the theoretical RTP line at ${formatPercent(
-                          scaleTheory.rtp,
-                          lang,
-                          2,
-                        )}.`
-                  }
+                  title={msg('longTerm:observedRtpConvergence1000000Trials')}
+                  summary={msg('longTerm:logarithmicTrialsOnXAxisVsObserved', {
+                    rtp: formatPercent(scaleTheory.rtp, lang, 2),
+                  })}
                   option={scaleRtpChart.option}
                   tableHeaders={scaleRtpChart.tableHeaders}
                   tableRows={scaleRtpChart.tableRows}
@@ -791,24 +692,10 @@ export default function LongTermPage() {
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {scaleNetChart && (
                   <Chart
-                    title={
-                      lang === 'th'
-                        ? 'ผลสุทธิสะสมเทียบค่าคาดหมาย (1,000,000 รอบ)'
-                        : 'Cumulative net vs expected net (1,000,000 trials)'
-                    }
-                    summary={
-                      lang === 'th'
-                        ? `เส้นผลสุทธิจริงเทียบกับเส้นค่าคาดหมาย (-จำนวนรอบ × เครดิตต่อรอบ × ความได้เปรียบเจ้ามือ ${formatPercent(
-                            scaleTheory.houseEdge,
-                            lang,
-                            2,
-                          )})`
-                        : `Actual cumulative net alongside the expected net line (-trials × wager × house edge ${formatPercent(
-                            scaleTheory.houseEdge,
-                            lang,
-                            2,
-                          )}).`
-                    }
+                    title={msg('longTerm:cumulativeNetVsExpectedNet1000')}
+                    summary={msg('longTerm:actualCumulativeNetAlongsideTheExpectedNet', {
+                      houseEdge: formatPercent(scaleTheory.houseEdge, lang, 2),
+                    })}
                     option={scaleNetChart.option}
                     tableHeaders={scaleNetChart.tableHeaders}
                     tableRows={scaleNetChart.tableRows}
@@ -818,16 +705,8 @@ export default function LongTermPage() {
 
                 {scaleDistChart && (
                   <Chart
-                    title={
-                      lang === 'th'
-                        ? 'การกระจายประเภทผลลัพธ์ต่อรอบ (1,000,000 รอบ)'
-                        : 'Trial outcome distribution (1,000,000 trials)'
-                    }
-                    summary={
-                      lang === 'th'
-                        ? 'จำนวนรอบที่กำไรสุทธิ เท่าทุน ได้คืนบางส่วน (ยังขาดทุน) และเสียเต็ม จากทั้งหมด 1,000,000 รอบ'
-                        : 'Counts of net win, break-even, partial return (still a loss), and total loss trials out of 1,000,000 trials.'
-                    }
+                    title={msg('longTerm:trialOutcomeDistribution1000000Trials')}
+                    summary={msg('longTerm:countsOfNetWinBreakEvenPartial')}
                     option={scaleDistChart.option}
                     tableHeaders={scaleDistChart.tableHeaders}
                     tableRows={scaleDistChart.tableRows}
@@ -842,21 +721,14 @@ export default function LongTermPage() {
 
       {/* MODE 2: SCENARIO COMPARISON */}
       {mode === 'compare' && (
-        <section
-          className="space-y-6"
-          aria-label={lang === 'th' ? 'เปรียบเทียบหลายสถานการณ์' : 'Scenario comparison'}
-        >
+        <section className="space-y-6" aria-label={msg('longTerm:scenarioComparison')}>
           <div className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-lg font-semibold text-ms-gold">
-                {lang === 'th'
-                  ? 'เปรียบเทียบหลายสถานการณ์ด้วย Seed เดียวกัน'
-                  : 'Compare up to 4 scenarios with the same seed'}
+                {msg('longTerm:compareUpTo4ScenariosWithThe')}
               </h2>
               <span className="rounded-md border border-ms-border bg-ms-bg px-2.5 py-1 text-xs text-ms-muted">
-                {lang === 'th'
-                  ? 'ไม่จำกัดเครดิต ใช้เพื่อวัดผล'
-                  : 'Unlimited credit, for measurement'}
+                {msg('longTerm:unlimitedCreditForMeasurement')}
               </span>
             </div>
 
@@ -879,12 +751,8 @@ export default function LongTermPage() {
                       }`}
                     >
                       {m === 'slot'
-                        ? lang === 'th'
-                          ? 'สล็อต (เลือก 2–4 แบบ)'
-                          : 'Slot (pick 2–4)'
-                        : lang === 'th'
-                          ? 'หวย (เทียบ 2 ตารางจ่าย)'
-                          : 'Lottery (compare 2 tables)'}
+                        ? msg('longTerm:slotPick24')
+                        : msg('longTerm:lotteryCompare2Tables')}
                     </button>
                   ))}
                 </div>
@@ -892,9 +760,7 @@ export default function LongTermPage() {
                 {compareModel === 'slot' ? (
                   <fieldset className="space-y-2">
                     <legend className="text-xs font-medium text-ms-muted">
-                      {lang === 'th'
-                        ? 'เลือกสถานการณ์สล็อตอย่างน้อย 2 แบบ (สูงสุด 4 แบบ)'
-                        : 'Select 2 to 4 slot scenarios'}
+                      {msg('longTerm:select2To4SlotScenarios')}
                     </legend>
                     {SLOT_SCENARIO_LIST.map((id) => {
                       const checked = selectedSlotIds.includes(id);
@@ -931,9 +797,7 @@ export default function LongTermPage() {
                   <div className="space-y-3">
                     <fieldset className="space-y-2">
                       <legend className="text-xs font-medium text-ms-muted">
-                        {lang === 'th'
-                          ? 'ตารางอัตราจ่ายหวยจำลอง (เลือก 2 แบบ)'
-                          : 'Lottery payout scenarios (2 selected)'}
+                        {msg('longTerm:lotteryPayoutScenarios2Selected')}
                       </legend>
                       {LOTTERY_SCENARIO_LIST.map((id) => {
                         const checked = selectedLotteryIds.includes(id);
@@ -972,7 +836,7 @@ export default function LongTermPage() {
                           htmlFor="compare-lottery-bet-type"
                           className="mb-1 block text-xs font-medium text-ms-muted"
                         >
-                          {lang === 'th' ? 'ประเภทการแทง' : 'Bet type'}
+                          {msg('longTerm:betType')}
                         </label>
                         <select
                           id="compare-lottery-bet-type"
@@ -1002,7 +866,7 @@ export default function LongTermPage() {
                           htmlFor="compare-lottery-pick"
                           className="mb-1 block text-xs font-medium text-ms-muted"
                         >
-                          {lang === 'th' ? 'เลขที่เลือก' : 'Selected number'}
+                          {msg('longTerm:selectedNumber')}
                         </label>
                         <input
                           id="compare-lottery-pick"
@@ -1034,7 +898,7 @@ export default function LongTermPage() {
               <div className="space-y-3">
                 <div>
                   <span className="mb-1 block text-xs font-medium text-ms-muted">
-                    {lang === 'th' ? 'จำนวนรอบต่อสถานการณ์' : 'Trials per scenario'}
+                    {msg('longTerm:trialsPerScenario')}
                   </span>
                   <div className="grid grid-cols-3 gap-2">
                     {COMPARE_TRIAL_OPTIONS.map((count) => (
@@ -1060,9 +924,7 @@ export default function LongTermPage() {
                     htmlFor="compare-wager"
                     className="mb-1 block text-xs font-medium text-ms-muted"
                   >
-                    {lang === 'th'
-                      ? 'เครดิตต่อรอบ (เครดิตจำลอง)'
-                      : 'Wager per trial (credits)'}
+                    {msg('longTerm:wagerPerTrialCredits')}
                   </label>
                   <input
                     id="compare-wager"
@@ -1082,7 +944,7 @@ export default function LongTermPage() {
                     htmlFor="compare-seed"
                     className="mb-1 block text-xs font-medium text-ms-muted"
                   >
-                    {lang === 'th' ? 'ค่าตั้งต้นการสุ่ม (Seed เดียวกันทุกแบบ)' : 'Shared random seed'}
+                    {msg('longTerm:sharedRandomSeed')}
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -1098,7 +960,7 @@ export default function LongTermPage() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => setSeed(generateDefaultSeed())}
-                      aria-label={lang === 'th' ? 'สุ่ม Seed ใหม่' : 'Randomize seed'}
+                      aria-label={msg('longTerm:randomizeSeed')}
                       className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
                     >
                       <Dices className="size-4" />
@@ -1116,9 +978,7 @@ export default function LongTermPage() {
                 className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
               >
                 <Play className="size-4" />
-                <span>
-                  {lang === 'th' ? 'เริ่มเปรียบเทียบสถานการณ์' : 'Start scenario comparison'}
-                </span>
+                <span>{msg('longTerm:startScenarioComparison')}</span>
               </button>
             </div>
           </div>
@@ -1128,24 +988,11 @@ export default function LongTermPage() {
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {compareRtpChart && (
                   <Chart
-                    title={
-                      lang === 'th'
-                        ? 'เปรียบเทียบการลู่เข้าของ RTP (Seed เดียวกัน)'
-                        : 'RTP convergence comparison (same seed)'
-                    }
-                    summary={
-                      lang === 'th'
-                        ? `เปรียบเทียบ RTP ที่เกิดขึ้นจริงของ ${compareResults.results.length} สถานการณ์ ตลอด ${formatNumber(
-                            compareResults.trials,
-                            lang,
-                            0,
-                          )} รอบ`
-                        : `Observed RTP across ${compareResults.results.length} scenarios over ${formatNumber(
-                            compareResults.trials,
-                            lang,
-                            0,
-                          )} trials.`
-                    }
+                    title={msg('longTerm:rtpConvergenceComparisonSameSeed')}
+                    summary={msg('longTerm:observedRtpAcrossScenariosOverTrials', {
+                      resultsTotal: compareResults.results.length,
+                      trials: formatNumber(compareResults.trials, lang, 0),
+                    })}
                     option={compareRtpChart.option}
                     tableHeaders={compareRtpChart.tableHeaders}
                     tableRows={compareRtpChart.tableRows}
@@ -1155,16 +1002,10 @@ export default function LongTermPage() {
 
                 {compareNetChart && (
                   <Chart
-                    title={
-                      lang === 'th'
-                        ? 'เปรียบเทียบผลสุทธิสะสม (เครดิตจำลอง)'
-                        : 'Cumulative net comparison (credits)'
-                    }
-                    summary={
-                      lang === 'th'
-                        ? `เปรียบเทียบผลสุทธิสะสมของแต่ละสถานการณ์ภายใต้ Seed "${compareResults.seed}"`
-                        : `Cumulative net across selected scenarios under seed "${compareResults.seed}".`
-                    }
+                    title={msg('longTerm:cumulativeNetComparisonCredits')}
+                    summary={msg('longTerm:cumulativeNetAcrossSelectedScenariosUnder', {
+                      seed: compareResults.seed,
+                    })}
                     option={compareNetChart.option}
                     tableHeaders={compareNetChart.tableHeaders}
                     tableRows={compareNetChart.tableRows}
@@ -1176,32 +1017,32 @@ export default function LongTermPage() {
               {/* Comparison table */}
               <div className="rounded-xl border border-ms-border bg-ms-surface p-4">
                 <h3 className="mb-3 font-heading text-base font-semibold text-ms-gold">
-                  {lang === 'th' ? 'ตารางเปรียบเทียบผลลัพธ์' : 'Scenario comparison table'}
+                  {msg('longTerm:scenarioComparisonTable')}
                 </h3>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] border-collapse text-left text-xs tabular-nums">
                     <thead className="bg-ms-bg text-ms-muted">
                       <tr>
                         <th scope="col" className="border-b border-ms-border px-3 py-2">
-                          {lang === 'th' ? 'สถานการณ์' : 'Scenario'}
+                          {msg('longTerm:scenario')}
                         </th>
                         <th scope="col" className="border-b border-ms-border px-3 py-2">
-                          {lang === 'th' ? 'RTP ทฤษฎี' : 'Theoretical RTP'}
+                          {msg('longTerm:theoreticalRtp')}
                         </th>
                         <th scope="col" className="border-b border-ms-border px-3 py-2">
-                          {lang === 'th' ? 'RTP จริง' : 'Observed RTP'}
+                          {msg('longTerm:observedRtp2')}
                         </th>
                         <th scope="col" className="border-b border-ms-border px-3 py-2">
-                          {lang === 'th' ? 'ความได้เปรียบเจ้ามือ' : 'House edge'}
+                          {msg('longTerm:houseEdge')}
                         </th>
                         <th scope="col" className="border-b border-ms-border px-3 py-2">
-                          {lang === 'th' ? 'เครดิตที่ลงรวม' : 'Total wagered'}
+                          {msg('longTerm:totalWagered')}
                         </th>
                         <th scope="col" className="border-b border-ms-border px-3 py-2">
-                          {lang === 'th' ? 'ผลสุทธิ' : 'Net result'}
+                          {msg('longTerm:netResult')}
                         </th>
                         <th scope="col" className="border-b border-ms-border px-3 py-2">
-                          {lang === 'th' ? 'การลดลงสูงสุด' : 'Max drawdown'}
+                          {msg('longTerm:maxDrawdown')}
                         </th>
                       </tr>
                     </thead>
@@ -1214,16 +1055,10 @@ export default function LongTermPage() {
                         const netIsLoss = s.net < 0;
                         const netIsGain = s.net > 0;
                         const netWord = netIsLoss
-                          ? lang === 'th'
-                            ? 'ขาดทุนสุทธิ'
-                            : 'Net loss'
+                          ? msg('longTerm:netLoss')
                           : netIsGain
-                            ? lang === 'th'
-                              ? 'กำไรสุทธิ'
-                              : 'Net gain'
-                            : lang === 'th'
-                              ? 'เท่าทุน'
-                              : 'Break even';
+                            ? msg('longTerm:netGain')
+                            : msg('longTerm:breakEven');
 
                         return (
                           <tr
@@ -1235,9 +1070,7 @@ export default function LongTermPage() {
                               {formatPercent(metrics.rtp, lang, 2)}
                             </td>
                             <td className="px-3 py-2 text-ms-text">
-                              {s.observedRtp === null
-                                ? '—'
-                                : formatPercent(s.observedRtp, lang, 2)}
+                              {s.observedRtp === null ? '—' : formatPercent(s.observedRtp, lang, 2)}
                             </td>
                             <td className="px-3 py-2 text-ms-loss">
                               {formatPercent(metrics.houseEdge, lang, 2)}
@@ -1273,19 +1106,14 @@ export default function LongTermPage() {
 
       {/* MODE 3: BANKROLL DEPLETION VIEW */}
       {mode === 'bankroll' && (
-        <section
-          className="space-y-6"
-          aria-label={lang === 'th' ? 'ทดสอบเครดิตจำกัดจนหมดงบ' : 'Bankroll depletion view'}
-        >
+        <section className="space-y-6" aria-label={msg('longTerm:bankrollDepletionView')}>
           <div className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-lg font-semibold text-ms-gold">
-                {lang === 'th'
-                  ? 'ทดสอบเครดิตจำกัด (หยุดเมื่อเครดิตไม่พอรอบถัดไป)'
-                  : 'Finite bankroll test (stop when depleted)'}
+                {msg('longTerm:finiteBankrollTestStopWhenDepleted')}
               </h2>
               <span className="rounded-md border border-ms-border bg-ms-bg px-2.5 py-1 text-xs text-ms-muted">
-                {lang === 'th' ? 'หยุดเมื่อเครดิตหมด' : 'Stop when depleted'}
+                {msg('longTerm:stopWhenDepleted')}
               </span>
             </div>
 
@@ -1304,9 +1132,7 @@ export default function LongTermPage() {
                       htmlFor="bankroll-initial"
                       className="mb-1 block text-xs font-medium text-ms-muted"
                     >
-                      {lang === 'th'
-                        ? 'ยอดเครดิตจำลองเริ่มต้น'
-                        : 'Initial virtual balance (credits)'}
+                      {msg('longTerm:initialVirtualBalanceCredits')}
                     </label>
                     <input
                       id="bankroll-initial"
@@ -1326,9 +1152,7 @@ export default function LongTermPage() {
                       htmlFor="bankroll-wager"
                       className="mb-1 block text-xs font-medium text-ms-muted"
                     >
-                      {lang === 'th'
-                        ? 'เครดิตต่อรอบ (เครดิตจำลอง)'
-                        : 'Wager per trial (credits)'}
+                      {msg('longTerm:wagerPerTrialCredits')}
                     </label>
                     <input
                       id="bankroll-wager"
@@ -1346,7 +1170,7 @@ export default function LongTermPage() {
 
                 <div>
                   <span className="mb-1 block text-xs font-medium text-ms-muted">
-                    {lang === 'th' ? 'จำนวนรอบสูงสุดที่ทดสอบ' : 'Maximum trials'}
+                    {msg('longTerm:maximumTrials')}
                   </span>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {BANKROLL_TRIAL_OPTIONS.map((count) => (
@@ -1372,7 +1196,7 @@ export default function LongTermPage() {
                     htmlFor="bankroll-seed"
                     className="mb-1 block text-xs font-medium text-ms-muted"
                   >
-                    {lang === 'th' ? 'ค่าตั้งต้นการสุ่ม (Seed)' : 'Random seed'}
+                    {msg('longTerm:randomSeed')}
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -1388,7 +1212,7 @@ export default function LongTermPage() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => setSeed(generateDefaultSeed())}
-                      aria-label={lang === 'th' ? 'สุ่ม Seed ใหม่' : 'Randomize seed'}
+                      aria-label={msg('longTerm:randomizeSeed')}
                       className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ms-border-control bg-ms-bg px-3 text-sm text-ms-text"
                     >
                       <Dices className="size-4" />
@@ -1406,7 +1230,7 @@ export default function LongTermPage() {
                 className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
               >
                 <Play className="size-4" />
-                <span>{lang === 'th' ? 'เริ่มการจำลองงบจำกัด' : 'Start bankroll simulation'}</span>
+                <span>{msg('longTerm:startBankrollSimulation')}</span>
               </button>
             </div>
           </div>
@@ -1429,98 +1253,35 @@ export default function LongTermPage() {
                   }`}
                 >
                   {bankrollResult.summary.stopReason === 'depleted'
-                    ? lang === 'th'
-                      ? `เครดิตหมดที่รอบที่ ${formatNumber(bankrollResult.summary.trials, lang, 0)}`
-                      : `Bankroll depleted after ${formatNumber(
-                          bankrollResult.summary.trials,
-                          lang,
-                          0,
-                        )} trials`
-                    : lang === 'th'
-                      ? `ครบ ${formatNumber(
-                          bankrollResult.summary.trials,
-                          lang,
-                          0,
-                        )} รอบ โดยยังมีเครดิตคงเหลือ`
-                      : `Completed all ${formatNumber(
-                          bankrollResult.summary.trials,
-                          lang,
-                          0,
-                        )} trials without depletion`}
+                    ? msg('longTerm:bankrollDepletedAfterTrials', {
+                        trials: formatNumber(bankrollResult.summary.trials, lang, 0),
+                      })
+                    : msg('longTerm:completedAllTrialsWithoutDepletion', {
+                        trials: formatNumber(bankrollResult.summary.trials, lang, 0),
+                      })}
                 </p>
                 <p className="mt-1 text-ms-muted">
                   {bankrollResult.summary.stopReason === 'depleted'
-                    ? lang === 'th'
-                      ? `เริ่มต้นด้วย ${formatCredits(
-                          bankrollResult.config.initialBalance,
-                          lang,
-                        )} และลงรอบละ ${formatCredits(
-                          bankrollResult.config.wager,
-                          lang,
-                        )} เหลือเครดิตสุดท้าย ${formatCredits(
-                          bankrollResult.summary.finalBalance,
-                          lang,
-                        )} ซึ่งไม่พอสำหรับรอบถัดไป`
-                      : `Started with ${formatCredits(
-                          bankrollResult.config.initialBalance,
-                          lang,
-                        )} at ${formatCredits(
-                          bankrollResult.config.wager,
-                          lang,
-                        )} per trial. Final balance was ${formatCredits(
-                          bankrollResult.summary.finalBalance,
-                          lang,
-                        )}, below the next wager.`
-                    : lang === 'th'
-                      ? `เริ่มต้นด้วย ${formatCredits(
-                          bankrollResult.config.initialBalance,
-                          lang,
-                        )} และลงรอบละ ${formatCredits(
-                          bankrollResult.config.wager,
-                          lang,
-                        )} เหลือเครดิตสุดท้าย ${formatCredits(
-                          bankrollResult.summary.finalBalance,
-                          lang,
-                        )}`
-                      : `Started with ${formatCredits(
-                          bankrollResult.config.initialBalance,
-                          lang,
-                        )} at ${formatCredits(
-                          bankrollResult.config.wager,
-                          lang,
-                        )} per trial. Final balance: ${formatCredits(
-                          bankrollResult.summary.finalBalance,
-                          lang,
-                        )}.`}
+                    ? msg('longTerm:startedWithAtPerTrialFinalBalance', {
+                        initialBalance: formatCredits(bankrollResult.config.initialBalance, lang),
+                        wager: formatCredits(bankrollResult.config.wager, lang),
+                        finalBalance: formatCredits(bankrollResult.summary.finalBalance, lang),
+                      })
+                    : msg('longTerm:startedWithAtPerTrialFinalBalance2', {
+                        initialBalance: formatCredits(bankrollResult.config.initialBalance, lang),
+                        wager: formatCredits(bankrollResult.config.wager, lang),
+                        finalBalance: formatCredits(bankrollResult.summary.finalBalance, lang),
+                      })}
                 </p>
               </div>
 
               {bankrollChart && (
                 <Chart
-                  title={
-                    lang === 'th'
-                      ? 'เส้นทางยอดเครดิตจำลอง (หยุดเมื่อเครดิตหมด)'
-                      : 'Virtual balance timeline (stop when depleted)'
-                  }
-                  summary={
-                    lang === 'th'
-                      ? `ยอดเครดิตคงเหลือตลอด ${formatNumber(
-                          bankrollResult.summary.trials,
-                          lang,
-                          0,
-                        )} รอบ จากเครดิตเริ่มต้น ${formatCredits(
-                          bankrollResult.config.initialBalance,
-                          lang,
-                        )}`
-                      : `Remaining virtual balance over ${formatNumber(
-                          bankrollResult.summary.trials,
-                          lang,
-                          0,
-                        )} trials starting from ${formatCredits(
-                          bankrollResult.config.initialBalance,
-                          lang,
-                        )}.`
-                  }
+                  title={msg('longTerm:virtualBalanceTimelineStopWhenDepleted')}
+                  summary={msg('longTerm:remainingVirtualBalanceOverTrialsStarting', {
+                    trials: formatNumber(bankrollResult.summary.trials, lang, 0),
+                    initialBalance: formatCredits(bankrollResult.config.initialBalance, lang),
+                  })}
                   option={bankrollChart.option}
                   tableHeaders={bankrollChart.tableHeaders}
                   tableRows={bankrollChart.tableRows}
@@ -1531,7 +1292,7 @@ export default function LongTermPage() {
               <ResultSummary
                 summary={bankrollResult.summary}
                 theoreticalRtp={bankrollTheory.rtp}
-                title={lang === 'th' ? 'สรุปผลการจำลองงบจำกัด' : 'Bankroll run summary'}
+                title={msg('longTerm:bankrollRunSummary')}
               />
             </div>
           )}

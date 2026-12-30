@@ -1,28 +1,17 @@
 import { useMemo } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  HelpCircle,
-  Info,
-  ShieldAlert,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, HelpCircle, Info, ShieldAlert } from 'lucide-react';
 import type { EChartsCoreOption } from 'echarts/core';
-import type {
-  ExperimentRecord,
-  FairnessStatus,
-  TheoreticalMetrics,
-} from '@/engine';
+import type { ExperimentRecord, FairnessStatus, TheoreticalMetrics } from '@/engine';
 import type { AppLanguage } from '@/app/i18n/setup';
 import { Chart } from '@/shared/components/charts/Chart';
 import { ResultSummary } from '@/shared/components/ResultSummary';
 import { FAIRNESS_SCENARIO_LABELS } from '@/shared/constants/scenarios';
-import {
-  formatCredits,
-  formatNumber,
-  formatPercent,
-  minorToCredits,
-} from '@/shared/utils/format';
+import { formatCredits, formatNumber, formatPercent, minorToCredits } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
+import { getMessages } from '@/app/i18n/messages';
+
+const inThai = getMessages('th');
+const inEnglish = getMessages('en');
 
 type RunsRecord = Extract<ExperimentRecord, { kind: 'single' | 'batch' | 'comparison' }>;
 type FairnessRecord = Extract<ExperimentRecord, { kind: 'fairness' }>;
@@ -39,36 +28,36 @@ const STATUS_META: Record<
   }
 > = {
   insufficient: {
-    th: 'จำนวนรอบยังไม่เพียงพอสำหรับการประเมิน',
-    en: 'Not enough trials to judge',
+    th: inThai('experimentReport:notEnoughTrialsToJudge'),
+    en: inEnglish('experimentReport:notEnoughTrialsToJudge'),
     borderClass: 'border-ms-info',
     textClass: 'text-ms-info',
     Icon: HelpCircle,
   },
   consistent: {
-    th: 'สอดคล้องกับอัตราต่อรองที่ประกาศ',
-    en: 'Consistent with the declared odds',
+    th: inThai('experimentReport:consistentWithTheDeclaredOdds'),
+    en: inEnglish('experimentReport:consistentWithTheDeclaredOdds'),
     borderClass: 'border-ms-gain',
     textClass: 'text-ms-gain',
     Icon: CheckCircle2,
   },
   unusual: {
-    th: 'ผิดปกติ ควรทดลองซ้ำด้วย seed ใหม่',
-    en: 'Unusual. Repeat with a new seed',
+    th: inThai('experimentReport:unusualRepeatWithANewSeed'),
+    en: inEnglish('experimentReport:unusualRepeatWithANewSeed'),
     borderClass: 'border-ms-gold',
     textClass: 'text-ms-gold',
     Icon: AlertTriangle,
   },
   inconsistent: {
-    th: 'ไม่ตรงกับอัตราต่อรองที่ประกาศ',
-    en: 'Does not match the declared odds',
+    th: inThai('experimentReport:doesNotMatchTheDeclaredOdds'),
+    en: inEnglish('experimentReport:doesNotMatchTheDeclaredOdds'),
     borderClass: 'border-ms-loss',
     textClass: 'text-ms-loss',
     Icon: ShieldAlert,
   },
   payoutMismatch: {
-    th: 'จ่ายรางวัลไม่ตรงกับตารางที่ประกาศ',
-    en: 'Paid differently from the declared pay table',
+    th: inThai('experimentReport:paidDifferentlyFromTheDeclaredPayTable'),
+    en: inEnglish('experimentReport:paidDifferentlyFromTheDeclaredPayTable'),
     borderClass: 'border-ms-loss',
     textClass: 'text-ms-loss',
     Icon: ShieldAlert,
@@ -112,6 +101,7 @@ export function RunsReportSection({
   theoretical: TheoreticalMetrics[];
 }) {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const theme = useSettingsStore((s) => s.theme);
   const palette = useMemo(() => getPalette(theme), [theme]);
 
@@ -140,7 +130,7 @@ export function RunsReportSection({
                 symbol: ['none', 'none'],
                 lineStyle: { type: 'dashed', color: palette.info },
                 label: {
-                  formatter: lang === 'th' ? 'ยอดเริ่มต้น' : 'Start',
+                  formatter: msg('experimentReport:start'),
                   color: palette.info,
                   position: 'insideEndTop',
                 },
@@ -164,7 +154,7 @@ export function RunsReportSection({
         : {}),
       xAxis: {
         type: 'value',
-        name: lang === 'th' ? 'รอบที่' : 'Trial',
+        name: msg('experimentReport:trial'),
         nameLocation: 'middle',
         nameGap: 30,
         min: 0,
@@ -174,7 +164,7 @@ export function RunsReportSection({
       },
       yAxis: {
         type: 'value',
-        name: lang === 'th' ? 'เครดิตจำลอง' : 'Credits',
+        name: msg('experimentReport:credits'),
         nameTextStyle: { color: palette.muted },
         axisLabel: { color: palette.muted },
         splitLine: { lineStyle: { color: palette.grid, opacity: 0.4 } },
@@ -184,15 +174,13 @@ export function RunsReportSection({
 
     const tableHeaders =
       record.runs.length === 1
-        ? lang === 'th'
-          ? ['รอบที่', 'ยอดเครดิตจำลอง (เครดิต)']
-          : ['Trial', 'Virtual balance (credits)']
+        ? [msg('experimentReport:trial'), msg('experimentReport:virtualBalanceCredits')]
         : [
-            lang === 'th' ? 'ชุดการทดลอง' : 'Run',
-            lang === 'th' ? 'จำนวนรอบ' : 'Trials',
-            lang === 'th' ? 'ยอดเริ่มต้น' : 'Initial',
-            lang === 'th' ? 'ยอดสิ้นสุด' : 'Final',
-            lang === 'th' ? 'ผลสุทธิ' : 'Net',
+            msg('experimentReport:run'),
+            msg('experimentReport:trials'),
+            msg('experimentReport:initial'),
+            msg('experimentReport:final'),
+            msg('experimentReport:net'),
           ];
 
     const tableRows =
@@ -212,15 +200,17 @@ export function RunsReportSection({
     const first = record.runs[0];
     const summary =
       record.runs.length === 1 && first
-        ? lang === 'th'
-          ? `เริ่มต้นที่ ${formatCredits(first.config.initialBalance, lang)} และสิ้นสุดที่ ${formatCredits(first.summary.finalBalance, lang)} หลังผ่านไป ${formatNumber(first.summary.trials, lang, 0)} รอบ`
-          : `Started at ${formatCredits(first.config.initialBalance, lang)} and ended at ${formatCredits(first.summary.finalBalance, lang)} after ${formatNumber(first.summary.trials, lang, 0)} trials.`
-        : lang === 'th'
-          ? `เปรียบเทียบเส้นทางยอดเครดิตจำลองของ ${formatNumber(record.runs.length, lang, 0)} ชุดการทดลอง`
-          : `Balance timeline comparison across ${formatNumber(record.runs.length, lang, 0)} runs.`;
+        ? msg('experimentReport:startedAtAndEndedAtAfterTrials', {
+            initialBalance: formatCredits(first.config.initialBalance, lang),
+            finalBalance: formatCredits(first.summary.finalBalance, lang),
+            trials: formatNumber(first.summary.trials, lang, 0),
+          })
+        : msg('experimentReport:balanceTimelineComparisonAcrossRuns', {
+            runsTotal: formatNumber(record.runs.length, lang, 0),
+          });
 
     return { option, tableHeaders, tableRows, summary };
-  }, [record.runs, lang, palette]);
+  }, [record.runs, lang, palette, msg]);
 
   return (
     <div className="space-y-6">
@@ -236,7 +226,7 @@ export function RunsReportSection({
       </div>
 
       <Chart
-        title={lang === 'th' ? 'กราฟยอดเครดิตจำลองตามจำนวนรอบ' : 'Virtual balance timeline'}
+        title={msg('experimentReport:virtualBalanceTimeline')}
         summary={timelineChart.summary}
         option={timelineChart.option}
         height={300}
@@ -257,6 +247,7 @@ export function FairnessReportSection({
   detectionSampleSize: number | null;
 }) {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const theme = useSettingsStore((s) => s.theme);
   const palette = useMemo(() => getPalette(theme), [theme]);
 
@@ -270,11 +261,7 @@ export function FairnessReportSection({
   const categoryChart = useMemo(() => {
     const totalTrials = record.result.actual.trials;
     const rows = record.result.categories.map((cat) => {
-      const label = isLottery
-        ? lang === 'th'
-          ? `หลักหน่วย ${cat.key}`
-          : `Units ${cat.key}`
-        : cat.key;
+      const label = isLottery ? msg('experimentReport:units', { keyValue: cat.key }) : cat.key;
       const observedProb = totalTrials > 0 ? cat.observedCount / totalTrials : 0;
       const expectedCount = cat.declaredProbability * totalTrials;
       return {
@@ -290,10 +277,7 @@ export function FairnessReportSection({
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       legend: {
         top: 0,
-        data: [
-          lang === 'th' ? 'ที่ประกาศ (%)' : 'Declared (%)',
-          lang === 'th' ? 'ที่เกิดขึ้นจริง (%)' : 'Observed (%)',
-        ],
+        data: [msg('experimentReport:declared'), msg('experimentReport:observed')],
       },
       grid: { left: 52, right: 16, top: 40, bottom: 56 },
       xAxis: {
@@ -315,13 +299,13 @@ export function FairnessReportSection({
       },
       series: [
         {
-          name: lang === 'th' ? 'ที่ประกาศ (%)' : 'Declared (%)',
+          name: msg('experimentReport:declared'),
           type: 'bar',
           data: rows.map((r) => Number((r.declaredProbability * 100).toFixed(3))),
           itemStyle: { color: palette.gold, borderRadius: [4, 4, 0, 0] },
         },
         {
-          name: lang === 'th' ? 'ที่เกิดขึ้นจริง (%)' : 'Observed (%)',
+          name: msg('experimentReport:observed'),
           type: 'bar',
           data: rows.map((r) => Number((r.observedProb * 100).toFixed(3))),
           itemStyle: { color: palette.info, borderRadius: [4, 4, 0, 0] },
@@ -329,10 +313,13 @@ export function FairnessReportSection({
       ],
     };
 
-    const tableHeaders =
-      lang === 'th'
-        ? ['หมวดหมู่', 'ที่ประกาศ (%)', 'ที่สังเกตได้ (%)', 'จำนวนคาดหวัง', 'จำนวนที่เกิดจริง']
-        : ['Category', 'Declared (%)', 'Observed (%)', 'Expected count', 'Observed count'];
+    const tableHeaders = [
+      msg('experimentReport:category'),
+      msg('experimentReport:declared'),
+      msg('experimentReport:observed2'),
+      msg('experimentReport:expectedCount'),
+      msg('experimentReport:observedCount'),
+    ];
 
     const tableRows = rows.map((r) => [
       r.label,
@@ -343,7 +330,7 @@ export function FairnessReportSection({
     ]);
 
     return { option, tableHeaders, tableRows };
-  }, [record.result, isLottery, lang, palette]);
+  }, [record.result, isLottery, lang, palette, msg]);
 
   const detectionCostMinor =
     detectionSampleSize !== null ? detectionSampleSize * record.config.wager : null;
@@ -361,16 +348,16 @@ export function FairnessReportSection({
           role="status"
         >
           <div className="text-xs font-medium text-ms-muted">
-            {lang === 'th' ? 'สถานะการตรวจสอบทางสถิติ' : 'Statistical assessment status'}
+            {msg('experimentReport:statisticalAssessmentStatus')}
           </div>
           <div className={`mt-2 flex items-start gap-2.5 ${statusMeta.textClass}`}>
             <StatusIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <span className="font-heading text-base font-semibold">{statusMeta[lang]}</span>
           </div>
           <p className="mt-2 text-xs text-ms-muted">
-            {lang === 'th'
-              ? `${scenarioLabel.nameTh} — สถานการณ์สมมติ ไม่ได้อ้างอิงเว็บไซต์จริง`
-              : `${scenarioLabel.nameEn} — Hypothetical scenario. Not based on a real website.`}
+            {msg('experimentReport:hypotheticalScenarioNotBasedOnAReal', {
+              name: lang === 'th' ? scenarioLabel.nameTh : scenarioLabel.nameEn,
+            })}
           </p>
           <p className="mt-1 text-xs text-ms-text">
             {lang === 'th' ? scenarioLabel.actualTh : scenarioLabel.actualEn}
@@ -380,17 +367,13 @@ export function FairnessReportSection({
         <section className="rounded-xl border border-ms-border bg-ms-surface p-4">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-ms-gold">
             <Info className="size-4 shrink-0" aria-hidden="true" />
-            <span>{lang === 'th' ? 'ข้อจำกัดการตรวจสอบ' : 'Statistical limitation'}</span>
+            <span>{msg('experimentReport:statisticalLimitation')}</span>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-ms-text">
-            {lang === 'th'
-              ? 'ความแตกต่างทางสถิติเป็นเหตุผลให้ตรวจสอบเพิ่มเติม แต่ไม่ได้พิสูจน์ว่ามีการโกง และผลที่สอดคล้องกันก็ไม่ได้พิสูจน์ว่าเกมยุติธรรม'
-              : 'A statistical difference is a reason to investigate. It does not prove cheating. A matching result does not prove fairness.'}
+            {msg('experimentReport:aStatisticalDifferenceIsAReasonTo')}
           </p>
           <p className="mt-1.5 text-xs text-ms-muted">
-            {lang === 'th'
-              ? 'ผู้เล่นภายนอกมองเห็นเฉพาะผลของตนเอง และไม่สามารถทดลองจำนวนมากขนาดนี้ได้โดยไม่ขาดทุนสูง'
-              : 'An outsider sees only their own results and could not run a test this large without heavy losses.'}
+            {msg('experimentReport:anOutsiderSeesOnlyTheirOwnResults')}
           </p>
         </section>
       </div>
@@ -400,20 +383,12 @@ export function FairnessReportSection({
         <ResultSummary
           summary={record.result.actual}
           theoreticalRtp={actualMetrics?.rtp}
-          title={
-            lang === 'th'
-              ? 'เกมที่ทดลอง (กติกาจริงเบื้องหลัง)'
-              : 'Tested game (actual hidden rules)'
-          }
+          title={msg('experimentReport:testedGameActualHiddenRules')}
         />
         <ResultSummary
           summary={record.result.control}
           theoreticalRtp={declaredMetrics?.rtp}
-          title={
-            lang === 'th'
-              ? 'ชุดควบคุม (เกมตามที่ประกาศ)'
-              : 'Control (declared game, same seed)'
-          }
+          title={msg('experimentReport:controlDeclaredGameSameSeed')}
         />
       </div>
 
@@ -421,13 +396,11 @@ export function FairnessReportSection({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="rounded-xl border border-ms-border bg-ms-surface p-4">
           <h2 className="mb-3 font-heading text-base font-semibold text-ms-gold">
-            {lang === 'th' ? 'ค่าสถิติการทดสอบ' : 'Statistical test results'}
+            {msg('experimentReport:statisticalTestResults')}
           </h2>
           <dl className="grid grid-cols-2 gap-3 tabular-nums">
             <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-              <dt className="text-xs text-ms-muted">
-                {lang === 'th' ? 'Chi-squared (χ²)' : 'Chi-squared (χ²)'}
-              </dt>
+              <dt className="text-xs text-ms-muted">{msg('experimentReport:chiSquared')}</dt>
               <dd className="mt-1 text-sm font-semibold text-ms-text">
                 {record.result.chiSquared
                   ? formatNumber(record.result.chiSquared.statistic, lang, 4)
@@ -436,7 +409,7 @@ export function FairnessReportSection({
             </div>
             <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
               <dt className="text-xs text-ms-muted">
-                {lang === 'th' ? 'องศาเสรี (df)' : 'Degrees of freedom (df)'}
+                {msg('experimentReport:degreesOfFreedomDf')}
               </dt>
               <dd className="mt-1 text-sm font-semibold text-ms-text">
                 {record.result.chiSquared
@@ -445,9 +418,7 @@ export function FairnessReportSection({
               </dd>
             </div>
             <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-              <dt className="text-xs text-ms-muted">
-                {lang === 'th' ? 'p-value (Chi-squared)' : 'Chi-squared p-value'}
-              </dt>
+              <dt className="text-xs text-ms-muted">{msg('experimentReport:chiSquaredPValue')}</dt>
               <dd className="mt-1 text-sm font-semibold text-ms-text">
                 {record.result.chiSquared
                   ? formatPValue(record.result.chiSquared.pValue, lang)
@@ -455,9 +426,7 @@ export function FairnessReportSection({
               </dd>
             </div>
             <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-              <dt className="text-xs text-ms-muted">
-                {lang === 'th' ? 'ค่า z-score ของ RTP' : 'RTP z-score'}
-              </dt>
+              <dt className="text-xs text-ms-muted">{msg('experimentReport:rtpZScore')}</dt>
               <dd className="mt-1 text-sm font-semibold text-ms-text">
                 {Number.isFinite(record.result.rtpTest.z)
                   ? formatNumber(record.result.rtpTest.z, lang, 4)
@@ -465,17 +434,13 @@ export function FairnessReportSection({
               </dd>
             </div>
             <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-              <dt className="text-xs text-ms-muted">
-                {lang === 'th' ? 'p-value ของ RTP' : 'RTP p-value'}
-              </dt>
+              <dt className="text-xs text-ms-muted">{msg('experimentReport:rtpPValue')}</dt>
               <dd className="mt-1 text-sm font-semibold text-ms-text">
                 {formatPValue(record.result.rtpTest.pValue, lang)}
               </dd>
             </div>
             <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-              <dt className="text-xs text-ms-muted">
-                {lang === 'th' ? 'รอบที่จ่ายไม่ตรงตาราง' : 'Payout mismatches'}
-              </dt>
+              <dt className="text-xs text-ms-muted">{msg('experimentReport:payoutMismatches')}</dt>
               <dd
                 className={`mt-1 text-sm font-semibold ${
                   record.result.actual.payoutMismatches > 0 ? 'text-ms-loss' : 'text-ms-text'
@@ -489,43 +454,33 @@ export function FairnessReportSection({
 
         <section className="rounded-xl border border-ms-border bg-ms-surface p-4">
           <h2 className="mb-3 font-heading text-base font-semibold text-ms-gold">
-            {lang === 'th'
-              ? 'ขนาดตัวอย่างที่ต้องใช้เพื่อตรวจจับความแตกต่าง'
-              : 'Detection sample size'}
+            {msg('experimentReport:detectionSampleSize')}
           </h2>
           {detectionSampleSize === null ? (
             <div className="rounded-lg border border-ms-border bg-ms-bg p-4">
               <p className="text-sm font-semibold text-ms-text">
-                {lang === 'th' ? 'ไม่มีความแตกต่างให้ตรวจจับ' : 'There is no difference to detect'}
+                {msg('experimentReport:thereIsNoDifferenceToDetect')}
               </p>
               <p className="mt-1 text-xs text-ms-muted">
-                {lang === 'th'
-                  ? 'RTP จริงเท่ากับ RTP ที่ประกาศทุกประการ'
-                  : 'Actual RTP equals declared RTP.'}
+                {msg('experimentReport:actualRtpEqualsDeclaredRtp')}
               </p>
             </div>
           ) : (
             <dl className="grid grid-cols-1 gap-3 tabular-nums sm:grid-cols-3">
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-xs text-ms-muted">
-                  {lang === 'th' ? 'จำนวนรอบโดยประมาณ' : 'Trials needed'}
-                </dt>
+                <dt className="text-xs text-ms-muted">{msg('experimentReport:trialsNeeded')}</dt>
                 <dd className="mt-1 text-base font-semibold text-ms-gold">
                   {formatNumber(detectionSampleSize, lang, 0)}
                 </dd>
               </div>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-xs text-ms-muted">
-                  {lang === 'th' ? 'ยอดหมุนเวียนที่ต้องใช้' : 'Total wager cost'}
-                </dt>
+                <dt className="text-xs text-ms-muted">{msg('experimentReport:totalWagerCost')}</dt>
                 <dd className="mt-1 text-base font-semibold text-ms-text">
                   {detectionCostMinor !== null ? formatCredits(detectionCostMinor, lang) : '—'}
                 </dd>
               </div>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-xs text-ms-muted">
-                  {lang === 'th' ? 'ขาดทุนคาดหมาย' : 'Expected loss'}
-                </dt>
+                <dt className="text-xs text-ms-muted">{msg('experimentReport:expectedLoss')}</dt>
                 <dd className="mt-1 text-base font-semibold text-ms-loss">
                   {detectionExpectedLossMinor !== null
                     ? formatCredits(-Math.abs(detectionExpectedLossMinor), lang, { signed: true })
@@ -538,16 +493,8 @@ export function FairnessReportSection({
       </div>
 
       <Chart
-        title={
-          lang === 'th'
-            ? 'เปรียบเทียบความน่าจะเป็นที่ประกาศกับความถี่ที่เกิดขึ้นจริง'
-            : 'Declared probability vs observed frequency'
-        }
-        summary={
-          lang === 'th'
-            ? 'สัดส่วนผลลัพธ์แต่ละหมวดหมู่จากการทดลอง เทียบกับความน่าจะเป็นที่ประกาศ'
-            : 'Observed category frequencies compared against declared probabilities.'
-        }
+        title={msg('experimentReport:declaredProbabilityVsObservedFrequency')}
+        summary={msg('experimentReport:observedCategoryFrequenciesComparedAgainst')}
         option={categoryChart.option}
         height={300}
         tableHeaders={categoryChart.tableHeaders}
@@ -565,6 +512,7 @@ export function PopulationReportSection({
   theoretical: TheoreticalMetrics[];
 }) {
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
   const theme = useSettingsStore((s) => s.theme);
   const palette = useMemo(() => getPalette(theme), [theme]);
   const { summary } = record;
@@ -599,7 +547,7 @@ export function PopulationReportSection({
       xAxis: {
         type: 'category',
         data: labels,
-        name: lang === 'th' ? 'ผลสุทธิ (เครดิตจำลอง)' : 'Net outcome (credits)',
+        name: msg('experimentReport:netOutcomeCredits'),
         nameLocation: 'middle',
         nameGap: 50,
         axisLabel: { color: palette.muted, rotate: 35, fontSize: 10 },
@@ -607,7 +555,7 @@ export function PopulationReportSection({
       },
       yAxis: {
         type: 'value',
-        name: lang === 'th' ? 'จำนวนผู้เล่น' : 'Players',
+        name: msg('experimentReport:players'),
         nameTextStyle: { color: palette.muted },
         axisLabel: { color: palette.muted },
         splitLine: { lineStyle: { color: palette.grid, opacity: 0.45 } },
@@ -615,17 +563,18 @@ export function PopulationReportSection({
       series: [
         {
           type: 'bar',
-          name: lang === 'th' ? 'ผู้เล่น' : 'Players',
+          name: msg('experimentReport:players2'),
           data,
           barCategoryGap: '8%',
         },
       ],
     };
 
-    const tableHeaders =
-      lang === 'th'
-        ? ['ช่วงผลสุทธิ (เครดิตจำลอง)', 'จำนวนผู้เล่น', 'สัดส่วน']
-        : ['Net outcome range (credits)', 'Players', 'Share'];
+    const tableHeaders = [
+      msg('experimentReport:netOutcomeRangeCredits'),
+      msg('experimentReport:players'),
+      msg('experimentReport:share'),
+    ];
 
     const tableRows = summary.histogram.map((bin) => [
       `${formatCredits(bin.from, lang, { signed: true, showUnit: false })} – ${formatCredits(bin.to, lang, { signed: true, showUnit: false })}`,
@@ -634,7 +583,7 @@ export function PopulationReportSection({
     ]);
 
     return { option, tableHeaders, tableRows };
-  }, [summary, lang, palette]);
+  }, [summary, lang, palette, msg]);
 
   const pct = (count: number) =>
     summary.players > 0 ? formatPercent(count / summary.players, lang, 1) : '0.0%';
@@ -643,45 +592,35 @@ export function PopulationReportSection({
     <div className="space-y-6">
       <section className="rounded-xl border border-ms-border bg-ms-surface p-4">
         <h2 className="mb-3 font-heading text-base font-semibold text-ms-gold">
-          {lang === 'th' ? 'สรุปผลการจำลองผู้เล่นหลายคน' : 'Population simulation summary'}
+          {msg('experimentReport:populationSimulationSummary')}
         </h2>
         <dl className="grid grid-cols-2 gap-3 tabular-nums sm:grid-cols-3 lg:grid-cols-4">
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ผู้เล่นที่จบกำไร' : 'Finished ahead'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('experimentReport:finishedAhead')}</dt>
             <dd className="mt-1 text-base font-semibold text-ms-gain">
               {formatNumber(summary.aheadPlayers, lang, 0)} ({pct(summary.aheadPlayers)})
             </dd>
           </div>
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ผู้เล่นที่จบขาดทุน' : 'Finished behind'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('experimentReport:finishedBehind')}</dt>
             <dd className="mt-1 text-base font-semibold text-ms-loss">
               {formatNumber(summary.behindPlayers, lang, 0)} ({pct(summary.behindPlayers)})
             </dd>
           </div>
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'เครดิตหมดก่อนครบ' : 'Depleted'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('experimentReport:depleted')}</dt>
             <dd className="mt-1 text-base font-semibold text-ms-loss">
               {formatNumber(summary.depletedPlayers, lang, 0)} ({pct(summary.depletedPlayers)})
             </dd>
           </div>
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'กำไรสุทธิเจ้ามือ' : 'House profit'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('experimentReport:houseProfit')}</dt>
             <dd className="mt-1 text-base font-semibold text-ms-gold">
               {formatCredits(summary.houseProfit, lang, { signed: true })}
             </dd>
           </div>
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ผลสุทธิเฉลี่ย (Mean)' : 'Mean net'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('experimentReport:meanNet')}</dt>
             <dd
               className={`mt-1 text-base font-semibold ${
                 summary.meanNet < 0
@@ -695,9 +634,7 @@ export function PopulationReportSection({
             </dd>
           </div>
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'ค่ามัธยฐาน (Median)' : 'Median net'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('experimentReport:medianNet')}</dt>
             <dd
               className={`mt-1 text-base font-semibold ${
                 summary.medianNet < 0
@@ -711,18 +648,14 @@ export function PopulationReportSection({
             </dd>
           </div>
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-xs text-ms-muted">
-              {lang === 'th' ? 'เท่าทุน (Even)' : 'Break even'}
-            </dt>
+            <dt className="text-xs text-ms-muted">{msg('experimentReport:breakEven')}</dt>
             <dd className="mt-1 text-base font-semibold text-ms-text">
               {formatNumber(summary.evenPlayers, lang, 0)} ({pct(summary.evenPlayers)})
             </dd>
           </div>
           {metrics && (
             <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-              <dt className="text-xs text-ms-muted">
-                {lang === 'th' ? 'RTP ตามทฤษฎี' : 'Theoretical RTP'}
-              </dt>
+              <dt className="text-xs text-ms-muted">{msg('experimentReport:theoreticalRtp')}</dt>
               <dd className="mt-1 text-base font-semibold text-ms-gold">
                 {formatPercent(metrics.rtp, lang, 2)}
               </dd>
@@ -733,7 +666,7 @@ export function PopulationReportSection({
         {/* Percentiles */}
         <div className="mt-4 border-t border-ms-border pt-3">
           <h3 className="mb-2 text-xs font-semibold text-ms-muted">
-            {lang === 'th' ? 'เปอร์เซ็นไทล์ของผลสุทธิผู้เล่น' : 'Player net outcome percentiles'}
+            {msg('experimentReport:playerNetOutcomePercentiles')}
           </h3>
           <dl className="grid grid-cols-2 gap-2 text-xs tabular-nums sm:grid-cols-5">
             {(['p5', 'p25', 'p50', 'p75', 'p95'] as const).map((key) => {
@@ -756,16 +689,10 @@ export function PopulationReportSection({
       </section>
 
       <Chart
-        title={
-          lang === 'th'
-            ? 'ฮิสโตแกรมการกระจายผลสุทธิของผู้เล่น'
-            : 'Distribution of player net outcomes (histogram)'
-        }
-        summary={
-          lang === 'th'
-            ? `การกระจายผลสุทธิของผู้เล่นจำลอง ${formatNumber(summary.players, lang, 0)} คน`
-            : `Net outcome distribution across ${formatNumber(summary.players, lang, 0)} simulated players.`
-        }
+        title={msg('experimentReport:distributionOfPlayerNetOutcomesHistogram')}
+        summary={msg('experimentReport:netOutcomeDistributionAcrossSimulated', {
+          players: formatNumber(summary.players, lang, 0),
+        })}
         option={histogramChart.option}
         height={300}
         tableHeaders={histogramChart.tableHeaders}

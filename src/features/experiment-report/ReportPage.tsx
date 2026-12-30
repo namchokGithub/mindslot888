@@ -11,6 +11,8 @@ import {
   Save,
   Trash2,
 } from 'lucide-react';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { getMessages } from '@/app/i18n/messages';
 import { ENGINE_VERSION, type ExperimentConfig, type ExperimentRecord } from '@/engine';
 import type { AppLanguage } from '@/app/i18n/setup';
 import { experimentService } from '@/services/experiment';
@@ -23,11 +25,7 @@ import {
 } from '@/shared/constants/scenarios';
 import { formatCredits, formatDateTime, formatNumber } from '@/shared/utils/format';
 import { useSettingsStore } from '@/stores/settings';
-import {
-  FairnessReportSection,
-  PopulationReportSection,
-  RunsReportSection,
-} from './ReportCharts';
+import { FairnessReportSection, PopulationReportSection, RunsReportSection } from './ReportCharts';
 
 const MAX_NOTE_LENGTH = 2000;
 
@@ -44,27 +42,22 @@ function formatScenarioName(config: ExperimentConfig, lang: AppLanguage): string
 }
 
 function formatStopConditions(config: ExperimentConfig, lang: AppLanguage): string {
+  const msg = getMessages(lang);
   const parts: string[] = [
     config.stop.stopWhenDepleted
-      ? lang === 'th'
-        ? 'หยุดเมื่อเครดิตหมด'
-        : 'Stop when depleted'
-      : lang === 'th'
-        ? 'เล่นต่อแม้เครดิตติดลบ'
-        : 'Continue past 0 balance',
+      ? msg('experimentReport:stopWhenDepleted')
+      : msg('experimentReport:continuePast0Balance'),
   ];
   if (config.stop.profitTarget !== undefined) {
     parts.push(
-      lang === 'th'
-        ? `เป้ากำไร ${formatCredits(config.stop.profitTarget, lang)}`
-        : `Profit target ${formatCredits(config.stop.profitTarget, lang)}`,
+      msg('experimentReport:profitTarget', {
+        profitTarget: formatCredits(config.stop.profitTarget, lang),
+      }),
     );
   }
   if (config.stop.lossLimit !== undefined) {
     parts.push(
-      lang === 'th'
-        ? `จำกัดขาดทุน ${formatCredits(config.stop.lossLimit, lang)}`
-        : `Loss limit ${formatCredits(config.stop.lossLimit, lang)}`,
+      msg('experimentReport:lossLimit', { lossLimit: formatCredits(config.stop.lossLimit, lang) }),
     );
   }
   return parts.join(' · ');
@@ -82,6 +75,7 @@ export default function ReportPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const lang = useSettingsStore((s) => s.language);
+  const msg = getMessages(lang);
 
   const [record, setRecord] = useState<ExperimentRecord | null>(null);
   const [loading, setLoading] = useState(true);
@@ -136,19 +130,7 @@ export default function ReportPage() {
     }
   }, [record]);
 
-  useEffect(() => {
-    if (record) {
-      document.title =
-        lang === 'th'
-          ? `${record.title} — รายงานการทดลอง — MindsLot888`
-          : `${record.title} — Experiment Report — MindsLot888`;
-    } else {
-      document.title =
-        lang === 'th'
-          ? 'รายงานการทดลอง — MindsLot888'
-          : 'Experiment Report — MindsLot888';
-    }
-  }, [record, lang]);
+  usePageTitle(record ? `${record.title} | ${msg('titles:report')}` : msg('titles:report'));
 
   useEffect(() => {
     if (!showDeleteDialog) return;
@@ -186,9 +168,7 @@ export default function ReportPage() {
       return;
     }
 
-    setRecord((prev) =>
-      prev ? { ...prev, title: trimmedTitle, note: boundedNote } : prev,
-    );
+    setRecord((prev) => (prev ? { ...prev, title: trimmedTitle, note: boundedNote } : prev));
     setTitleInput(trimmedTitle);
     setNoteInput(boundedNote);
     setMetaFeedback('saved');
@@ -222,10 +202,10 @@ export default function ReportPage() {
     return (
       <div className="space-y-4">
         <h1 className="font-heading text-2xl font-bold text-ms-gold">
-          {lang === 'th' ? 'รายงานการทดลอง' : 'Experiment Report'}
+          {msg('experimentReport:experimentReport')}
         </h1>
         <div className="rounded-xl border border-ms-border bg-ms-surface p-8 text-center text-sm text-ms-muted">
-          {lang === 'th' ? 'กำลังโหลดรายงาน...' : 'Loading experiment report...'}
+          {msg('experimentReport:loadingExperimentReport')}
         </div>
       </div>
     );
@@ -235,29 +215,23 @@ export default function ReportPage() {
     return (
       <div className="space-y-6">
         <h1 className="font-heading text-2xl font-bold text-ms-gold">
-          {lang === 'th' ? 'ไม่พบรายงานการทดลอง' : 'Experiment Report Not Found'}
+          {msg('experimentReport:experimentReportNotFound')}
         </h1>
 
         <section className="rounded-xl border border-ms-border bg-ms-surface p-6 space-y-4">
           <p className="text-sm text-ms-muted">
             {storageUnavailable
-              ? lang === 'th'
-                ? 'ไม่สามารถเข้าถึงพื้นที่จัดเก็บในเบราว์เซอร์ได้ในขณะนี้'
-                : 'Browser storage is currently unavailable.'
+              ? msg('experimentReport:browserStorageIsCurrentlyUnavailable')
               : invalidRecord
-                ? lang === 'th'
-                  ? 'ข้อมูลรายงานนี้ไม่สมบูรณ์หรือไม่ตรงตามรูปแบบที่รองรับ'
-                  : 'This saved record is corrupted or incompatible with the current format.'
-                : lang === 'th'
-                  ? 'ไม่พบรายการการทดลองที่คุณต้องการ อาจถูกลบไปแล้วหรือบันทึกไว้ในเบราว์เซอร์อื่น'
-                  : 'The requested experiment could not be found. It may have been deleted or saved in another browser.'}
+                ? msg('experimentReport:thisSavedRecordIsCorruptedOrIncompatible')
+                : msg('experimentReport:theRequestedExperimentCouldNotBeFound')}
           </p>
           <Link
             to="/history"
             className="btn-primary-gold inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 text-sm font-semibold"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>{lang === 'th' ? 'กลับไปประวัติการทดลอง' : 'Back to history'}</span>
+            <span>{msg('experimentReport:backToHistory')}</span>
           </Link>
         </section>
       </div>
@@ -276,7 +250,7 @@ export default function ReportPage() {
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ms-border-control bg-ms-surface px-3.5 text-xs font-medium text-ms-text hover:border-ms-gold"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          <span>{lang === 'th' ? 'กลับไปประวัติการทดลอง' : 'Back to history'}</span>
+          <span>{msg('experimentReport:backToHistory')}</span>
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -287,9 +261,7 @@ export default function ReportPage() {
                 className="btn-primary-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-semibold"
               >
                 <RotateCcw className="size-4" aria-hidden="true" />
-                <span>
-                  {lang === 'th' ? 'ทดลองซ้ำด้วย seed เดิม' : 'Re-run with same seed'}
-                </span>
+                <span>{msg('experimentReport:reRunWithSameSeed')}</span>
               </Link>
 
               <button
@@ -304,12 +276,8 @@ export default function ReportPage() {
                 )}
                 <span>
                   {copyFeedback === 'copied'
-                    ? lang === 'th'
-                      ? 'คัดลอกลิงก์แล้ว'
-                      : 'Link copied'
-                    : lang === 'th'
-                      ? 'คัดลอกลิงก์แชร์การตั้งค่า'
-                      : 'Copy share link'}
+                    ? msg('experimentReport:linkCopied')
+                    : msg('experimentReport:copyShareLink')}
                 </span>
               </button>
             </>
@@ -321,7 +289,7 @@ export default function ReportPage() {
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ms-loss/60 bg-ms-surface px-3.5 text-xs font-medium text-ms-loss hover:bg-ms-loss/10"
           >
             <Trash2 className="size-4" aria-hidden="true" />
-            <span>{lang === 'th' ? 'ลบรายงาน' : 'Delete'}</span>
+            <span>{msg('experimentReport:delete')}</span>
           </button>
         </div>
       </div>
@@ -335,7 +303,7 @@ export default function ReportPage() {
           </h1>
         </div>
         <p className="text-xs text-ms-muted tabular-nums">
-          {lang === 'th' ? 'บันทึกเมื่อ ' : 'Saved '}
+          {msg('experimentReport:saved')}
           <time dateTime={record.createdAt}>{formatDateTime(record.createdAt, lang)}</time>
         </p>
       </header>
@@ -347,9 +315,7 @@ export default function ReportPage() {
           className="rounded-xl border border-ms-gold bg-ms-surface p-3 text-xs text-ms-text"
         >
           <p className="font-medium text-ms-gold">
-            {lang === 'th'
-              ? 'ไม่สามารถคัดลอกอัตโนมัติได้ สามารถคัดลอกลิงก์ด้านล่างด้วยตนเอง:'
-              : 'Automatic copy unavailable. You can copy the share URL below:'}
+            {msg('experimentReport:automaticCopyUnavailableYouCanCopyThe')}
           </p>
           <p className="mt-1 break-all font-mono text-ms-muted">{fullShareUrl}</p>
         </div>
@@ -363,9 +329,7 @@ export default function ReportPage() {
         >
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-ms-loss" aria-hidden="true" />
           <p className="text-xs text-ms-muted">
-            {lang === 'th'
-              ? 'ไม่สามารถบันทึกการเปลี่ยนแปลงลงในพื้นที่จัดเก็บของเบราว์เซอร์ได้'
-              : 'Unable to save changes to browser storage.'}
+            {msg('experimentReport:unableToSaveChangesToBrowserStorage')}
           </p>
         </div>
       )}
@@ -379,14 +343,13 @@ export default function ReportPage() {
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-ms-gold" aria-hidden="true" />
           <div>
             <p className="font-semibold text-ms-gold">
-              {lang === 'th'
-                ? 'เวอร์ชันของเอนจินจำลองแตกต่างจากปัจจุบัน'
-                : 'Engine version mismatch'}
+              {msg('experimentReport:engineVersionMismatch')}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-ms-muted">
-              {lang === 'th'
-                ? `รายงานนี้ถูกสร้างด้วยเอนจินเวอร์ชัน ${record.engineVersion} ขณะที่แอปปัจจุบันใช้เวอร์ชัน ${ENGINE_VERSION} การทดลองซ้ำด้วย seed เดิมอาจให้ผลลัพธ์แตกต่างจากรายงานนี้`
-                : `This record was created with engine version ${record.engineVersion}, while the app currently runs ${ENGINE_VERSION}. Re-running with the same seed may produce different results.`}
+              {msg('experimentReport:thisRecordWasCreatedWithEngineVersion', {
+                engineVersion: record.engineVersion,
+                currentVersion: ENGINE_VERSION,
+              })}
             </p>
           </div>
         </div>
@@ -395,7 +358,7 @@ export default function ReportPage() {
       {/* Configuration, seed, and versions */}
       <section className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5">
         <h2 className="mb-3 font-heading text-base font-semibold text-ms-gold">
-          {lang === 'th' ? 'การตั้งค่าและข้อมูลรุ่นของเอนจิน' : 'Configuration, seed & versions'}
+          {msg('experimentReport:configurationSeedVersions')}
         </h2>
 
         <dl className="grid grid-cols-1 gap-3 text-xs tabular-nums sm:grid-cols-2 lg:grid-cols-3">
@@ -407,9 +370,7 @@ export default function ReportPage() {
           </div>
 
           <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-            <dt className="text-ms-muted">
-              {lang === 'th' ? 'เวอร์ชันเอนจิน / โมเดล' : 'Engine / Model version'}
-            </dt>
+            <dt className="text-ms-muted">{msg('experimentReport:engineModelVersion')}</dt>
             <dd className="mt-1 font-mono text-sm font-semibold text-ms-text">
               {record.engineVersion} / {record.modelVersion}
             </dd>
@@ -418,9 +379,7 @@ export default function ReportPage() {
           {record.kind === 'fairness' && (
             <>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-ms-muted">
-                  {lang === 'th' ? 'สถานการณ์ความยุติธรรม' : 'Fairness scenario'}
-                </dt>
+                <dt className="text-ms-muted">{msg('experimentReport:fairnessScenario')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {lang === 'th'
                     ? FAIRNESS_SCENARIO_LABELS[record.config.fairnessId].nameTh
@@ -428,18 +387,14 @@ export default function ReportPage() {
                 </dd>
               </div>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-ms-muted">
-                  {lang === 'th' ? 'เครดิตเริ่มต้น / เดิมพันต่อรอบ' : 'Initial balance / Wager'}
-                </dt>
+                <dt className="text-ms-muted">{msg('experimentReport:initialBalanceWager')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {formatCredits(record.config.initialBalance, lang)} /{' '}
                   {formatCredits(record.config.wager, lang)}
                 </dd>
               </div>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-ms-muted">
-                  {lang === 'th' ? 'จำนวนรอบที่ตั้งไว้' : 'Configured trials'}
-                </dt>
+                <dt className="text-ms-muted">{msg('experimentReport:configuredTrials')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {formatNumber(record.config.trials, lang, 0)}
                 </dd>
@@ -450,33 +405,27 @@ export default function ReportPage() {
           {record.kind === 'population' && (
             <>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-ms-muted">{lang === 'th' ? 'สถานการณ์เกม' : 'Game scenario'}</dt>
+                <dt className="text-ms-muted">{msg('experimentReport:gameScenario')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {formatScenarioName(record.config, lang)}
                 </dd>
               </div>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-ms-muted">
-                  {lang === 'th' ? 'ผู้เล่น × รอบต่อคน' : 'Players × Trials per player'}
-                </dt>
+                <dt className="text-ms-muted">{msg('experimentReport:playersTrialsPerPlayer')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {formatNumber(record.players, lang, 0)} ×{' '}
                   {formatNumber(record.config.trials, lang, 0)}
                 </dd>
               </div>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-ms-muted">
-                  {lang === 'th' ? 'เครดิตเริ่มต้น / เดิมพันต่อรอบ' : 'Initial balance / Wager'}
-                </dt>
+                <dt className="text-ms-muted">{msg('experimentReport:initialBalanceWager')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {formatCredits(record.config.initialBalance, lang)} /{' '}
                   {formatCredits(record.config.wager, lang)}
                 </dd>
               </div>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3 sm:col-span-2">
-                <dt className="text-ms-muted">
-                  {lang === 'th' ? 'เงื่อนไขการหยุด' : 'Stop conditions'}
-                </dt>
+                <dt className="text-ms-muted">{msg('experimentReport:stopConditions')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {formatStopConditions(record.config, lang)}
                 </dd>
@@ -487,24 +436,20 @@ export default function ReportPage() {
           {(record.kind === 'single' || record.kind === 'batch') && record.runs[0] && (
             <>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-ms-muted">{lang === 'th' ? 'สถานการณ์เกม' : 'Game scenario'}</dt>
+                <dt className="text-ms-muted">{msg('experimentReport:gameScenario')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {formatScenarioName(record.runs[0].config, lang)}
                 </dd>
               </div>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-ms-muted">
-                  {lang === 'th' ? 'เครดิตเริ่มต้น / เดิมพันต่อรอบ' : 'Initial balance / Wager'}
-                </dt>
+                <dt className="text-ms-muted">{msg('experimentReport:initialBalanceWager')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {formatCredits(record.runs[0].config.initialBalance, lang)} /{' '}
                   {formatCredits(record.runs[0].config.wager, lang)}
                 </dd>
               </div>
               <div className="rounded-lg border border-ms-border bg-ms-bg p-3">
-                <dt className="text-ms-muted">
-                  {lang === 'th' ? 'เงื่อนไขการหยุด' : 'Stop conditions'}
-                </dt>
+                <dt className="text-ms-muted">{msg('experimentReport:stopConditions')}</dt>
                 <dd className="mt-1 text-sm font-semibold text-ms-text">
                   {formatStopConditions(record.runs[0].config, lang)}
                 </dd>
@@ -514,18 +459,15 @@ export default function ReportPage() {
 
           {record.kind === 'comparison' && (
             <div className="rounded-lg border border-ms-border bg-ms-bg p-3 sm:col-span-2 lg:col-span-3">
-              <dt className="text-ms-muted">
-                {lang === 'th' ? 'ชุดการทดลองที่นำมาเปรียบเทียบ' : 'Compared runs'}
-              </dt>
+              <dt className="text-ms-muted">{msg('experimentReport:comparedRuns')}</dt>
               <dd className="mt-2 space-y-1.5 text-xs text-ms-text">
                 {record.runs.map((run, idx) => (
                   <div key={`${run.label}-${idx}`} className="flex flex-wrap gap-x-3 gap-y-0.5">
                     <span className="font-semibold text-ms-gold">{run.label}:</span>
                     <span>{formatScenarioName(run.config, lang)}</span>
                     <span className="text-ms-muted">
-                      ({formatNumber(run.config.trials, lang, 0)}{' '}
-                      {lang === 'th' ? 'รอบ' : 'trials'},{' '}
-                      {formatCredits(run.config.wager, lang)}/{lang === 'th' ? 'รอบ' : 'trial'})
+                      ({formatNumber(run.config.trials, lang, 0)} {msg('experimentReport:trials2')},{' '}
+                      {formatCredits(run.config.wager, lang)}/{msg('experimentReport:trial2')})
                     </span>
                   </div>
                 ))}
@@ -536,17 +478,13 @@ export default function ReportPage() {
 
         {report.sharePath && (
           <p className="mt-3 text-xs text-ms-muted">
-            {lang === 'th'
-              ? 'ลิงก์แชร์จะเข้ารหัสเฉพาะการตั้งค่าและ seed ไว้ใน URL fragment (#c=...) โดยไม่ส่งข้อมูลไปยังเซิร์ฟเวอร์ และไม่รวมผลลัพธ์ ชื่อ หรือบันทึกส่วนตัว'
-              : 'Share links encode only the configuration and seed in the URL fragment (#c=...). Fragments are not sent to servers and never include results, titles, or personal notes.'}
+            {msg('experimentReport:shareLinksEncodeOnlyTheConfigurationAnd')}
           </p>
         )}
       </section>
 
       {/* Kind-specific results & charts */}
-      {(record.kind === 'single' ||
-        record.kind === 'batch' ||
-        record.kind === 'comparison') && (
+      {(record.kind === 'single' || record.kind === 'batch' || record.kind === 'comparison') && (
         <RunsReportSection record={record} theoretical={report.theoretical} />
       )}
 
@@ -565,12 +503,12 @@ export default function ReportPage() {
       {/* Editable title & user note */}
       <section className="rounded-xl border border-ms-border bg-ms-surface p-4 sm:p-5">
         <h2 className="mb-3 font-heading text-base font-semibold text-ms-gold">
-          {lang === 'th' ? 'ชื่อรายงานและบันทึกส่วนตัว' : 'Report title & personal note'}
+          {msg('experimentReport:reportTitlePersonalNote')}
         </h2>
         <form onSubmit={(e) => void handleSaveMeta(e)} className="space-y-4">
           <div>
             <label htmlFor="report-title-input" className="block text-xs font-medium text-ms-muted">
-              {lang === 'th' ? 'ชื่อการทดลอง' : 'Experiment title'}
+              {msg('experimentReport:experimentTitle')}
             </label>
             <input
               id="report-title-input"
@@ -589,7 +527,7 @@ export default function ReportPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="report-note-input" className="text-xs font-medium text-ms-muted">
-                {lang === 'th' ? 'บันทึกข้อสังเกตส่วนตัว' : 'Personal observation note'}
+                {msg('experimentReport:personalObservationNote')}
               </label>
               <span className="text-xs text-ms-muted tabular-nums">
                 {formatNumber(noteInput.length, lang, 0)} / {formatNumber(MAX_NOTE_LENGTH, lang, 0)}
@@ -604,11 +542,7 @@ export default function ReportPage() {
                 setMetaFeedback(null);
               }}
               maxLength={MAX_NOTE_LENGTH}
-              placeholder={
-                lang === 'th'
-                  ? 'จดสิ่งที่สังเกตเห็นจากการทดลองนี้ (เก็บไว้เฉพาะในเบราว์เซอร์นี้)...'
-                  : 'Write what you noticed from this experiment (stored only in this browser)...'
-              }
+              placeholder={msg('experimentReport:writeWhatYouNoticedFromThisExperiment')}
               className="mt-1.5 w-full rounded-lg border border-ms-border-control bg-ms-bg p-3 text-sm text-ms-text"
             />
           </div>
@@ -621,25 +555,19 @@ export default function ReportPage() {
             >
               <Save className="size-4" aria-hidden="true" />
               <span>
-                {savingMeta
-                  ? lang === 'th'
-                    ? 'กำลังบันทึก...'
-                    : 'Saving...'
-                  : lang === 'th'
-                    ? 'บันทึกการแก้ไข'
-                    : 'Save changes'}
+                {savingMeta ? msg('experimentReport:saving') : msg('experimentReport:saveChanges')}
               </span>
             </button>
 
             {metaFeedback === 'saved' && (
               <span role="status" className="inline-flex items-center gap-1 text-xs text-ms-gain">
                 <Check className="size-4" aria-hidden="true" />
-                <span>{lang === 'th' ? 'บันทึกแล้ว' : 'Saved'}</span>
+                <span>{msg('experimentReport:saved2')}</span>
               </span>
             )}
             {metaFeedback === 'error' && (
               <span role="alert" className="text-xs text-ms-loss">
-                {lang === 'th' ? 'ไม่สามารถบันทึกได้' : 'Could not save changes'}
+                {msg('experimentReport:couldNotSaveChanges')}
               </span>
             )}
           </div>
@@ -651,31 +579,15 @@ export default function ReportPage() {
         <div className="flex items-center gap-2 text-ms-gold">
           <Info className="size-4" aria-hidden="true" />
           <h2 className="font-heading text-base font-semibold text-ms-gold">
-            {lang === 'th' ? 'สมมติฐานและข้อจำกัดของแบบจำลอง' : 'Assumptions & limitations'}
+            {msg('experimentReport:assumptionsLimitations')}
           </h2>
         </div>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-ms-muted">
-          <li>
-            {lang === 'th'
-              ? 'การทดลองทั้งหมดใช้เครดิตจำลองเท่านั้น ไม่มีเงินจริง และไม่ได้สะท้อนอัตราจ่ายของเว็บไซต์หรือผู้ให้บริการใดโดยเฉพาะ'
-              : 'All runs use virtual credits only, involve no real money, and do not represent any specific real-world operator.'}
-          </li>
-          <li>
-            {lang === 'th'
-              ? 'ตัวเลขสุ่มสร้างจากตัวสร้างเลขสุ่มเทียมแบบกำหนดค่าเริ่มต้นได้ (deterministic PRNG) การใช้การตั้งค่า seed และเอนจินเวอร์ชันเดียวกันจะให้ผลลัพธ์เหมือนเดิม'
-              : 'Outcomes come from a deterministic PRNG: the same configuration, seed, and engine version always reproduce the same sequence.'}
-          </li>
-          <li>
-            {lang === 'th'
-              ? 'การได้คืนบางส่วนที่น้อยกว่าเครดิตที่ลงถือเป็นการขาดทุนสุทธิ ผลระยะสั้นอาจเบี่ยงเบนจาก RTP ตามทฤษฎีได้มากจากความผันผวน'
-              : 'Any partial return smaller than the wager is counted as a net loss. Short-term runs can deviate widely from theoretical RTP due to variance.'}
-          </li>
+          <li>{msg('experimentReport:allRunsUseVirtualCreditsOnlyInvolve')}</li>
+          <li>{msg('experimentReport:outcomesComeFromADeterministicPrngThe')}</li>
+          <li>{msg('experimentReport:anyPartialReturnSmallerThanTheWager')}</li>
           {record.kind === 'population' && (
-            <li>
-              {lang === 'th'
-                ? 'ในการจำลองผู้เล่นหลายคน อาจมีผู้เล่นบางส่วนจบด้วยกำไรจากความบังเอิญ แต่ค่าคาดหมายของเจ้ามือเป็นบวกในทุกสถานการณ์และเพิ่มขึ้นตามยอดหมุนเวียน'
-                : 'In population simulations, some individuals finish ahead by chance, while expected house profit remains positive in every scenario and scales with turnover.'}
-            </li>
+            <li>{msg('experimentReport:inPopulationSimulationsSomeIndividuals')}</li>
           )}
         </ul>
       </section>
@@ -700,12 +612,12 @@ export default function ReportPage() {
               id="delete-report-dialog-title"
               className="font-heading text-lg font-semibold text-ms-loss"
             >
-              {lang === 'th' ? 'ยืนยันการลบรายงาน' : 'Confirm report deletion'}
+              {msg('experimentReport:confirmReportDeletion')}
             </h2>
             <p id="delete-report-dialog-desc" className="mt-2 text-sm leading-relaxed text-ms-text">
-              {lang === 'th'
-                ? `คุณต้องการลบรายงาน "${record.title}" ออกจากเบราว์เซอร์นี้หรือไม่? การลบนี้ไม่สามารถย้อนกลับได้`
-                : `Delete report "${record.title}" from this browser? This action cannot be undone.`}
+              {msg('experimentReport:deleteReportFromThisBrowserThisAction', {
+                title: record.title,
+              })}
             </p>
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button
@@ -714,7 +626,7 @@ export default function ReportPage() {
                 disabled={deleting}
                 className="min-h-[44px] rounded-lg border border-ms-border-control bg-ms-bg px-4 text-sm font-medium text-ms-text"
               >
-                {lang === 'th' ? 'ยกเลิก' : 'Cancel'}
+                {msg('experimentReport:cancel')}
               </button>
               <button
                 type="button"
@@ -722,13 +634,7 @@ export default function ReportPage() {
                 disabled={deleting}
                 className="min-h-[44px] rounded-lg border border-ms-loss bg-ms-loss px-4 text-sm font-semibold text-ms-bg disabled:opacity-50"
               >
-                {deleting
-                  ? lang === 'th'
-                    ? 'กำลังลบ...'
-                    : 'Deleting...'
-                  : lang === 'th'
-                    ? 'ลบรายงานนี้'
-                    : 'Delete report'}
+                {deleting ? msg('experimentReport:deleting') : msg('experimentReport:deleteReport')}
               </button>
             </div>
           </div>

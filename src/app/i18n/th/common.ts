@@ -2,6 +2,8 @@ export const common = {
   brandName: 'MindsLot888',
   educationalNotice: 'แบบจำลองเพื่อการศึกษา ไม่มีการใช้เงินจริง',
   skipToContent: 'ข้ามไปยังเนื้อหาหลัก',
+  languageOrder: 'TH / EN',
+  languageThai: 'ไทย (TH)',
   languageSwitch: 'เปลี่ยนภาษา',
   themeDark: 'ธีมมืด',
   themeLight: 'ธีมสว่าง',
@@ -23,9 +25,6 @@ export const common = {
   comingLater: 'จะเพิ่มในภายหลัง',
   getHelp: 'ขอความช่วยเหลือ',
   unlimitedCreditForMeasurement: 'ไม่จำกัดเครดิต ใช้เพื่อวัดผล',
-  temporaryPageTitle: 'หน้านี้อยู่ระหว่างการสร้าง',
-  temporaryPageBody:
-    'เส้นทางนี้ลงทะเบียนไว้แล้วในระยะที่ 1 และจะเพิ่มเนื้อหาเต็มในระยะถัดไป',
   notFoundTitle: 'ไม่พบหน้าที่ต้องการ',
   notFoundBody: 'เส้นทางที่คุณเปิดไม่มีอยู่ในระบบ กลับไปหน้าแรกเพื่อเริ่มการทดลอง',
   backHome: 'กลับหน้าแรก',
