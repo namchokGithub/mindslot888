@@ -49,16 +49,16 @@ export function BigWin({ trial, onClose }: { trial: TrialResult; onClose: () => 
                 }}
               />
             ))}
-          <Dialog.Title className="casino-pop font-heading text-5xl font-bold text-[#F5D98A] sm:text-7xl">
+          <Dialog.Title className="casino-pop font-heading text-5xl font-bold text-ms-gold-highlight sm:text-7xl">
             {msg(multiple >= 50 ? 'casino:megaWin' : 'casino:bigWin')}
           </Dialog.Title>
-          <p className="font-heading text-4xl font-semibold tabular-nums text-[#FFF4DC] sm:text-6xl">
+          <p className="font-heading text-4xl font-semibold tabular-nums text-ms-text sm:text-6xl">
             +<CountUp amount={trial.payout} />
           </p>
-          <p className="text-lg font-semibold tabular-nums text-[#D4AF37]">
+          <p className="text-lg font-semibold tabular-nums text-ms-gold">
             {formatNumber(multiple, lang)}x
           </p>
-          <p className="text-sm text-[#C9B896]">{msg('casino:virtualCreditsOnly')}</p>
+          <p className="text-sm text-ms-muted">{msg('casino:virtualCreditsOnly')}</p>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

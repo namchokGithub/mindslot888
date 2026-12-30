@@ -48,14 +48,17 @@ export function CasinoLayout() {
       <div
         role="note"
         data-testid="educational-notice"
-        className="sticky top-0 z-50 flex h-8 items-center justify-center bg-[#F5D98A] px-3 text-center text-xs font-bold text-[#0C0A08] sm:text-sm"
+        className="sticky top-0 z-50 flex h-8 items-center justify-center bg-ms-gold-highlight px-3 text-center text-xs font-bold text-ms-bg sm:text-sm"
       >
         {t('educationalNotice')}
       </div>
 
-      <header className="sticky top-8 z-30 border-b border-[#8A6D3B] bg-[#1A1510]">
+      <header className="sticky top-8 z-30 border-b border-ms-border-control bg-ms-surface">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-4 lg:px-8">
-          <Link to="/" className="font-heading text-lg font-bold text-[#F5D98A] sm:text-2xl">
+          <Link
+            to="/"
+            className="font-heading text-lg font-bold text-ms-gold-highlight sm:text-2xl"
+          >
             {t('brandName')}
           </Link>
           <nav
@@ -70,7 +73,9 @@ export function CasinoLayout() {
                 className={({ isActive }) =>
                   cn(
                     'flex min-h-[44px] items-center rounded-lg px-4 font-semibold',
-                    isActive ? 'bg-ms-accent text-[#F5D98A]' : 'text-ms-text hover:text-[#F5D98A]',
+                    isActive
+                      ? 'bg-ms-accent text-ms-gold-highlight'
+                      : 'text-ms-text hover:text-ms-gold-highlight',
                   )
                 }
               >
@@ -82,7 +87,7 @@ export function CasinoLayout() {
             <div
               aria-label={msg('casino:balanceIs', { credits: formatCredits(shownBalance, lang) })}
               role="img"
-              className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D4AF37] bg-black/40 px-3 font-semibold tabular-nums text-[#F5D98A]"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-ms-gold bg-black/40 px-3 font-semibold tabular-nums text-ms-gold-highlight"
             >
               <Coins className="size-4" aria-hidden="true" />
               {formatCredits(shownBalance, lang, { showUnit: false })}
@@ -106,11 +111,11 @@ export function CasinoLayout() {
         <PageOutlet />
       </main>
 
-      <footer className="mt-6 border-t border-ms-border bg-[#1A1510] px-4 pt-6 pb-28 text-center text-sm text-ms-muted lg:pb-6">
+      <footer className="mt-6 border-t border-ms-border bg-ms-surface px-4 pt-6 pb-28 text-center text-sm text-ms-muted lg:pb-6">
         <p>{msg('casino:footerNote')}</p>
         <Link
           to="/lab"
-          className="mt-2 inline-flex min-h-[44px] items-center gap-2 font-semibold text-[#D4AF37] underline-offset-4 hover:underline"
+          className="mt-2 inline-flex min-h-[44px] items-center gap-2 font-semibold text-ms-gold underline-offset-4 hover:underline"
         >
           <FlaskConical className="size-4" aria-hidden="true" />
           {msg('casino:openLab')}
@@ -119,7 +124,7 @@ export function CasinoLayout() {
 
       <nav
         aria-label={msg('casino:mainMenu')}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#8A6D3B] bg-[#1A1510] pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-ms-border-control bg-ms-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {NAV_ITEMS.map(({ to, label, Icon }) => (
@@ -131,7 +136,7 @@ export function CasinoLayout() {
                   cn(
                     'relative m-1 flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border text-[11px] font-semibold',
                     isActive
-                      ? 'border-[#D4AF37] bg-ms-accent text-[#F5D98A]'
+                      ? 'border-ms-gold bg-ms-accent text-ms-gold-highlight'
                       : 'border-transparent text-ms-muted',
                   )
                 }
@@ -139,7 +144,7 @@ export function CasinoLayout() {
                 <Icon className="size-5" aria-hidden="true" />
                 <span className="max-w-full truncate">{msg(label)}</span>
                 {to === '/promotions' && giftReady && (
-                  <span className="absolute top-1.5 right-[28%] size-2.5 rounded-full bg-[#E5432F]" />
+                  <span className="absolute top-1.5 right-[28%] size-2.5 rounded-full bg-casino-alert" />
                 )}
               </NavLink>
             </li>

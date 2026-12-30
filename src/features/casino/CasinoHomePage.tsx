@@ -66,7 +66,7 @@ function Banner() {
     <section
       aria-roledescription="carousel"
       aria-label={msg('casino:promotions')}
-      className="relative overflow-hidden rounded-xl border border-[#8A6D3B]"
+      className="relative overflow-hidden rounded-xl border border-ms-border-control"
     >
       <div
         aria-hidden="true"
@@ -75,9 +75,9 @@ function Banner() {
       />
       <div
         key={banner.id}
-        className="casino-slide-in absolute inset-0 flex flex-col items-start justify-center gap-2 px-6 pb-10 text-[#FFF4DC] sm:gap-3 sm:px-12"
+        className="casino-slide-in absolute inset-0 flex flex-col items-start justify-center gap-2 px-6 pb-10 text-ms-text sm:gap-3 sm:px-12"
       >
-        <h2 className="max-w-xl font-heading text-3xl leading-tight font-bold text-[#F5D98A] sm:text-5xl">
+        <h2 className="max-w-xl font-heading text-3xl leading-tight font-bold text-ms-gold-highlight sm:text-5xl">
           {msg(banner.title)}
         </h2>
         <p className="max-w-md text-sm sm:text-lg">{msg(banner.body)}</p>
@@ -102,7 +102,7 @@ function Banner() {
             className="flex min-h-[44px] min-w-[32px] items-center justify-center"
           >
             <span
-              className={`h-2 rounded-full ${i === index ? 'w-6 bg-[#F5D98A]' : 'w-2 bg-white/50'}`}
+              className={`h-2 rounded-full ${i === index ? 'w-6 bg-ms-gold-highlight' : 'w-2 bg-white/50'}`}
             />
           </button>
         ))}
@@ -139,10 +139,10 @@ function CheckInPopup() {
         <Dialog.Overlay className="dark fixed inset-0 z-40 bg-black/70" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="dark surface-accent fixed top-1/2 left-1/2 z-40 max-h-[80dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border-2 border-[#D4AF37] p-5"
+          className="dark surface-accent fixed top-1/2 left-1/2 z-40 max-h-[80dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border-2 border-ms-gold p-5"
         >
           <div className="mb-3 flex items-center justify-between">
-            <Dialog.Title className="font-heading text-xl font-bold text-[#F5D98A]">
+            <Dialog.Title className="font-heading text-xl font-bold text-ms-gold-highlight">
               {msg('casino:dailyCheckIn')}
             </Dialog.Title>
             <Dialog.Close
@@ -201,11 +201,11 @@ export default function CasinoHomePage({ category = 'all' }: { category?: GameCa
             aria-current={category === id ? 'page' : undefined}
             className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl border text-sm font-semibold sm:flex-row sm:gap-2 sm:text-base ${
               category === id
-                ? 'border-[#F5D98A] bg-ms-accent text-[#F5D98A]'
-                : 'border-[#8A6D3B] bg-ms-surface text-ms-text hover:border-[#F5D98A]'
+                ? 'border-ms-gold-highlight bg-ms-accent text-ms-gold-highlight'
+                : 'border-ms-border-control bg-ms-surface text-ms-text hover:border-ms-gold-highlight'
             }`}
           >
-            <Icon className="size-5 text-[#D4AF37]" aria-hidden="true" />
+            <Icon className="size-5 text-ms-gold" aria-hidden="true" />
             {msg(label)}
           </Link>
         ))}
@@ -214,11 +214,17 @@ export default function CasinoHomePage({ category = 'all' }: { category?: GameCa
       <div className={isHome ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]' : ''}>
         <section aria-labelledby="games-heading" className="min-w-0 space-y-3">
           {isHome ? (
-            <h2 id="games-heading" className="font-heading text-xl font-semibold text-[#F5D98A]">
+            <h2
+              id="games-heading"
+              className="font-heading text-xl font-semibold text-ms-gold-highlight"
+            >
               {heading}
             </h2>
           ) : (
-            <h1 id="games-heading" className="font-heading text-2xl font-semibold text-[#F5D98A]">
+            <h1
+              id="games-heading"
+              className="font-heading text-2xl font-semibold text-ms-gold-highlight"
+            >
               {heading}
             </h1>
           )}
@@ -233,7 +239,10 @@ export default function CasinoHomePage({ category = 'all' }: { category?: GameCa
 
       {isHome && (
         <section aria-labelledby="coming-heading" className="space-y-3">
-          <h2 id="coming-heading" className="font-heading text-xl font-semibold text-[#F5D98A]">
+          <h2
+            id="coming-heading"
+            className="font-heading text-xl font-semibold text-ms-gold-highlight"
+          >
             {msg('casino:comingSoon')}
           </h2>
           <ul className="grid grid-cols-3 gap-3 opacity-60 sm:grid-cols-4 lg:grid-cols-7">

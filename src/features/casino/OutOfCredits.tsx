@@ -18,13 +18,13 @@ export function OutOfCredits({ kind }: { kind: CasinoGame['kind'] }) {
   return (
     <div
       role="status"
-      className="surface-accent flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D4AF37] p-4"
+      className="surface-accent flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ms-gold p-4"
     >
-      <p className="font-semibold text-[#FFF4DC]">{msg('casino:outOfCredits')}</p>
+      <p className="font-semibold text-ms-text">{msg('casino:outOfCredits')}</p>
       <div className="flex flex-wrap gap-2">
         <Link
           to={`/lab/behind/${kind}`}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D4AF37] px-5 font-semibold text-[#F5D98A] hover:bg-black/30"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ms-gold px-5 font-semibold text-ms-gold-highlight hover:bg-black/30"
         >
           <Scale className="size-4" aria-hidden="true" />
           {msg('casino:isTheHouseCheating')}

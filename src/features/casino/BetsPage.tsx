@@ -29,7 +29,9 @@ export default function BetsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="font-heading text-2xl font-semibold text-[#F5D98A]">{msg('titles:bets')}</h1>
+      <h1 className="font-heading text-2xl font-semibold text-ms-gold-highlight">
+        {msg('titles:bets')}
+      </h1>
       <dl className="grid gap-2 sm:grid-cols-3">
         {totals.map((item) => (
           <div key={item.label} className="rounded-xl border border-ms-border bg-ms-surface p-3">

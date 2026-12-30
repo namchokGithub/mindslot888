@@ -31,32 +31,30 @@ export function WinnersPanel() {
   return (
     <section
       aria-labelledby="winners-heading"
-      className="surface-accent overflow-hidden rounded-xl border border-[#8A6D3B]"
+      className="surface-accent overflow-hidden rounded-xl border border-ms-border-control"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-[#8A6D3B]/60 px-4 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-ms-border-control/60 px-4 py-2.5">
         <h2
           id="winners-heading"
-          className="flex items-center gap-2 font-heading text-base font-semibold text-[#F5D98A]"
+          className="flex items-center gap-2 font-heading text-base font-semibold text-ms-gold-highlight"
         >
           <Trophy className="size-4" aria-hidden="true" />
           {msg('casino:recentWinners')}
         </h2>
-        <span className="rounded-full border border-[#8A6D3B] px-2 py-0.5 text-[11px] text-[#C9B896]">
+        <span className="rounded-full border border-ms-border-control px-2 py-0.5 text-[11px] text-ms-muted">
           {msg('casino:simulatedPlayers')}
         </span>
       </div>
-      <ul className="divide-y divide-[#8A6D3B]/30 text-sm">
+      <ul className="divide-y divide-ms-border-control/30 text-sm">
         {winners.map((winner) => (
           <li key={winner.id} className="casino-slide-in">
             <Link
               to={winner.game.path}
               className="flex min-h-[44px] items-center justify-between gap-3 px-4 hover:bg-black/20"
             >
-              <span className="tabular-nums text-[#C9B896]">{winner.player}</span>
-              <span className="min-w-0 flex-1 truncate text-[#FFF4DC]">
-                {winner.game.name[lang]}
-              </span>
-              <strong className="tabular-nums text-[#F5D98A]">
+              <span className="tabular-nums text-ms-muted">{winner.player}</span>
+              <span className="min-w-0 flex-1 truncate text-ms-text">{winner.game.name[lang]}</span>
+              <strong className="tabular-nums text-ms-gold-highlight">
                 +{formatCredits(winner.amount, lang, { showUnit: false })}
               </strong>
             </Link>

@@ -69,15 +69,13 @@ export function LotteryGamePage({ game }: { game: LotteryGame }) {
       <OutOfCredits kind="lottery" />
       <section
         aria-label={game.name[lang]}
-        className="overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-[#380E20]"
+        className="overflow-hidden rounded-2xl border-2 border-ms-gold bg-ms-accent"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-[#D4AF37]/60 px-4 py-3">
-          <h1 className="font-heading text-xl font-bold text-[#F5D98A] sm:text-2xl">
+        <div className="flex items-center justify-between gap-3 border-b border-ms-gold/60 px-4 py-3">
+          <h1 className="font-heading text-xl font-bold text-ms-gold-highlight sm:text-2xl">
             {game.name[lang]}
           </h1>
-          <span className="text-xs tabular-nums text-[#C9B896]">
-            RTP {formatPercent(rtp, lang)}
-          </span>
+          <span className="text-xs tabular-nums text-ms-muted">RTP {formatPercent(rtp, lang)}</span>
         </div>
         <div className="p-3 sm:p-5">
           <Suspense fallback={<div className="mx-auto aspect-[320/132] w-full max-w-[640px]" />}>
@@ -93,7 +91,7 @@ export function LotteryGamePage({ game }: { game: LotteryGame }) {
         </div>
 
         <form
-          className="space-y-4 border-t border-[#D4AF37]/60 bg-black/40 p-3 sm:p-4"
+          className="space-y-4 border-t border-ms-gold/60 bg-black/40 p-3 sm:p-4"
           onSubmit={(event) => {
             event.preventDefault();
             if (isValid) play();
@@ -118,7 +116,7 @@ export function LotteryGamePage({ game }: { game: LotteryGame }) {
                       ? LOTTERY_BET_LABELS[type].nameTh
                       : LOTTERY_BET_LABELS[type].nameEn}
                   </span>
-                  <span className="text-xs tabular-nums text-[#F5D98A]">
+                  <span className="text-xs tabular-nums text-ms-gold-highlight">
                     {msg('casino:paysMultiplier', {
                       multiplier: formatNumber(payTable[type] / 100, lang),
                     })}
@@ -128,7 +126,7 @@ export function LotteryGamePage({ game }: { game: LotteryGame }) {
             </div>
 
             <div>
-              <label htmlFor="lottery-number" className="mb-1 block text-sm text-[#C9B896]">
+              <label htmlFor="lottery-number" className="mb-1 block text-sm text-ms-muted">
                 {msg('casino:yourNumber')} ·{' '}
                 {lang === 'th'
                   ? LOTTERY_BET_LABELS[bet.type].hintTh
@@ -144,7 +142,7 @@ export function LotteryGamePage({ game }: { game: LotteryGame }) {
                   onChange={(event) =>
                     setBet({ ...bet, pick: event.target.value.replace(/\D/g, '') })
                   }
-                  className="min-h-[52px] min-w-0 flex-1 rounded-lg border border-[#8A6D3B] bg-[#0C0A08] px-4 text-center font-heading text-2xl tracking-[0.4em] tabular-nums text-[#F5D98A]"
+                  className="min-h-[52px] min-w-0 flex-1 rounded-lg border border-ms-border-control bg-ms-bg px-4 text-center font-heading text-2xl tracking-[0.4em] tabular-nums text-ms-gold-highlight"
                 />
                 <button
                   type="button"

@@ -12,7 +12,7 @@ function GameNotFound() {
 
   return (
     <section className="mx-auto max-w-xl space-y-4 py-10 text-center">
-      <h1 className="font-heading text-2xl font-semibold text-[#F5D98A]">
+      <h1 className="font-heading text-2xl font-semibold text-ms-gold-highlight">
         {msg('titles:gameNotFound')}
       </h1>
       <Link

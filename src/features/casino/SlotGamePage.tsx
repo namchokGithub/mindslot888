@@ -84,13 +84,13 @@ export function SlotGamePage({ game }: { game: SlotGame }) {
       <OutOfCredits kind="slot" />
       <section
         aria-label={game.name[lang]}
-        className="overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-[#380E20]"
+        className="overflow-hidden rounded-2xl border-2 border-ms-gold bg-ms-accent"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-[#D4AF37]/60 px-4 py-3">
-          <h1 className="font-heading text-xl font-bold text-[#F5D98A] sm:text-2xl">
+        <div className="flex items-center justify-between gap-3 border-b border-ms-gold/60 px-4 py-3">
+          <h1 className="font-heading text-xl font-bold text-ms-gold-highlight sm:text-2xl">
             {game.name[lang]}
           </h1>
-          <span className="rounded-full bg-black/40 px-3 py-1 text-xs font-semibold tabular-nums text-[#F5D98A]">
+          <span className="rounded-full bg-black/40 px-3 py-1 text-xs font-semibold tabular-nums text-ms-gold-highlight">
             {msg('casino:upToMultiplier', { multiplier: formatNumber(game.maxMultiplier, lang) })}
           </span>
         </div>
@@ -109,17 +109,17 @@ export function SlotGamePage({ game }: { game: SlotGame }) {
           <RoundResult trial={trial} isPlaying={isPlaying} idleText={msg('casino:pressSpin')} />
         </div>
 
-        <div className="space-y-3 border-t border-[#D4AF37]/60 bg-black/40 p-3 sm:p-4">
-          <div className="grid grid-cols-2 gap-2 text-center text-xs text-[#C9B896]">
+        <div className="space-y-3 border-t border-ms-gold/60 bg-black/40 p-3 sm:p-4">
+          <div className="grid grid-cols-2 gap-2 text-center text-xs text-ms-muted">
             <div>
               {msg('casino:balance')}
-              <strong className="block text-lg tabular-nums text-[#FFF4DC]">
+              <strong className="block text-lg tabular-nums text-ms-text">
                 {formatCredits(shownBalance, lang, { showUnit: false })}
               </strong>
             </div>
             <div>
               {msg('casino:wager')}
-              <strong className="block text-lg tabular-nums text-[#FFF4DC]">
+              <strong className="block text-lg tabular-nums text-ms-text">
                 {formatCredits(wager, lang, { showUnit: false })}
               </strong>
             </div>
@@ -200,7 +200,7 @@ export function SlotGamePage({ game }: { game: SlotGame }) {
       </section>
 
       <details className="group rounded-xl border border-ms-border bg-ms-surface px-4 py-2">
-        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 font-semibold text-[#F5D98A] [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 font-semibold text-ms-gold-highlight [&::-webkit-details-marker]:hidden">
           <span>
             {msg('casino:payTable')} · RTP {formatPercent(game.rtp, lang)}
           </span>
@@ -216,7 +216,7 @@ export function SlotGamePage({ game }: { game: SlotGame }) {
               className="flex items-center justify-between rounded-lg border border-ms-border px-3 py-2"
             >
               <span className="text-xs text-ms-muted">{row.label}</span>
-              <strong className="tabular-nums text-[#F5D98A]">
+              <strong className="tabular-nums text-ms-gold-highlight">
                 {formatNumber(row.multiplier, lang)}x
               </strong>
             </li>

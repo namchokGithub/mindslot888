@@ -802,6 +802,7 @@ Define these as CSS variables, and map them to the shadcn/ui tokens and Tailwind
 | `gain` | `#7FC8A9` (9.3:1 on surface) | `#1F6B4A` (6.2:1 on surface) |
 | `info` | `#8FB8DE` (8.7:1 on surface) | `#2A5D8F` (6.6:1 on surface) |
 
+- The play site uses the dark values of these tokens. Its own extra colors are the `--casino-*` variables in `src/styles/index.css`. Do not write color values in play site components.
 - Inside `surface-accent`, use the dark-theme values of all text, gold, loss, and gain tokens in both themes. The light values fail contrast on burgundy.
 - Do not use `#D4AF37` for text on a light background. Its contrast there is 1.9:1.
 - Primary buttons use a gradient of `#F5D98A` to `#D4AF37` with `#0C0A08` text in both themes.

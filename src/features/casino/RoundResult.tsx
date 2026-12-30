@@ -24,12 +24,12 @@ export function RoundResult({ trial, isPlaying, idleText }: RoundResultProps) {
       className="flex min-h-[84px] flex-col items-center justify-center text-center"
     >
       {!shown || !net ? (
-        <p className="font-heading text-lg text-[#C9B896]">
+        <p className="font-heading text-lg text-ms-muted">
           {isPlaying ? msg('casino:goodLuck') : idleText}
         </p>
       ) : shown.payout > 0 ? (
         <>
-          <p className="casino-pop font-heading text-3xl font-bold tabular-nums text-[#F5D98A]">
+          <p className="casino-pop font-heading text-3xl font-bold tabular-nums text-ms-gold-highlight">
             <span className="sr-only">
               {msg('casino:won', { credits: formatCredits(shown.payout, lang) })}
             </span>
@@ -37,15 +37,15 @@ export function RoundResult({ trial, isPlaying, idleText }: RoundResultProps) {
               {msg('casino:win')} +<CountUp key={shown.index} amount={shown.payout} seconds={0.6} />
             </span>
           </p>
-          <p className="text-xs tabular-nums text-[#C9B896]">
+          <p className="text-xs tabular-nums text-ms-muted">
             {net.primaryLabel}
             {net.secondaryLabel ? ` · ${net.secondaryLabel}` : ''}
           </p>
         </>
       ) : (
         <>
-          <p className="font-heading text-lg text-[#FFF4DC]">{msg('casino:tryAgain')}</p>
-          <p className="text-xs tabular-nums text-[#C9B896]">{net.primaryLabel}</p>
+          <p className="font-heading text-lg text-ms-text">{msg('casino:tryAgain')}</p>
+          <p className="text-xs tabular-nums text-ms-muted">{net.primaryLabel}</p>
         </>
       )}
     </div>

@@ -18,6 +18,17 @@
   --ms-gain: #7fc8a9;
   --ms-info: #8fb8de;
 
+  /* Gold buttons look the same in both themes */
+  --ms-button-from: #f5d98a;
+  --ms-button-to: #d4af37;
+  --ms-button-text: #0c0a08;
+
+  /* Play site only. Its other colors are the dark values above. */
+  --casino-badge: #c22f1f;
+  --casino-alert: #e5432f;
+  --casino-chip-selected: #6b1b3c;
+  --casino-coin-edge: #b8862b;
+
   --background: var(--ms-background);
   --foreground: var(--ms-text);
   --card: var(--ms-surface);
@@ -128,6 +139,9 @@
   --color-ms-gain: var(--ms-gain);
   --color-ms-info: var(--ms-info);
 
+  --color-casino-badge: var(--casino-badge);
+  --color-casino-alert: var(--casino-alert);
+
   --radius-card: 12px;
   --radius-control: 8px;
 }
@@ -191,8 +205,8 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 .btn-primary-gold {
-  background-image: linear-gradient(135deg, #f5d98a, #d4af37);
-  color: #0c0a08;
+  background-image: linear-gradient(135deg, var(--ms-button-from), var(--ms-button-to));
+  color: var(--ms-button-text);
 }
 
 /* Play site */
@@ -204,10 +218,10 @@ input[type="search"]::-webkit-search-cancel-button {
   gap: 0.375rem;
   min-height: 44px;
   min-width: 44px;
-  border: 1px solid #8a6d3b;
+  border: 1px solid var(--ms-border-control);
   border-radius: 9999px;
-  background-color: #1a1510;
-  color: #fff4dc;
+  background-color: var(--ms-surface);
+  color: var(--ms-text);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -224,11 +238,11 @@ input[type="search"]::-webkit-search-cancel-button {
 .casino-chip:hover,
 .casino-round-button:hover,
 .casino-chip[aria-pressed="true"] {
-  border-color: #f5d98a;
+  border-color: var(--ms-gold-highlight);
 }
 
 .casino-chip[aria-pressed="true"] {
-  background-color: #6b1b3c;
+  background-color: var(--casino-chip-selected);
 }
 
 .casino-chip:disabled,
@@ -252,15 +266,15 @@ input[type="search"]::-webkit-search-cancel-button {
 .casino-coin {
   position: absolute;
   top: -40px;
-  border: 2px solid #b8862b;
+  border: 2px solid var(--casino-coin-edge);
   border-radius: 9999px;
-  background-color: #f5d98a;
+  background-color: var(--ms-gold-highlight);
   animation: casino-coin 2.4s linear infinite;
 }
 
 @keyframes casino-glow {
   50% {
-    box-shadow: 0 0 28px 6px rgb(245 217 138 / 55%);
+    box-shadow: 0 0 28px 6px color-mix(in srgb, var(--ms-gold-highlight) 55%, transparent);
   }
 }
 

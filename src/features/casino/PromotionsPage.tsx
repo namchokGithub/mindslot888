@@ -8,8 +8,8 @@ import { VIP_LEVELS, cashbackAmount, useCasinoStore } from '@/stores/casino';
 import { useSettingsStore } from '@/stores/settings';
 import { CheckInCard } from './CheckInCard';
 
-const CARD = 'surface-accent space-y-4 rounded-xl border border-[#8A6D3B] p-4 sm:p-5';
-const HEADING = 'flex items-center gap-2 font-heading text-lg font-semibold text-[#F5D98A]';
+const CARD = 'surface-accent space-y-4 rounded-xl border border-ms-border-control p-4 sm:p-5';
+const HEADING = 'flex items-center gap-2 font-heading text-lg font-semibold text-ms-gold-highlight';
 
 export default function PromotionsPage() {
   const lang = useSettingsStore((s) => s.language);
@@ -27,7 +27,7 @@ export default function PromotionsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <h1 className="font-heading text-2xl font-semibold text-[#F5D98A]">
+      <h1 className="font-heading text-2xl font-semibold text-ms-gold-highlight">
         {msg('titles:promotions')}
       </h1>
       <div className="grid gap-4 md:grid-cols-2">
@@ -36,7 +36,7 @@ export default function PromotionsPage() {
             <Gift className="size-5" aria-hidden="true" />
             {msg('casino:dailyCheckIn')}
           </h2>
-          <p className="text-sm text-[#C9B896]">{msg('casino:checkInRules')}</p>
+          <p className="text-sm text-ms-muted">{msg('casino:checkInRules')}</p>
           <CheckInCard />
         </section>
 
@@ -46,8 +46,8 @@ export default function PromotionsPage() {
               <Percent className="size-5" aria-hidden="true" />
               {msg('casino:cashback')}
             </h2>
-            <p className="text-sm text-[#C9B896]">{msg('casino:cashbackRules')}</p>
-            <p className="font-heading text-3xl font-bold tabular-nums text-[#FFF4DC]">
+            <p className="text-sm text-ms-muted">{msg('casino:cashbackRules')}</p>
+            <p className="font-heading text-3xl font-bold tabular-nums text-ms-text">
               {formatCredits(cashback, lang)}
             </p>
             <button
@@ -59,7 +59,7 @@ export default function PromotionsPage() {
               {msg('casino:claimNow')}
             </button>
             {received > 0 && (
-              <p role="status" className="text-center text-sm font-semibold text-[#7FC8A9]">
+              <p role="status" className="text-center text-sm font-semibold text-ms-gain">
                 {msg('casino:received', { credits: formatCredits(received, lang) })}
               </p>
             )}
@@ -79,11 +79,11 @@ export default function PromotionsPage() {
               className="h-3 overflow-hidden rounded-full bg-black/50"
             >
               <div
-                className="h-full rounded-full bg-[#D4AF37]"
+                className="h-full rounded-full bg-ms-gold"
                 style={{ width: `${progress * 100}%` }}
               />
             </div>
-            <p className="text-sm tabular-nums text-[#C9B896]">
+            <p className="text-sm tabular-nums text-ms-muted">
               {next
                 ? msg('casino:toNextLevel', {
                     credits: formatCredits(next.from - totalWagered, lang),
