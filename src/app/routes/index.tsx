@@ -3,6 +3,14 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import type { TemporaryRoutePageProps } from './TemporaryRoutePage';
 
+const HomePage = lazy(() => import('@/features/home/HomePage'));
+const LobbyPage = lazy(() => import('@/features/home/LobbyPage'));
+const SimulationLabPage = lazy(() => import('@/features/simulation-lab/SimulationLabPage'));
+const BehindTheGamePage = lazy(() => import('@/features/behind-the-game/BehindTheGamePage'));
+const FairnessLabPage = lazy(() => import('@/features/fairness-lab/FairnessLabPage'));
+const LongTermPage = lazy(() => import('@/features/long-term-simulation/LongTermPage'));
+const PopulationPage = lazy(() => import('@/features/population-simulation/PopulationPage'));
+const ImpactPage = lazy(() => import('@/features/financial-impact/ImpactPage'));
 const TemporaryRoutePage = lazy(() => import('./TemporaryRoutePage'));
 const NotFoundPage = lazy(() => import('./NotFoundPage'));
 
@@ -27,14 +35,14 @@ export const appRoutes: RouteObject[] = [
     path: '/',
     element: <AppLayout />,
     children: [
-      { index: true, element: tempPage('home') },
-      { path: 'lab', element: tempPage('labLobby') },
-      { path: 'lab/:modelId', element: tempPage('slotLab') },
-      { path: 'behind/:modelId', element: tempPage('behindSlot') },
-      { path: 'fairness', element: tempPage('fairness') },
-      { path: 'long-term', element: tempPage('longTerm') },
-      { path: 'population', element: tempPage('population') },
-      { path: 'impact', element: tempPage('impact') },
+      { index: true, element: withSuspense(<HomePage />) },
+      { path: 'lab', element: withSuspense(<LobbyPage />) },
+      { path: 'lab/:modelId', element: withSuspense(<SimulationLabPage />) },
+      { path: 'behind/:modelId', element: withSuspense(<BehindTheGamePage />) },
+      { path: 'fairness', element: withSuspense(<FairnessLabPage />) },
+      { path: 'long-term', element: withSuspense(<LongTermPage />) },
+      { path: 'population', element: withSuspense(<PopulationPage />) },
+      { path: 'impact', element: withSuspense(<ImpactPage />) },
       { path: 'psychology', element: tempPage('psychology') },
       { path: 'psychology/:topicId', element: tempPage('psychology') },
       { path: 'knowledge', element: tempPage('knowledge') },
